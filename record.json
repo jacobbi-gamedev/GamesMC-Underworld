@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-20-implement-the-quest-engine",
   "claim_id": "9f3e50bdf558425596ddb4b3c955a2e3",
   "claimed_at": "2026-12-24T20:38:25Z",
-  "expires_at": "2026-12-25T00:38:25Z",
+  "expires_at": "2026-12-25T00:45:03Z",
   "generation": 1,
   "issue": 20,
-  "next_action": "",
-  "nonce": "f177f44f4c23464d8ad27fdaa482a0d1",
+  "next_action": "Request review from Claude.",
+  "nonce": "bdbe4b85899c4e9ca7b35f569fb3bd6e",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T20:38:25Z",
+  "progress": "Compile validated quest data and persist player progress",
+  "renewed_at": "2026-12-24T20:45:03Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "git diff --cached --check and python scripts/uf.py check-repo passed. All 39 orchestration tests passed. Seven generator tests and generator --check passed. Rust 1.99.1 fmt and clippy with warnings denied on GNU, 30 tests and release build on Windows MSVC."
 }
