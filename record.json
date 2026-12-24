@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T18:29:03Z",
   "generation": 1,
   "issue": 4,
-  "next_action": "wait for claude's review of PR #40",
-  "nonce": "b96be98d35bf452695908010e76cde85",
+  "next_action": "",
+  "nonce": "62f28e855d5f4c9b92250bd87b82f1f6",
   "pr": 40,
   "previous_branch": null,
   "progress": "Added two-step checklist instructions after owner clarified post-merge scope.",
   "renewed_at": "2026-12-24T14:29:03Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "Windows check-repo, git diff --check and all 31 parallel tests passed. Verified gh auth status, task ownership, CI and a pending review status without a startup failure."
 }
