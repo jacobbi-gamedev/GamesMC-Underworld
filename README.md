@@ -15,6 +15,7 @@ Horizon is an unofficial Rust reimplementation of Minecraft: Java Edition. It ne
 | What we are building, and what we are not | [PROJECT_GOAL.md](PROJECT_GOAL.md) |
 | Current state, proposed design, risks | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Milestones | [ROADMAP.md](ROADMAP.md) |
+| Storage index, job planning and recovery | [Storage design](docs/design/storage.md) |
 | Live tasks | [GitHub Issues](https://github.com/jacobbi-gamedev/gamesmc-underworld/issues) |
 | How to contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | How tasks are claimed, reviewed and merged | [Protocol](docs/orchestration/PROTOCOL.md), [recovery](docs/orchestration/RECOVERY.md), [automation](docs/orchestration/AUTOMATION.md) |
