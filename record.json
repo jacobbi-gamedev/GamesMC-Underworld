@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-13-create-the-rust-workspace-and-first-modc",
   "claim_id": "a44f70ab32644448b4daac9392b8cacc",
   "claimed_at": "2026-12-24T15:55:21Z",
-  "expires_at": "2026-12-24T20:03:44Z",
+  "expires_at": "2026-12-24T20:05:02Z",
   "generation": 1,
   "issue": 13,
   "next_action": "wait for astra's review of PR #61",
-  "nonce": "60d0a79b54854cf7bf65274e49eb09b8",
+  "nonce": "2c0456fb7b0c4a64bed067cd936edda3",
   "pr": 61,
   "previous_branch": null,
   "progress": "",
-  "renewed_at": "2026-12-24T16:03:44Z",
+  "renewed_at": "2026-12-24T16:05:02Z",
   "schema": 1,
   "state": "active",
-  "tests": "On Windows with Rust 1.99.1 (`x86_64-pc-windows-gnu`):\n\n- `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings` and the release build passed.\n- `cargo test --workspace --locked`: 26 passed (ModCore 11, storage 15).\n- `python scripts/uf.py check-repo` and `sh tests/orchestration/run_parallel.sh` passed. The storage benchmark ran.\n- Staging trial, not committed: the same source files, with each `lib.rs` copied as `mod.rs`, passed Clippy and the 20 unit tests as modules of one crate. An added `unwrap` and an unchecked index were rejected there.\n- Deliberate failure: in [this run](https://github.com/jacobbi-gamedev/GamesMC-Underworld/actions/runs/51620492660) of the closed draft #60, one inverted ModCore test failed the `rust` job on Linux and Windows, and `ci-ok` failed because of it."
+  "tests": "- `python scripts/uf.py check-repo`: repository is consistent.\n- `sh tests/orchestration/run_parallel.sh`: exit 0, all suites passed.\n- Scratch script, not committed: all 11 JSON examples parse without repeated keys; their numbers match the tables in `resources.md`; the bench menu matches the bench machine; the timed source examples satisfy V12; all 26 Horizon permalinks name existing files and lines at the pinned revision.\n\nNot tested: nothing was built or run in Horizon, and the examples were not passed through `cargo horizon-mod check`. No Rust command was run. The statements about Horizon come from reading its source and documentation."
 }
