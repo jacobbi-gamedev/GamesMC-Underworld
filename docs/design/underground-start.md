@@ -1,0 +1,137 @@
+# The sounding room
+
+Design for #12. The opening question is where to put the next room. Each wall has a
+different rhythm when tapped. The player can listen for a useful seam, cut a narrow
+path to it and decide whether to spend scarce fittings on a wider workshop. The
+timings below are playtest targets. Nothing unlocks on a timer.
+
+## What every player can reach
+
+The room is a shared, lit cavity nine blocks across and four high. Its floor blocks
+are at y=31. Air spans x and z from -4 through 4 and y from 32 through 35. The
+ceiling starts at y=36. Leave the central three by three clear above a permanent
+floor for arrivals and respawns, with feet at y=32. Protect the floor, headroom,
+recessed lights and two work surfaces from digging, placement and area edits.
+Keep a clear cross from the landing to the four wall centres. The corners are free
+for building. Stairs up and down can start beside any exit.
+
+The west half of the north wall has a ribbed **reed**. Stroke it with an empty hand
+to shake loose a curl of fibre. Press fibre in the grooved **heel** beside it to
+make a wedge. Both surfaces sit flush with the wall, clear of the north exit.
+They need no tool, fuel or previous quest. A completed stroke hands its result to
+the acting player only if it fits. The heel checks room for the result before
+consuming anything. Neither fixture has a finite pool, so a late arrival can start
+after others have emptied the room. Losing everything costs a walk back.
+
+One wedge and a loose face let a player cut a foothold. Set the wedge into the
+next face and lever it back out. It is reusable. An exposed cut face can hold a
+fibre screen which collects fine grit as the reed vibrates. This gives the first
+reason to enlarge the room. Cutting rock itself yields no crafting currency.
+Weave the first screen from fibre alone, without grit or a bench. The screen
+works in the starting layer, needs no power, and stops when full.
+Fibre and collected grit supply replacement screens, portable lights, steps and
+braces without needing a deposit. [#15](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/15)
+sets the quantities and yields. It must include light and a way to return from a
+descent before asking for a second layer.
+
+## First two hours
+
+| Target | Player decision and visible result |
+| --- | --- |
+| 0–10 min | Find the ribbed strip by its raised outline. Make a wedge and tap each exit. A chalk mark repeats the beat as a count of short strokes. Pick a heading and open the first two blocks of standing room. |
+| 10–25 min | Hang a screen on the new face. Use its first grit for light and steps, then choose between another screen and a pair of braces. A full screen shows a packed mesh and the word “Full”. |
+| 25–45 min | Reach the first pressure seam. Read its warning, try a brace and open a side bay. Put the noisy work there or leave it clear for a stair landing. Take a rubbing of the exposed band to locate the next pocket. |
+| 45–70 min | Fit a treadle to drive a square cutting shoe, or knot a curved listening cord that parts the face along its grain. Try either on a marked bay. Hand work remains available. |
+| 70–95 min | Follow a slow beat down a stair or a double beat along the wall. Choose a broad screen site or a short return route. Carry a light and leave the way home open. |
+| 95–120 min | Secure a second workroom in the folded layer. Run a second screen there, bring a load home and trace a safe route back. A useful endpoint is two producing sites and one expansion aid. Quests suggest the unused branch without locking further digging. |
+
+## Reading the rock
+
+For the prototype, measure distance from the cavity by the largest of the x, y and
+z offsets outside its air bounds. Inside an axis range its offset is zero. This
+gives the same early layers above, below and to all four sides. The protected
+landing is the only floor that stairs must skirt. Layer distances are candidates
+for tuning, independent of how fast the player moves.
+
+| Distance | Face and warning | What the player gains |
+| --- | --- | --- |
+| 1–4, loose leaf | One shallow stroke. No pressure. | A safe place to learn cuts, hang the first screen and turn a stair. |
+| 5–12, bowed leaf | Paired grooves on pressure seams. A raised lip marks the loaded side. | A braced opening makes room for a three-wide bench. Rubbings show the direction of the nearest folded pocket. |
+| 13–24, folded leaf | Long strokes descend towards a pocket. A hollow double mark signals a wide face. Pressure seams can occur on either approach. | A seeded band gives a screen a second mounting face in the same footprint. Both screens still need collecting. Plain rock beyond remains cuttable. |
+
+Place a pressure seam on each straight horizontal route at distance five. Give
+each quadrant a folded pocket at a seeded height and offset within the outer
+band, reachable by stairs. A rubbing reads the band without removing it. Show
+the heading and rise or fall in text as well as sound. If the nearest band has
+been cut away, let a player build two ordinary screens side by side. No required
+recipe depends on a finite pocket. Keep the rock, marks and branch silhouettes
+consistent with the [visual guide](visual-identity.md).
+
+## One bay, three ways to open it
+
+A bay is a marked three-wide, three-high, one-deep slice of intact rock. Show its
+outline and the two anchor points on the approach before cutting. A player can
+always cut an ordinary one-wide tunnel around a pressure seam.
+
+- **By hand.** Seat a brace at each anchor and lever out individual blocks. The
+  first unbraced attempt raises the lip and displays “Pressure — fit both braces”.
+  A second attempt jams only that face. Clear the lip by hand from the approach,
+  then brace it or go around. A jam cannot place rock in occupied space, damage
+  a building or close an existing path. The anchors stay on the approach.
+- **Industry.** Spend fibre and grit on a treadle and cutting shoe. Work the
+  treadle to release one horizontal row per stroke in a braced bay. Square lamp
+  segments count rows. It costs floor space but leaves both hands free between
+  strokes.
+- **Magic.** Weave fibre around a grit bead. Trace the two braced anchors in
+  sequence to release one vertical strip per completed trace. Round beads count
+  strips. This fits tight landings but requires reaching both anchors each time.
+
+Both tools are reusable and require only the common supplies. They can finish a
+partly hand-cut bay, skipping air. An obstructed cut names the obstruction and
+waits. The reward is the space and accessible faces. No completion event pays
+items, so repeating it cannot farm a bonus.
+
+## World and server constraints
+
+Follow [ADR 0008](../decisions/0008-underground-world-generation.md), still
+proposed pending [#50](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/50).
+Use the pack preset's ceiling Overworld and native generator without vanilla
+stages. Derive rock, lights, fixtures and band positions from the seed and world
+coordinates in an engine-independent function. Generate the same blocks across
+chunk boundaries regardless of exploration order. Keep the roof solid through
+y=66 at generation. For the proposed ceiling preset the search uses height 64,
+probes the block at 65 first and tests the space above it. Set the world spawn
+over the central floor with `create_spawn_position` and cancel the default search
+for the world spawn. Check player arrivals again after excavation near y=64–66.
+Use the ADR's join and respawn remedy if the search moves
+players outside. Warn on the wrong generator and leave ordinary worlds alone.
+If the preset fails the trial, use the ADR's fallback and retest this layout.
+
+Expansion changes saved blocks after generation. The server validates reach,
+both anchors, the target layer and actual occupancy on every stroke. Serialize
+competing actions on the same face and re-read it before changing anything.
+Place a brace and spend its ingredients once in the same inventory and world
+commit, or refuse the action. Derive progress from the remaining rock. On
+restart, resume only on a fresh player action. An interrupted cut therefore
+leaves a visible partial opening without an outstanding item charge.
+
+Start with single-block writes, at most one three-block row or strip per server
+tick across queued tools, alternating sites. Pause at unloaded chunks. If tests
+justify `edit_blocks`, restrict it to inert rock, check the returned count and
+reconcile partial edits before advancing. See the [API limits](../api/horizon-worldgen.md#editing-many-blocks)
+on lighting, neighbour updates and paths. Keep the slower route if either client
+shows stale blocks.
+
+## Implementation and playtests
+
+- [#26](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/26) covers
+  the room and seeded rock. Test chunk order, all six directions, light, a second
+  arrival and respawn after excavation.
+- [#27](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/27) implements
+  the renewable start from #15. Start empty, lose every carried item and repeat.
+  Test a full inventory and a second player using the same fixtures.
+- [#53](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/53) covers
+  pressure seams and braced expansion. Test separate hand, industry and magic runs. Race two clients
+  for the same anchors, interrupt each cut with a restart, and check that both
+  clients see the same space and only the accepted brace costs were spent.
+  Record time to first light, first secure bay and second productive site.
