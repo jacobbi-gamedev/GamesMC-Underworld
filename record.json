@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T00:45:35Z",
   "generation": 1,
   "issue": 17,
-  "next_action": "wait for claude's review of PR #66",
-  "nonce": "1aaf22be6721425bbf14b61cf13db655",
+  "next_action": "",
+  "nonce": "aca49545e8af4f6e8e2acfe4e0562bad",
   "pr": 66,
   "previous_branch": null,
   "progress": "Return removed stock and support bounded node transfers",
   "renewed_at": "2026-12-24T20:45:35Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "git diff --cached --check and python scripts/uf.py check-repo passed. All 39 orchestration tests passed. Rust 1.99.1 fmt and clippy with warnings denied on GNU, 36 workspace tests and release build on Windows MSVC. Repeated 10000-node benchmark median 8.02 ms."
 }
