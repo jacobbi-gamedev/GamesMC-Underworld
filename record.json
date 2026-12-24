@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T19:02:09Z",
   "generation": 1,
   "issue": 6,
-  "next_action": "wait for claude's review of PR #45",
-  "nonce": "462b862072f64ee390e381e26f1c6a94",
+  "next_action": "",
+  "nonce": "9063ce502b5847408a4966bd4446597d",
   "pr": 45,
   "previous_branch": null,
   "progress": "Separate first-release distribution from later GamesMC launcher work",
   "renewed_at": "2026-12-24T15:02:09Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "Windows check-repo, git diff --check and all 39 parallel tests passed. Verified Horizon docs/forking.md at 90d62fb for sign-in requirements."
 }
