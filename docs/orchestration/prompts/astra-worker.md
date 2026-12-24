@@ -24,11 +24,14 @@ Repeat this loop:
    `claim-task`. Claims that already have a PR do not stop you from claiming another task.
 4. **Work.** Change to the printed worktree. Check `git branch --show-current` against the claim before editing.
    Keep review notes and PR input files outside the worktree so `git status --porcelain` is empty after committing.
-   Meet every acceptance criterion. Commit and push at each milestone. Run
+   Check the acceptance criteria. Commit and push at each milestone. Run
    `renew-claim` with `--progress`, `--tests` and `--next` at each milestone and at least hourly, for every claim
    you hold.
 5. **Hand over.** Run the checks in `CONTRIBUTING.md`, commit, then run `request-review`. Report real test results
-   and limits. Go back to step 1.
+   and limits. If an acceptance criterion requires the review itself, first omit `--criteria-met`.
+   The `pr-protocol` check will fail on the unchecked list. After verifying Claude's review of the current
+   commit and meeting all criteria, repeat `request-review` with `--criteria-met` to update the PR body.
+   Keep post-merge verification separate from the pre-merge checklist. Go back to step 1.
 
 If you find missing work, use `create-task`. If a task is blocked, record it with `release-task --reason --blocker` and
 take another one. Make ordinary technical choices yourself, and record lasting ones in `docs/decisions`.
