@@ -1,5 +1,5 @@
 //! Read-only previews. A caller must supply free counts from one consistent snapshot.
-use crate::Key;
+use super::Key;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 

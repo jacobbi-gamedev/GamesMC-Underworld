@@ -1,7 +1,8 @@
 use underforge_storage::{
+    PreviewError,
     index::{Index, Slot, SlotId},
     planner::{Catalog, Recipe},
-    preview, PreviewError,
+    preview,
 };
 
 #[test]
@@ -36,15 +37,17 @@ fn preview_reads_only_free_stock_and_requires_a_coherent_snapshot() {
         Err(PreviewError::Planning(_))
     ));
     assert_eq!(index.free(1), 3);
-    assert!(index
-        .update(
-            id,
-            Slot {
-                revision: 3,
-                ..slot
-            }
-        )
-        .is_err());
+    assert!(
+        index
+            .update(
+                id,
+                Slot {
+                    revision: 3,
+                    ..slot
+                }
+            )
+            .is_err()
+    );
     assert!(matches!(
         preview(&index, &catalog, 2, 1),
         Err(PreviewError::NeedsRescan)

@@ -10,19 +10,6 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  detect:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      rust: ${{ steps.look.outputs.rust }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - id: look
-        run: |
-          if [ -f Cargo.toml ]; then echo "rust=true"; else echo "rust=false"; fi >> "$GITHUB_OUTPUT"
-      - if: steps.look.outputs.rust == 'false'
-        run: echo "::notice::No root workspace yet. Storage runs separately on both platforms."
-
   consistency:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -44,14 +31,6 @@ jobs:
         run: |
           python --version
           sh tests/orchestration/run_parallel.sh
-      - name: Standalone storage checks
-        working-directory: storage
-        shell: bash
-        run: |
-          cargo fmt --all --check
-          cargo clippy --all-targets --locked -- -D warnings
-          cargo test --locked
-          cargo build --release --locked
       - name: Every wrapper starts in Windows PowerShell
         if: runner.os == 'Windows'
         shell: powershell
@@ -62,22 +41,26 @@ jobs:
           }
 
   rust:
-    needs: detect
-    if: needs.detect.outputs.rust == 'true'
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Toolchain
+      - name: Install the toolchain from rust-toolchain.toml
         run: |
-          rustup component add rustfmt clippy
+          rustup toolchain install
           rustc --version
       - name: Dependencies match Cargo.lock
         run: cargo metadata --locked --format-version 1 --quiet > metadata.json
+      - name: No crates from outside this repository
+        run: |
+          ! grep -n '^source = ' Cargo.lock
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Unit and integration tests
@@ -96,7 +79,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [detect, consistency, orchestration, rust]
+    needs: [consistency, orchestration, rust]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -106,8 +89,6 @@ jobs:
           python3 - <<'PY'
           import json, os
           needs = json.loads(os.environ["NEEDS"])
-          rust_expected = needs["detect"]["outputs"].get("rust") != "false"
-          bad = [n for n, j in needs.items()
-                 if j["result"] != "success" and not (n == "rust" and j["result"] == "skipped" and not rust_expected)]
+          bad = [n for n, j in needs.items() if j["result"] != "success"]
           raise SystemExit(f"failed: {bad}" if bad else 0)
           PY
