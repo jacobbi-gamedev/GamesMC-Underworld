@@ -1,6 +1,7 @@
 """Real git against a bare repository; only the GitHub HTTP API is replaced."""
 import copy
 import datetime as dt
+import json
 import os
 import shutil
 import subprocess
@@ -11,6 +12,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import art_samples  # noqa: E402
 import uf  # noqa: E402
 
 OWNER = {"author_association": "OWNER", "user": {"login": "owner", "type": "User"}}
@@ -414,6 +416,81 @@ class Reviews(Base):
         uf.cmd_complete(self.claude, args)
         self.assertEqual(self.gh.issue(1)["state"], "closed")
         self.assertEqual(self.claude.store.read(self.claude.ref(1))[1]["state"], "completed")
+
+
+class Assets(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.files = ["assets/a.png", "assets/notes.txt", "make.py", uf.PROVENANCE]
+        (self.root / "assets").mkdir()
+        (self.root / "assets/a.png").write_bytes(b"\0\r\n")
+        (self.root / "assets/notes.txt").write_bytes(b"one\ntwo\n")
+        (self.root / "make.py").write_bytes(b"")
+        self.entries = [{"path": p, "author": "claude", "method": "script", "source": "make.py", "licence": "pending",
+                         "date": "2026-12-24", "sha256": uf.asset_hash(self.root / p)} for p in self.files[:2]]
+
+    def problems(self, *entries):
+        (self.root / uf.PROVENANCE).write_text(json.dumps({"assets": entries or self.entries}), encoding="utf-8")
+        return uf.check_assets(self.root, self.files)
+
+    def test_complete_records_pass_and_missing_extra_or_stale_ones_fail(self):
+        a, notes = self.entries
+        self.assertEqual(self.problems(), [])
+        self.assertIn("assets/notes.txt has no entry", self.problems(a)[0])
+        self.assertIn("no such asset", self.problems(a, {**notes, "path": "assets/b.png"}, notes)[0])
+        self.assertIn("without duplicates", self.problems(a, a, notes)[0])
+        (self.root / "assets/a.png").write_bytes(b"\0\n")
+        self.assertIn("the file changed", self.problems()[0])
+
+    def test_media_outside_the_assets_folder_needs_an_entry(self):
+        (self.root / "mods").mkdir()
+        (self.root / "mods/Hum.OGG").write_bytes(b"\0")
+        self.files.append("mods/Hum.OGG")
+        self.assertEqual(self.problems(), [f"mods/Hum.OGG has no entry in {uf.PROVENANCE}"])
+
+    def test_wrong_fields_fail(self):
+        a, notes = self.entries
+        for change, message in (({"author": ""}, "fields"), ({"extra": "x"}, "fields"), ({"method": "found"}, "method"),
+                                ({"source": "gone.py"}, "source"), ({"date": "yesterday"}, "date"),
+                                ({"method": "third-party", "source": "https://example.test/a"}, "actual licence"),
+                                ({"method": "third-party", "licence": "CC0-1.0"}, "source URL")):
+            with self.subTest(change):
+                found = self.problems({**a, **change}, notes)
+                self.assertEqual(len(found), 1)
+                self.assertIn(message, found[0])
+
+    def test_missing_or_malformed_file_fails(self):
+        self.assertIn("missing or malformed", uf.check_assets(self.root, self.files)[0])
+        (self.root / uf.PROVENANCE).write_text("[]", encoding="utf-8")
+        self.assertIn("missing or malformed", uf.check_assets(self.root, self.files)[0])
+
+    def test_line_endings_do_not_change_a_text_hash(self):
+        (self.root / "assets/notes.txt").write_bytes(b"one\r\ntwo\r\n")
+        self.assertEqual(self.problems(), [])
+
+    def test_check_repo_includes_the_asset_check(self):
+        repo = self.root / "repo"
+        shutil.copytree(uf.ROOT / "assets", repo / "assets")
+        git(self.root, "init", "-q", "repo")
+        self.assertFalse([p for p in uf.check_repo(repo) if "has no entry" in p])
+        (repo / "assets/new.png").write_bytes(b"\0")
+        self.assertIn(f"assets/new.png has no entry in {uf.PROVENANCE}", uf.check_repo(repo))
+
+    def test_samples_come_from_their_script(self):
+        for name, data in art_samples.render().items():
+            self.assertEqual((uf.ROOT / "assets/samples" / name).read_bytes(), data, name)
+
+    def test_text_colours_are_readable(self):
+        def luminance(key):
+            channels = [v / 255 for v in bytes.fromhex(art_samples.PALETTE[key])]
+            linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+            return sum(k * v for k, v in zip((0.2126, 0.7152, 0.0722), linear))
+
+        for text in "bt":
+            for background in "kds":
+                self.assertGreater((luminance(text) + 0.05) / (luminance(background) + 0.05), 4.5, text + background)
 
 
 if __name__ == "__main__":
