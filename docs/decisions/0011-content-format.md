@@ -38,11 +38,11 @@ The fields and validation rules are in [the format page](../api/content-format.m
 | Our recipe type in Horizon's folder | `data/underforge/recipe/*.json`, type `underforge:work` | The same files; Horizon loads them, our serializer decodes them |
 | Our definitions | `definitions/` in `mods/underforge/`: machines, sources, tools, rules, later quests | Generated Rust |
 
-**Parsing.** A Python script, using only the standard library, validates everything and turns `definitions/` into one Rust
-source file of static tables in `crates/content`, with ids only as string literals. It is committed, and CI fails if generating it again
-gives a different result. The game therefore never parses our definitions. Recipes are decoded in the game with
-`mod_api::serde_json`, only inside the native adapter. It converts the JSON into a small value type of our own, and the
-content crate checks that, so the pure crates need no JSON library and no Horizon.
+**Parsing.** A Python script, using only the standard library, validates everything and turns `definitions/` into one
+Rust source file of static tables in `crates/content`, with ids only as string literals. It is committed, and CI fails
+if generating it again gives a different result. The game therefore never parses our definitions. Recipes are decoded
+in the game with `mod_api::serde_json`, only inside the native adapter. It converts the JSON into a small value type of
+our own, and the content crate checks that, so the pure crates need no JSON library and no Horizon.
 
 Python fits because the repository's tools and CI already use it, it adds no dependency, and it can report repeated keys
 and tell `2` from `2.0`. The price is that recipe rules exist twice, in Python and in Rust. One shared set of good and bad
