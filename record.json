@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-14-design-the-data-format-for-blocks-items",
+  "claim_id": "459a04ccb1be4a38a84c857147db0b1c",
+  "claimed_at": "2026-12-24T15:56:07Z",
+  "expires_at": "2026-12-24T19:56:07Z",
+  "generation": 1,
+  "issue": 14,
+  "next_action": "",
+  "nonce": "00b49f9b03b24cf0aca0387f4fab38ea",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:56:07Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
