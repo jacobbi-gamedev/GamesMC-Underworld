@@ -74,7 +74,7 @@ These come from a summary of Horizon's [tracker item 4953](https://gitlab.com/ho
 | Energy and fluid handlers | Done |
 | Biome features | Done |
 | Mod entities | Partly done |
-| Code-defined structures | Not started |
+| Code-defined structures | Done in source, not run ([evidence](docs/api/horizon-worldgen.md)); the tracker summary said not started |
 | Mod fluids | Not started |
 | Game-test harness | Not started |
 
@@ -84,7 +84,7 @@ It is also reported that no large modpack runs as a whole on Horizon yet, and th
 
 | Question | Backlog task that answers it |
 | --- | --- |
-| Can mods add dimensions or custom terrain? | "Find out whether mods can add dimensions and custom terrain" |
+| Do custom dimensions and terrain work in the game? Source says yes, with terrain code in native mods only ([evidence](docs/api/horizon-worldgen.md)) | "Try the underground world generator in the game and on a server" |
 | What can WASM mods not do that native mods can? | "Map the native mod API to Underforge's needs", then the ModCore ADR |
 | How many ticking block entities can Horizon sustain? | "Measure the cost of ticking many block entities" |
 | What does the LGPL mean for our mods, engine patches and pack? | "Record licensing constraints for code, mods and distribution" |
@@ -94,8 +94,8 @@ It is also reported that no large modpack runs as a whole on Horizon yet, and th
 | Risk | Effect | Response |
 | --- | --- | --- |
 | Native API changes with any Horizon build | Mods stop compiling | Pin one build; keep bindings thin; check packages with `fits` on a schedule |
-| No mod-defined dimensions | The underground world needs another approach | Audit first; design world generation after the answer |
-| Mod fluids or structures are missing | Fluid networks or world generation are delayed | Decide per gap: contribute upstream, maintain a patch, or avoid it |
+| Our world generator fails in the game or on a server | The underground world needs another approach | Run the trial, then use the fallback in [ADR 0008](docs/decisions/0008-underground-world-generation.md) |
+| Mod fluids are missing | Fluid networks are delayed | Decide per gap: contribute upstream, maintain a patch, or avoid it |
 | Engine patches | Lasting maintenance and licence duties | Prefer upstream; record the cost of each patch in an ADR |
 | Native mods are unsandboxed code | Players must trust us fully | Keep source public and builds traceable; compare with WASM in the ADR |
 | Players compile native mods | Slow or failed installation | Test on clean machines; weigh it when choosing distribution |
