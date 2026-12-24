@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-23-design-the-storage-and-autocrafting-netw",
+  "claim_id": "b83965d266d8468ebd2223000dde7be8",
+  "claimed_at": "2026-12-24T14:30:49Z",
+  "expires_at": "2026-12-24T18:30:49Z",
+  "generation": 1,
+  "issue": 23,
+  "next_action": "",
+  "nonce": "024984c7969d4a6d948f28ff9e517588",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T14:30:49Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
