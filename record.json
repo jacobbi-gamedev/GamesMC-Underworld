@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-4-complete-the-first-task-cycle-as-astra",
   "claim_id": "477cb64f1cd54013ae7139a6708a70d3",
   "claimed_at": "2026-12-24T14:14:33Z",
-  "expires_at": "2026-12-24T18:14:33Z",
+  "expires_at": "2026-12-24T18:16:05Z",
   "generation": 1,
   "issue": 4,
-  "next_action": "",
-  "nonce": "fc394e2a712e46ba847e9dafbef3d0ff",
+  "next_action": "Request review. Review and completion criteria depend on the PR itself.",
+  "nonce": "c00c071b330040fdafc6b089b249227c",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T14:14:33Z",
+  "progress": "Documented Windows CLI and linked worktree recovery and clarified Astra handoff. Pushed docs.",
+  "renewed_at": "2026-12-24T14:16:05Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "Windows check-repo, git diff --check and all 31 parallel tests passed."
 }
