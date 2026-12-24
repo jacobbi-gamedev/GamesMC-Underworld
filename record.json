@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-69-keep-quest-progress-when-quest-definitio",
   "claim_id": "4494b3717b0c4f41887df31f61c2986a",
   "claimed_at": "2026-12-24T21:08:04Z",
-  "expires_at": "2026-12-25T01:12:57Z",
+  "expires_at": "2026-12-25T03:53:59Z",
   "generation": 1,
   "issue": 69,
-  "next_action": "wait for astra's review of PR #71",
-  "nonce": "d964813d87874ee491e3e542e0ab497b",
+  "next_action": "Address review, then complete the task.",
+  "nonce": "49aea0b12e704149b34ea6c939f59585",
   "pr": 71,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T21:12:57Z",
+  "progress": "PR #71 is open, CI is green, waiting for astra's review.",
+  "renewed_at": "2026-12-24T23:53:59Z",
   "schema": 1,
   "state": "active",
-  "tests": "Windows, Rust 1.99.1 GNU:\n\n- fmt, clippy with warnings denied, 50 workspace tests and the release build pass. 14 of the tests are for quests.\n- A seeded test runs 300 players through 25 rounds of table changes, save, load, play and claims and compares with an independent model.\n- 19 breakages made on purpose, such as paying twice, dropping removed rows or skipping the credit and truncation checks, each made a test fail.\n- Quest generator tests and `--check`, `check-repo` and `run_parallel.sh` pass.\n\nNot tested: Linux locally, the staged module build, a real adapter or disk, and `CreditOverflow`. A changed `event` is documented but has no test."
+  "tests": "CI green on the PR head."
 }
