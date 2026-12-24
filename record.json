@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-16-load-a-minimal-modcore-mod-in-horizon",
   "claim_id": "dd8eced04b5a425c9a4c389078df545a",
   "claimed_at": "2026-12-24T20:37:42Z",
-  "expires_at": "2026-12-25T00:37:42Z",
+  "expires_at": "2026-12-25T03:53:52Z",
   "generation": 1,
   "issue": 16,
-  "next_action": "",
-  "nonce": "4db14571c5b14ff1bdc259e535e508b4",
+  "next_action": "Build the ModCore mod after #54 is merged; the in-game run needs Minecraft 26.4.1.",
+  "nonce": "5efbd3745e6b4154b72000a8a5a5ec16",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T20:37:42Z",
+  "progress": "No code yet; the probe mod and run steps are ready.",
+  "renewed_at": "2026-12-24T23:53:52Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "Nothing run in the game."
 }
