@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-18-design-creature-based-resource-generatio",
+  "claim_id": "9e0e2d73915a4c75ae0a2be9a945a411",
+  "claimed_at": "2026-12-24T15:59:14Z",
+  "expires_at": "2026-12-24T19:59:14Z",
+  "generation": 1,
+  "issue": 18,
+  "next_action": "",
+  "nonce": "5341d9b4d92f4344ae5cc32733644455",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:59:14Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
