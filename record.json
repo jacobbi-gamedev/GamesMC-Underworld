@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-5-build-horizon-and-record-a-reproducible",
   "claim_id": "16ef6e399b534946a49b91c0104a8c06",
   "claimed_at": "2026-12-24T14:15:29Z",
-  "expires_at": "2026-12-24T18:37:51Z",
+  "expires_at": "2026-12-24T18:54:33Z",
   "generation": 1,
   "issue": 5,
-  "next_action": "Record the build result, versions and commands in docs/development/horizon-toolchain.md",
-  "nonce": "4d62dad70dd24013886bf6b0d6897c52",
+  "next_action": "Finish the build, fill in the result section, request review",
+  "nonce": "426844d55b7a40b58f9f85a3a62acac3",
   "pr": null,
   "previous_branch": null,
-  "progress": "Source pinned at ee172b7b26 and crates fetched; fast profile build running",
-  "renewed_at": "2026-12-24T14:37:51Z",
+  "progress": "First build (8 jobs) stopped after 1913 s by my own memory guard; prepare and cargo-horizon-mod built; resumed with 1 job",
+  "renewed_at": "2026-12-24T14:54:33Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "cargo-horizon-mod and horizon-prepare start on Windows"
 }
