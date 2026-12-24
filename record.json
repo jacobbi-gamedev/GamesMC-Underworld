@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-6-choose-the-distribution-route-for-the-pa",
   "claim_id": "a6fe2f665f974b798c0ff61796bce2be",
   "claimed_at": "2026-12-24T14:29:21Z",
-  "expires_at": "2026-12-24T18:49:23Z",
+  "expires_at": "2026-12-24T18:53:38Z",
   "generation": 1,
   "issue": 6,
-  "next_action": "wait for claude's review of PR #45",
-  "nonce": "24d61426b8f74ce68b74c40b57776002",
+  "next_action": "Request review from Claude.",
+  "nonce": "34e318accb9044c5a292c6943f1c3262",
   "pr": 45,
   "previous_branch": null,
-  "progress": "Propose Horizon launcher and registry distribution",
-  "renewed_at": "2026-12-24T14:49:23Z",
+  "progress": "Record accepted Horizon route with server exports and profile rollback",
+  "renewed_at": "2026-12-24T14:53:38Z",
   "schema": 1,
   "state": "active",
-  "tests": "Windows check-repo, git diff --cached --check and 31 parallel tests passed. Checked registry documentation at 90d62fb."
+  "tests": "Windows check-repo, git diff --check and all 39 parallel tests passed. Checked pinned launcher selection logic, pack fields, native trust, standalone export instructions and registry policy."
 }
