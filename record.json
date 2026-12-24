@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-38-remove-the-blocked-pull-request-target-t",
+  "claim_id": "a5559b893a704aa1b54bef680639b4c0",
+  "claimed_at": "2026-12-24T13:03:17Z",
+  "expires_at": "2026-12-24T17:03:17Z",
+  "generation": 1,
+  "issue": 38,
+  "next_action": "",
+  "nonce": "58956869c2ec46a48b740742af7c8588",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T13:03:17Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
