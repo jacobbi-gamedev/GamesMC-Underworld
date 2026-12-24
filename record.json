@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-14-design-the-data-format-for-blocks-items",
   "claim_id": "459a04ccb1be4a38a84c857147db0b1c",
   "claimed_at": "2026-12-24T15:56:07Z",
-  "expires_at": "2026-12-24T19:56:07Z",
+  "expires_at": "2026-12-24T20:05:04Z",
   "generation": 1,
   "issue": 14,
-  "next_action": "",
-  "nonce": "00b49f9b03b24cf0aca0387f4fab38ea",
-  "pr": null,
+  "next_action": "wait for astra's review of PR #62",
+  "nonce": "551d7b50a265404989f7b07da972a277",
+  "pr": 62,
   "previous_branch": null,
   "progress": "",
-  "renewed_at": "2026-12-24T15:56:07Z",
+  "renewed_at": "2026-12-24T16:05:04Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "- `python scripts/uf.py check-repo`: repository is consistent.\n- `sh tests/orchestration/run_parallel.sh`: exit 0, all suites passed.\n- Scratch script, not committed: all 11 JSON examples parse without repeated keys; their numbers match the tables in `resources.md`; the bench menu matches the bench machine; the timed source examples satisfy V12; all 26 Horizon permalinks name existing files and lines at the pinned revision.\n\nNot tested: nothing was built or run in Horizon, and the examples were not passed through `cargo horizon-mod check`. No Rust command was run. The statements about Horizon come from reading its source and documentation."
 }
