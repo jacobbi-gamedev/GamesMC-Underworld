@@ -1,6 +1,6 @@
 # Architecture
 
-This document separates what exists from what is only proposed. The binding decision on crates and boundaries belongs to the backlog task **"Decide ModCore's architecture and crate layout"**, which will record it as an [ADR](docs/decisions/README.md) and update this file.
+The [ModCore proposal](docs/decisions/0009-modcore-boundaries.md) records the target layout and its trade-offs.
 
 ## Current state
 
@@ -8,7 +8,7 @@ The storage index and planner are standalone Rust logic. There is no playable mo
 
 | Part | Purpose |
 | --- | --- |
-| `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)). Integration into the future workspace remains open. |
+| `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)). Joins the root workspace in #13. |
 | `scripts/` | Task tool `uf.py` and its PowerShell wrappers ([ADR 0004](docs/decisions/0004-python-orchestration.md)) |
 | `orchestration/` | Configuration and the seed backlog |
 | `tests/orchestration/` | Tests of the task tool |
@@ -18,29 +18,30 @@ The storage index and planner are standalone Rust logic. There is no playable mo
 
 ## Proposed target
 
-> **PROPOSED, not decided and not built.** The capability audit may change any of this.
+One native `underforge` mod contains all first-party features. Arrows below mean
+“depends on”. The root Cargo workspace contains the engine-independent crates.
 
 ```text
-content data (blocks, items, machines, recipes, quests)
-                      |
-content mods (industry, storage, magic, creatures, ...)
-                      |
-ModCore (registration, content loading, saving, messages, UI helpers)
-        |                               |
-logic crates                    Horizon bindings
-(networks, storage planner,     (horizon-mod-api, Hooks)
- quests)                                |
-                                Horizon, with extensions only
-                                where the audit shows a gap
+mods/underforge (native adapter, outside workspace)
+    -> horizon-mod-api (pinned SDK)
+    -> crates/modcore
+    -> crates/content
+          -> crates/modcore (same dependency)
+          -> storage, crates/networks, crates/quests, crates/terrain
 ```
 
-- **Logic crates** hold energy, fluid and item networks, the storage index and crafting planner, and the quest engine. They do not depend on Horizon, so they can be tested and benchmarked without the game and are shielded from engine changes.
-- **Horizon bindings** are the only code that touches Horizon's API. When a new build breaks something, the repair should stay here.
-- **ModCore** joins the two and gives content mods one stable interface.
-- **Content mods** add features on top of ModCore. How several mods share ModCore is an open question for the ADR.
-- **Data-driven content** reuses Horizon's content-mod formats where they fit and extends them only where they do not.
+- **ModCore** validates shared definitions and defines command and state contracts.
+  Logic crates and ModCore are independent leaves. Test them without a game install.
+- **Content** composes industry, magic and other features in one registration pass.
+  Share immutable definitions and keep mutable state scoped to its server and owner.
+- **The native adapter** alone implements Horizon hooks. Translate host handles to values,
+  validate requests on the server, commit results and synchronize client views.
+  Custom terrain registration requires native code at the audited revision.
 
-Dependencies point downwards only. A logic crate never depends on ModCore or on Horizon.
+Start with ModCore and storage (#13). Stage reachable local crates under the package's
+`src/crates/` (#54). Check native loading (#16), host fixtures (#55) and compatibility
+(#21) separately from workspace CI. See [ADR 0009](docs/decisions/0009-modcore-boundaries.md)
+for the build and [ADR 0007](docs/decisions/0007-pack-distribution.md) for distribution.
 
 ## Horizon capabilities
 
@@ -71,9 +72,9 @@ entity spawning, fluid behavior, WASM callbacks and durable transfers.
 | Question | Backlog task that answers it |
 | --- | --- |
 | Do custom dimensions and terrain work in the game? Source says yes, with terrain code in native mods only ([evidence](docs/api/horizon-worldgen.md)) | "Try the underground world generator in the game and on a server" |
-| What can WASM mods not do that native mods can? | "Map the native mod API to Underforge's needs", then the ModCore ADR |
+| Does the staged adapter load with the matching SDK? | #54 and #16 |
 | How many ticking block entities can Horizon sustain? | "Measure the cost of ticking many block entities" |
-| What does the LGPL mean for our mods, engine patches and pack? | "Record licensing constraints for code, mods and distribution" |
+| Which licence covers original work? | Owner decision under [ADR 0005](docs/decisions/0005-licensing.md) |
 
 ## Risks
 
