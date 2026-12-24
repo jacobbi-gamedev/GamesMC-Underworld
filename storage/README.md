@@ -1,7 +1,7 @@
 # Storage index and crafting previews
 
-This standalone crate implements the read-only planning part of the [storage design](../docs/design/storage.md).
-It uses the Rust standard library. The future ModCore workspace can include it without an engine dependency.
+This crate implements the read-only planning part of the [storage design](../docs/design/storage.md).
+It uses only the Rust standard library and is a member of the root workspace.
 
 ## Contract
 
@@ -23,14 +23,10 @@ It uses the Rust standard library. The future ModCore workspace can include it w
 
 ## Checks and measurement
 
-From this directory with Rust, rustfmt and Clippy installed:
+Run the [workspace checks](../docs/development/README.md#rust-workspace). For the benchmark:
 
 ```sh
-cargo fmt --all --check
-cargo clippy --all-targets --locked -- -D warnings
-cargo test --locked
-cargo build --release --locked
-cargo bench --locked --bench stock
+cargo bench --locked -p underforge-storage --bench stock
 ```
 
 On 2026-12-24, Windows x86-64, Intel Core i7-10750H, rustc 1.100.1 MSVC,

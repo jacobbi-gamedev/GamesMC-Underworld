@@ -1,8 +1,9 @@
 use std::{hint::black_box, time::Instant};
 use underforge_storage::{
+    Key,
     index::{Index, Slot, SlotId},
     planner::{Catalog, Recipe},
-    preview, Key,
+    preview,
 };
 
 const TYPES: Key = 100_000;

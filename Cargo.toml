@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["crates/modcore", "storage"]
+# Native mods need the Horizon SDK and are packaged separately (ADR 0009).
+exclude = ["mods"]
+
+# The staged native mod is one crate, so every member shares one edition. These values match Horizon's.
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

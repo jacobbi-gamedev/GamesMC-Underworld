@@ -1,6 +1,6 @@
 //! One component's authoritative slot observations. The caller interns exact
 //! stack variants and serializes observations with inventory changes.
-use crate::Key;
+use super::Key;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Bound::{Excluded, Unbounded};
 
@@ -137,10 +137,11 @@ impl Index {
                 generation: 0,
                 slot: 0,
             };
-            if let Some((other, _)) = self.slots.range(first..).next() {
-                if other.inventory == id.inventory && other.generation != id.generation {
-                    return Err(IndexError::Conflict);
-                }
+            if let Some((other, _)) = self.slots.range(first..).next()
+                && other.inventory == id.inventory
+                && other.generation != id.generation
+            {
+                return Err(IndexError::Conflict);
             }
         }
         let added = slot.contribution()?;
@@ -241,7 +242,7 @@ impl Index {
 
     /// Preview only. Use the crate's preview function for a multi-key budget.
     pub fn select(&self, key: Key, amount: u64) -> Result<Vec<(SlotId, u64)>, IndexError> {
-        self.select_up_to(key, amount, crate::MAX_SLOTS)
+        self.select_up_to(key, amount, super::MAX_SLOTS)
     }
 
     pub(crate) fn select_up_to(

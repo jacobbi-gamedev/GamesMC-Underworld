@@ -26,8 +26,7 @@ without `sh`, run:
 python -m unittest discover -s tests/orchestration
 ```
 
-Run the [storage checks](storage/README.md) from `storage/` on changes to the crate.
-Once the repository has a root `Cargo.toml`, CI also runs these:
+For changes to Rust code, also run these from the repository root:
 
 ```
 cargo fmt --all --check

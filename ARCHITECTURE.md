@@ -4,11 +4,12 @@ The [ModCore decision](docs/decisions/0009-modcore-boundaries.md) records the ta
 
 ## Current state
 
-The storage index and planner are standalone Rust logic. There is no playable mod or engine patch.
+The root Cargo workspace holds ModCore and the storage logic. There is no playable mod or engine patch.
 
 | Part | Purpose |
 | --- | --- |
-| `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)). Joins the root workspace in #13. |
+| `crates/modcore/` | Validated identifiers and the registry that freezes feature declarations into one catalog |
+| `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)) |
 | `scripts/` | Task tool `uf.py` and its PowerShell wrappers ([ADR 0004](docs/decisions/0004-python-orchestration.md)) |
 | `orchestration/` | Configuration and the seed backlog |
 | `tests/orchestration/` | Tests of the task tool |
@@ -41,7 +42,7 @@ mods/underforge (native adapter, outside workspace)
 For 1.0 disable parallel region ticks. On a logic error, leave the world unchanged,
 stop the affected machine or network and log once.
 
-Start with ModCore and storage (#13). Stage their sources as modules of one native
+Stage the ModCore and storage sources as modules of one native
 crate with only the SDK dependency (#54). Check native loading (#16), host fixtures (#55) and compatibility
 (#21) separately from workspace CI. See [ADR 0009](docs/decisions/0009-modcore-boundaries.md)
 for the build and [ADR 0007](docs/decisions/0007-pack-distribution.md) for distribution.
