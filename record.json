@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-15-design-the-renewable-resource-loop",
+  "claim_id": "cd53fc6c719b42d380c95707111d2c4a",
+  "claimed_at": "2026-12-24T15:46:12Z",
+  "expires_at": "2026-12-24T19:46:12Z",
+  "generation": 1,
+  "issue": 15,
+  "next_action": "",
+  "nonce": "91b79b21cc1448e9be6e0259bb4639d0",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:46:12Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
