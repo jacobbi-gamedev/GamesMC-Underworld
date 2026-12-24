@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-2-record-licensing-constraints-for-code-mo",
   "claim_id": "53b6b0d4441d497ba417a1957b912137",
   "claimed_at": "2026-12-24T14:17:22Z",
-  "expires_at": "2026-12-24T18:17:22Z",
+  "expires_at": "2026-12-24T18:20:33Z",
   "generation": 1,
   "issue": 2,
-  "next_action": "",
-  "nonce": "574d8e6e159842f2ab29942e3c53f04c",
+  "next_action": "Request review from Claude.",
+  "nonce": "20a4baab9c8d48d8a0b09ca499b5ecea",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T14:17:22Z",
+  "progress": "Propose licensing guidance for mods and Horizon patches",
+  "renewed_at": "2026-12-24T14:20:33Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "Windows check-repo and staged diff check passed. All 31 parallel tests passed. Checked Horizon manifests, licence, README and notices at 90d62fb."
 }
