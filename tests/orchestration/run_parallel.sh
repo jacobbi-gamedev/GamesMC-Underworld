@@ -4,7 +4,7 @@ cd "$(dirname "$0")" || exit 1
 PY=${PYTHON:-python}
 logs=$(mktemp -d)
 pids=
-for c in Claims Leases Backlog Reviews; do
+for c in Claims Leases Backlog Reviews Assets; do
   "$PY" -m unittest "test_uf.$c" >"$logs/$c" 2>&1 &
   pids="$pids $!"
 done

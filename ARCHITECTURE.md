@@ -4,7 +4,7 @@ This document separates what exists from what is only proposed. The binding deci
 
 ## Current state
 
-Only the orchestration layer exists. There is no Rust code, no mod and no engine patch.
+Only the orchestration layer and style samples exist. There is no Rust code, no mod and no engine patch.
 
 | Part | Purpose |
 | --- | --- |
@@ -12,6 +12,7 @@ Only the orchestration layer exists. There is no Rust code, no mod and no engine
 | `orchestration/` | Configuration and the seed backlog |
 | `tests/orchestration/` | Tests of the task tool |
 | `.github/` | CI, pull request checks, review gate, templates |
+| `assets/` | Style samples and the [origin record](docs/design/provenance.md) of every asset |
 | `docs/` | [Protocol](docs/orchestration/PROTOCOL.md), [decisions](docs/decisions/README.md), [development](docs/development/README.md), [API](docs/api/README.md) |
 
 ## Proposed target

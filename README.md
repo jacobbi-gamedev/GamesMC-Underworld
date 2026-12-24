@@ -20,6 +20,7 @@ Horizon is an unofficial Rust reimplementation of Minecraft: Java Edition. It ne
 | How tasks are claimed, reviewed and merged | [Protocol](docs/orchestration/PROTOCOL.md), [recovery](docs/orchestration/RECOVERY.md), [automation](docs/orchestration/AUTOMATION.md) |
 | Instructions for coding agents | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) |
 | Decisions and their reasons | [docs/decisions](docs/decisions/README.md) |
+| Visual identity and asset rules | [docs/design](docs/design/visual-identity.md) |
 | Development setup | [docs/development](docs/development/README.md) |
 | API documentation | [docs/api](docs/api/README.md) |
 

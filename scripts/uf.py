@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import difflib
+import hashlib
 import json
 import os
 import re
@@ -36,6 +37,12 @@ KEY_RE = re.compile(r"<!-- underforge-key: ([a-z0-9-]+) -->")
 REVIEW_RE = re.compile(r"<!-- underforge-review: (\{.*?\}) -->")
 PR_SECTIONS = ["Linked issue", "Agent identity", "Implementation summary", "Acceptance criteria",
                "Test results", "Compatibility considerations", "Known limitations"]
+
+PROVENANCE = "assets/provenance.json"
+ASSET_FIELDS = {"path", "author", "method", "source", "licence", "date", "sha256"}
+ASSET_METHODS = ("script", "drawn", "recorded", "third-party")
+ASSET_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tga", ".svg", ".ico", ".psd", ".aseprite", ".ogg", ".wav",
+               ".mp3", ".flac", ".mid", ".ttf", ".otf", ".woff", ".woff2", ".obj", ".gltf", ".glb", ".bbmodel"}
 
 
 class UfError(Exception):
@@ -792,6 +799,47 @@ def load_backlog() -> dict:
     return data
 
 
+def asset_hash(path: Path) -> str:
+    """SHA-256; text is hashed with LF line endings, so git's conversion does not change it."""
+    data = path.read_bytes()
+    return hashlib.sha256(data if b"\0" in data else data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def check_assets(root: Path, files: list[str]) -> list[str]:
+    """Every asset in `files` has one correct entry in the provenance file. Format: docs/design/provenance.md"""
+    assets = {f for f in files if (root / f).is_file() and f != PROVENANCE
+              and (f.startswith("assets/") or Path(f).suffix.lower() in ASSET_TYPES)}
+    try:
+        entries = json.loads((root / PROVENANCE).read_text(encoding="utf-8"))["assets"]
+        paths = [e["path"] for e in entries]
+        in_order = sorted(set(paths))
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return [f"{PROVENANCE} is missing or malformed ({type(e).__name__}: {e})"]
+    problems = [f"{name} has no entry in {PROVENANCE}" for name in sorted(assets - set(paths))]
+    if paths != in_order:
+        problems.append(f"{PROVENANCE}: entries must be sorted by path, without duplicates")
+    for e in entries:
+        where = f"{PROVENANCE}: {e['path']}"
+        if set(e) != ASSET_FIELDS or not all(isinstance(v, str) and v.strip() for v in e.values()):
+            problems.append(f"{where}: needs exactly these fields, none empty: {', '.join(sorted(ASSET_FIELDS))}")
+            continue
+        if e["path"] not in assets:
+            problems.append(f"{where}: no such asset in the repository")
+        elif e["sha256"] != asset_hash(root / e["path"]):
+            problems.append(f"{where}: the file changed; check its origin and record sha256 {asset_hash(root / e['path'])}")
+        if e["method"] not in ASSET_METHODS:
+            problems.append(f"{where}: method must be one of {', '.join(ASSET_METHODS)}")
+        if e["method"] == "script" and e["source"] not in files:
+            problems.append(f"{where}: source must be the script in this repository that made it")
+        if e["method"] == "third-party" and ("://" not in e["source"] or e["licence"] == "pending"):
+            problems.append(f"{where}: third-party work needs a source URL and its actual licence")
+        try:
+            dt.datetime.strptime(e["date"], "%Y-%m-%d")
+        except ValueError:
+            problems.append(f"{where}: date must be YYYY-MM-DD")
+    return problems
+
+
 def check_repo(root: Path = ROOT) -> list[str]:
     problems = []
     for name in ("README.md", "AGENTS.md", "CLAUDE.md", "PROJECT_GOAL.md", "ARCHITECTURE.md", "ROADMAP.md",
@@ -821,6 +869,7 @@ def check_repo(root: Path = ROOT) -> list[str]:
                 target = link.split("#")[0]
                 if target and "://" not in target and not (path.parent / urllib.parse.unquote(target)).exists():
                     problems.append(f"{name}: broken link {link}")
+    problems += check_assets(root, list(filter(None, tracked)))
     try:
         load_backlog()
     except UfError as e:

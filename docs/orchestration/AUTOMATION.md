@@ -25,7 +25,7 @@ These commands have no wrapper:
 
 | Command | Use |
 | --- | --- |
-| `check-repo` | Checks required files, links, wrappers, the backlog file, and scans for credentials |
+| `check-repo` | Checks required files, links, wrappers, the backlog file, [asset records](../design/provenance.md), and scans for credentials |
 | `validate-pr --pr N` | The `pr-protocol` check |
 | `review-gate --pr N` | Sets the `cross-agent-review` status; run by CI |
 | `configure-repo` | Prints the planned protection of `main`. `--apply` sets it and is an owner decision |
