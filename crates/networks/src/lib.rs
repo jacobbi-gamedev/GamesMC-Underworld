@@ -51,6 +51,35 @@ impl Graph {
         }
     }
 
+    /// Detach a node and return its (capacity, amount) to the caller.
+    /// Only incident links are removed. Neighbours retain their stock.
+    pub fn remove(&mut self, id: u32) -> Result<(u64, u64), Error> {
+        let node = self.nodes.remove(&id).ok_or(Error::UnknownNode(id))?;
+        while let Some(&(_, other)) = self.links.range((id, 0)..=(id, u32::MAX)).next() {
+            self.links.remove(&(id, other));
+            self.links.remove(&(other, id));
+        }
+        Ok((node.capacity, node.amount))
+    }
+
+    /// Return the quantity accepted into this node's remaining space.
+    /// The caller retains any excess until it can try again.
+    pub fn insert(&mut self, id: u32, requested: u64) -> Result<u64, Error> {
+        let node = self.nodes.get_mut(&id).ok_or(Error::UnknownNode(id))?;
+        let accepted = requested.min(node.capacity - node.amount);
+        node.amount += accepted;
+        Ok(accepted)
+    }
+
+    /// Withdraw up to the local stock and return the quantity released.
+    /// Connected nodes are untouched until the caller requests distribution.
+    pub fn extract(&mut self, id: u32, requested: u64) -> Result<u64, Error> {
+        let node = self.nodes.get_mut(&id).ok_or(Error::UnknownNode(id))?;
+        let released = requested.min(node.amount);
+        node.amount -= released;
+        Ok(released)
+    }
+
     fn check_pair(&self, a: u32, b: u32) -> Result<(), Error> {
         for id in [a, b] {
             if !self.nodes.contains_key(&id) {
@@ -194,6 +223,50 @@ fn share(stock: u128, weight: u64, capacity: u128) -> (u64, u128) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn removing_a_bridge_returns_its_stock_and_detaches_both_directions() {
+        let mut graph = Graph::new();
+        for id in [0, 1, 2, u32::MAX] {
+            graph.add(id, 10, 7).unwrap();
+        }
+        graph.connect(0, 1).unwrap();
+        graph.connect(1, u32::MAX).unwrap();
+        graph.connect(0, 2).unwrap();
+        assert_eq!(graph.remove(1), Ok((10, 7)));
+        assert_eq!(graph.amount(1), None);
+        assert_eq!(graph.remove(1), Err(Error::UnknownNode(1)));
+        assert_eq!(graph.component(0), Ok(vec![0, 2]));
+        assert_eq!(graph.component(u32::MAX), Ok(vec![u32::MAX]));
+        assert_eq!(graph.amount(0), Some(7));
+        assert_eq!(graph.amount(u32::MAX), Some(7));
+        graph.add(1, 5, 0).unwrap();
+        assert_eq!(graph.component(1), Ok(vec![1]));
+        assert_eq!(graph.remove(1), Ok((5, 0)));
+    }
+
+    #[test]
+    fn local_transfers_respect_capacity_and_stock_even_at_integer_limits() {
+        let mut graph = Graph::new();
+        graph.add(1, u64::MAX, 4).unwrap();
+        graph.add(2, 10, 5).unwrap();
+        graph.add(3, 0, 0).unwrap();
+        graph.connect(1, 2).unwrap();
+        graph.connect(2, 3).unwrap();
+        assert_eq!(graph.insert(1, u64::MAX), Ok(u64::MAX - 4));
+        assert_eq!(graph.insert(1, 1), Ok(0));
+        assert_eq!(graph.extract(1, 3), Ok(3));
+        assert_eq!(graph.extract(1, u64::MAX), Ok(u64::MAX - 3));
+        assert_eq!(graph.extract(1, 1), Ok(0));
+        assert_eq!(graph.amount(1), Some(0));
+        assert_eq!(graph.insert(3, 1), Ok(0));
+        assert_eq!(graph.extract(3, 1), Ok(0));
+        assert_eq!(graph.insert(2, 0), Ok(0));
+        assert_eq!(graph.extract(2, 0), Ok(0));
+        assert_eq!(graph.amount(2), Some(5));
+        assert_eq!(graph.insert(4, 1), Err(Error::UnknownNode(4)));
+        assert_eq!(graph.extract(4, 1), Err(Error::UnknownNode(4)));
+    }
 
     #[test]
     fn invalid_changes_leave_the_graph_intact() {

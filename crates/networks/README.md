@@ -13,10 +13,17 @@ The largest remainder gets the spare unit, leaving 2 and 4. Lower IDs win ties.
 The return value counts units received once, regardless of distance.
 Calling it again without other changes moves zero.
 
+Use `insert` and `extract` on a node to transfer up to the requested amount.
+Account for the returned amount only. Removing a node drops its links and
+returns its capacity and stock to the caller. Persist that stock with the
+unloaded node or transfer it exactly once before discarding the node. Adding
+the node again starts it isolated. Restore only links that are still valid.
+
 The conservation tests enumerate all 1,024 undirected graphs on five nodes
 in single-edge steps for four initial loads. They compare against independent
 reachability and check stock per component. Other tests cover large quantities
-and rejected edits.
+and rejected edits. A separate 4,096-step test accounts for stock crossing the
+graph boundary during node removal, reinsertion and local transfers.
 
 ## Reproduce the measurement
 

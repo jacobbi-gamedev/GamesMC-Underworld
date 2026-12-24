@@ -90,6 +90,114 @@ fn every_five_node_topology_conserves_each_component() {
 }
 
 #[test]
+fn randomized_node_churn_keeps_an_external_ledger() {
+    let mut graph = Graph::new();
+    let mut links = [0u32; N];
+    let mut stock = [0u64; N];
+    let mut capacity = [0u64; N];
+    let (mut supplied, mut returned) = (0u128, 0u128);
+    // Reproducible across platforms, including the choice of sparse node IDs.
+    let mut seed = 0x5eed_0017_u64;
+    let mut next = || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        seed
+    };
+
+    for step in 0..4096 {
+        let i = (next() % N as u64) as usize;
+        let id = IDS[i];
+        let requested = match next() % 4 {
+            0 => 0,
+            1 => u64::MAX,
+            _ => next(),
+        };
+        if links[i] == 0 {
+            // Reusing a removed ID must start isolated, even with a new capacity.
+            capacity[i] = [0, 5, 101, u64::MAX, next()][(next() % 5) as usize];
+            stock[i] = requested.min(capacity[i]);
+            graph.add(id, capacity[i], stock[i]).unwrap();
+            supplied += u128::from(stock[i]);
+            links[i] = 1 << i;
+        } else {
+            match next() % 6 {
+                0 => {
+                    assert_eq!(graph.remove(id), Ok((capacity[i], stock[i])));
+                    returned += u128::from(stock[i]);
+                    stock[i] = 0;
+                    links[i] = 0;
+                    for row in &mut links {
+                        *row &= !(1 << i);
+                    }
+                    assert!(graph.remove(id).is_err());
+                    assert!(graph.insert(id, 1).is_err());
+                    assert!(graph.extract(id, 1).is_err());
+                }
+                1 => {
+                    let accepted = requested.min(capacity[i] - stock[i]);
+                    assert_eq!(graph.insert(id, requested), Ok(accepted));
+                    supplied += u128::from(accepted);
+                    stock[i] += accepted;
+                }
+                2 => {
+                    let released = requested.min(stock[i]);
+                    assert_eq!(graph.extract(id, requested), Ok(released));
+                    returned += u128::from(released);
+                    stock[i] -= released;
+                }
+                3 | 4 => {
+                    let j = (i + 1 + (next() % (N - 1) as u64) as usize) % N;
+                    if links[j] == 0 {
+                        assert!(graph.connect(id, IDS[j]).is_err());
+                    } else {
+                        if links[i] & (1 << j) == 0 {
+                            graph.connect(id, IDS[j]).unwrap();
+                        } else {
+                            graph.disconnect(IDS[j], id).unwrap();
+                        }
+                        links[i] ^= 1 << j;
+                        links[j] ^= 1 << i;
+                    }
+                }
+                _ => {
+                    let moved = graph.distribute();
+                    let after = IDS.map(|node| graph.amount(node).unwrap_or(0));
+                    for mask in closure(links) {
+                        assert_eq!(total(&stock, mask), total(&after, mask), "step {step}");
+                    }
+                    let gains: u128 = after
+                        .iter()
+                        .zip(stock)
+                        .map(|(&new, old)| u128::from(new.saturating_sub(old)))
+                        .sum();
+                    assert_eq!(moved, gains, "step {step}");
+                    stock = after;
+                }
+            }
+        }
+        let reach = closure(links);
+        for (index, node) in IDS.into_iter().enumerate() {
+            if links[index] == 0 {
+                assert_eq!(graph.amount(node), None);
+                assert!(graph.component(node).is_err());
+            } else {
+                let expected: Vec<_> = IDS
+                    .iter()
+                    .enumerate()
+                    .filter(|(j, _)| reach[index] & (1 << j) != 0)
+                    .map(|(_, &other)| other)
+                    .collect();
+                assert_eq!(graph.component(node), Ok(expected), "step {step}");
+                assert_eq!(graph.amount(node), Some(stock[index]), "step {step}");
+                assert!(stock[index] <= capacity[index]);
+            }
+        }
+        assert_eq!(supplied, returned + total(&stock, u32::MAX), "step {step}");
+    }
+}
+
+#[test]
 fn total_movement_can_exceed_a_single_counter() {
     let mut graph = Graph::new();
     assert_eq!(graph.distribute(), 0);
