@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T18:34:03Z",
   "generation": 1,
   "issue": 3,
-  "next_action": "wait for astra's review of PR #42",
-  "nonce": "c329c7ab54d04e88ae49ce4d4059c67f",
+  "next_action": "",
+  "nonce": "8327a07a2cc9466baea4c0c9a4a4cb1a",
   "pr": 42,
   "previous_branch": null,
   "progress": "Style guide, samples and provenance check are committed",
   "renewed_at": "2026-12-24T14:34:03Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "On Windows 11 with Python 3.15.2 (the first two were run again after merging `main`):\n\n- `python scripts/uf.py check-repo`: passes.\n- `sh tests/orchestration/run_parallel.sh`: 39 tests pass, 8 of them new. The new ones cover missing, extra, duplicate, stale and malformed entries, media outside `assets/`, line endings, byte-for-byte regeneration of the samples, and contrast of the text colours.\n- By hand in the real repository, `check-repo` exited with code 2 after I appended a byte to a PNG, deleted a PNG, and added an unrecorded PNG under `docs/`. It passed again after each was undone.\n- I looked at the block, item, tiling and screen enlarged and revised them.\n\nNot tested: Linux and Python 3.10 locally, the textures and the screen in Horizon, and readability with colour-blind players (colour differences were only calculated)."
 }
