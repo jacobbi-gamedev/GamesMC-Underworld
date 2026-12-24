@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-50-try-the-underground-world-generator-in-t",
+  "claim_id": "268d35e4883742c1aff2d706d6841bb7",
+  "claimed_at": "2026-12-24T15:39:34Z",
+  "expires_at": "2026-12-24T19:39:34Z",
+  "generation": 1,
+  "issue": 50,
+  "next_action": "",
+  "nonce": "721609fcb6994ab699dbc1763cb4ec25",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:39:34Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
