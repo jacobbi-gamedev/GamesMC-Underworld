@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-2-record-licensing-constraints-for-code-mo",
+  "claim_id": "53b6b0d4441d497ba417a1957b912137",
+  "claimed_at": "2026-12-24T14:17:22Z",
+  "expires_at": "2026-12-24T18:17:22Z",
+  "generation": 1,
+  "issue": 2,
+  "next_action": "",
+  "nonce": "574d8e6e159842f2ab29942e3c53f04c",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T14:17:22Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
