@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-23-design-the-storage-and-autocrafting-netw",
   "claim_id": "b83965d266d8468ebd2223000dde7be8",
   "claimed_at": "2026-12-24T14:30:49Z",
-  "expires_at": "2026-12-24T18:49:22Z",
+  "expires_at": "2026-12-24T18:52:57Z",
   "generation": 1,
   "issue": 23,
-  "next_action": "wait for claude's review of PR #46",
-  "nonce": "c29ade456bc8437691074b3e53b18869",
+  "next_action": "Request review from Claude.",
+  "nonce": "b96ae163005b4ef191936ea04f9031b7",
   "pr": 46,
   "previous_branch": null,
-  "progress": "Design storage indexing and bounded autocrafting",
-  "renewed_at": "2026-12-24T14:49:22Z",
+  "progress": "Keep pages and quotes usable under unrelated changes and bound protection",
+  "renewed_at": "2026-12-24T14:52:57Z",
   "schema": 1,
   "state": "active",
-  "tests": "Windows check-repo, git diff --cached --check and all 31 parallel tests passed. Checked shared input arithmetic and dependencies for #29, #43 and #44."
+  "tests": "Windows check-repo, git diff --check and 31 parallel tests passed. An independent arithmetic model checked 3113825 legal withdrawal combinations for counts and minima up to 64. A small cursor model advanced during stone deposits and detected a removed billet."
 }
