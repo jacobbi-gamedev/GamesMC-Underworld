@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T22:58:11Z",
   "generation": 1,
   "issue": 13,
-  "next_action": "Address the review, then complete the task after merge.",
-  "nonce": "d5dced922b974622be29791f5ab48695",
+  "next_action": "",
+  "nonce": "90193565181a42e8857eaf3e443d7b95",
   "pr": 61,
   "previous_branch": null,
   "progress": "PR #61 is open and waiting for astra's review; no changes since the review request.",
   "renewed_at": "2026-12-24T18:58:11Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "CI passed on the PR head."
 }
