@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T19:51:27Z",
   "generation": 1,
   "issue": 15,
-  "next_action": "wait for astra's review of PR #59",
-  "nonce": "d2a0fc9159e0419dbaf31f7259a719e7",
+  "next_action": "",
+  "nonce": "ff6ccc66bef142339deec3ead371f4ee",
   "pr": 59,
   "previous_branch": null,
   "progress": "",
   "renewed_at": "2026-12-24T15:51:27Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "- `python scripts/uf.py check-repo`: repository is consistent.\n- `sh tests/orchestration/run_parallel.sh`: all groups OK.\n- A throwaway Python script (not committed) read the page's source and recipe tables. Every item is reachable from an empty inventory, the recipe graph has no circle, a bar is reachable without cord or lull, and a strand without treadle or tang.\n- The same script stepped through two hours by the minute for both opening choices and both tools. Collecting every 8 minutes, every purchase is affordable inside its target window. Collecting every 15 minutes, the first choice slips from minute 25 to 40, and with braces first two lights slip from 45 to 55; the rest is on time.\n- Team and food figures were calculated separately by hand formula.\n\nNot tested: anything in the game, action times, hunger rules in the host, ticking cost. No Rust was built or run."
 }
