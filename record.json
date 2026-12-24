@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-23-design-the-storage-and-autocrafting-netw",
   "claim_id": "b83965d266d8468ebd2223000dde7be8",
   "claimed_at": "2026-12-24T14:30:49Z",
-  "expires_at": "2026-12-24T18:30:49Z",
+  "expires_at": "2026-12-24T18:35:48Z",
   "generation": 1,
   "issue": 23,
-  "next_action": "",
-  "nonce": "024984c7969d4a6d948f28ff9e517588",
+  "next_action": "Request review from Claude.",
+  "nonce": "5cfeba8390c648d499a287c73206b2fa",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T14:30:49Z",
+  "progress": "Design storage indexing and bounded autocrafting",
+  "renewed_at": "2026-12-24T14:35:48Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "Windows check-repo, git diff --cached --check and all 31 parallel tests passed. Checked shared input arithmetic and dependencies for #29, #43 and #44."
 }
