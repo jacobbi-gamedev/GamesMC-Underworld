@@ -4,12 +4,11 @@
 - Date: 2026-12-24
 - Task: #3
 
-(0005 is in use by the open licensing task.)
-
 ## Context
 
 Every asset needs a recorded origin that CI can check. Assets will come from two agents and from people, and may
-later sit in several mod folders. The repository's licence is still the owner's decision.
+later sit in several mod folders. The repository's licence is still the owner's decision
+([0005](0005-licensing.md)).
 
 ## Decision
 

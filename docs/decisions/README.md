@@ -31,4 +31,5 @@ Do not rewrite an accepted decision. Fix typos and links freely; for a change of
 | [0002: Atomic claims with git refs](0002-atomic-claims-with-git-refs.md) | Accepted | 2026-12-24 |
 | [0003: Reviews with a shared account](0003-shared-account-reviews.md) | Accepted | 2026-12-24 |
 | [0004: Orchestration in Python](0004-python-orchestration.md) | Accepted | 2026-12-24 |
+| [0005: Licensing and Horizon redistribution](0005-licensing.md) | Proposed | 2026-12-24 |
 | [0006: One provenance file for all assets](0006-asset-provenance-file.md) | Accepted | 2026-12-24 |
