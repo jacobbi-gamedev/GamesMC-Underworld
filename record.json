@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T18:59:19Z",
   "generation": 1,
   "issue": 23,
-  "next_action": "wait for claude's review of PR #46",
-  "nonce": "6a7cea19961c4af8bb08502aa481f590",
+  "next_action": "",
+  "nonce": "26bd78aaecad4951a33c25aedbe66f9d",
   "pr": 46,
   "previous_branch": null,
   "progress": "Keep pages and quotes usable under unrelated changes and bound protection",
   "renewed_at": "2026-12-24T14:59:19Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "Windows check-repo, git diff --check and 31 parallel tests passed. An independent arithmetic model checked 3113825 legal withdrawal combinations for counts and minima up to 64. A small cursor model advanced during stone deposits and detected a removed billet."
 }
