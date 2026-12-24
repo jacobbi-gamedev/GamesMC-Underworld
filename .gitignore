@@ -1,0 +1,14 @@
+/target/
+/.horizon/
+**/target/horizon-mod/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key
+.vs/
+.idea/
+.claude/settings.local.json
+# Game files must never be committed
+*.jar
