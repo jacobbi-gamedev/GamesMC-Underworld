@@ -4,10 +4,11 @@ This document separates what exists from what is only proposed. The binding deci
 
 ## Current state
 
-Only the orchestration layer and style samples exist. There is no Rust code, no mod and no engine patch.
+The storage index and planner are standalone Rust logic. There is no playable mod or engine patch.
 
 | Part | Purpose |
 | --- | --- |
+| `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)). Integration into the future workspace remains open. |
 | `scripts/` | Task tool `uf.py` and its PowerShell wrappers ([ADR 0004](docs/decisions/0004-python-orchestration.md)) |
 | `orchestration/` | Configuration and the seed backlog |
 | `tests/orchestration/` | Tests of the task tool |

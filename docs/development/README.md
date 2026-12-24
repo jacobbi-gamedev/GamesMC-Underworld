@@ -14,7 +14,7 @@
 | `docs/decisions/` | [Decision records](../decisions/README.md) |
 | `docs/api/` | [API documentation](../api/README.md) |
 
-There are no Rust crates yet. Their layout is decided by the backlog task "Decide ModCore's architecture and crate layout"; see [ARCHITECTURE.md](../../ARCHITECTURE.md) for the proposal.
+The [storage crate](../../storage/README.md) can be tested independently. The ModCore task will decide the root workspace layout. See [ARCHITECTURE.md](../../ARCHITECTURE.md) for the proposal.
 
 ## What you need today
 
@@ -31,7 +31,7 @@ To take a task, follow [CONTRIBUTING.md](../../CONTRIBUTING.md) and the [protoco
 
 ## Planned Rust setup
 
-Not needed yet, and not yet tried in this project.
+For ModCore and game integration:
 
 - Rust 1.95 or newer, as [Horizon's documentation](https://playhorizon.dev/docs/make-a-mod) requires, pinned in the repository
 - `cargo horizon-mod new|check|build|fits` for mod packages
@@ -52,4 +52,6 @@ The task "Build Horizon and record a reproducible toolchain" will add exact vers
 | `rust` | Formatting, Clippy with warnings denied, tests and a release build on Linux and Windows |
 | `ci-ok` | Combines the results; this is the required check |
 
-**While there is no `Cargo.toml`, the `rust` job is skipped** and the run shows a notice that no Rust code was checked. `ci-ok` accepts the skip only in that case, so a green result today says nothing about Rust. The job starts running as soon as a root `Cargo.toml` exists, with no workflow change. `Cargo.lock` must be committed with it, because the build uses `--locked`.
+The orchestration matrix also runs the standalone storage checks on both platforms. The workspace
+`rust` job starts when a root `Cargo.toml` exists. Commit the workspace lockfile and move the
+storage checks into that job when integrating the crate.
