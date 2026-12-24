@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-67-validate-content-files-and-generate-the",
+  "claim_id": "7c0454916347464391ae89113fa238dd",
+  "claimed_at": "2026-12-24T20:42:44Z",
+  "expires_at": "2026-12-25T00:42:44Z",
+  "generation": 1,
+  "issue": 67,
+  "next_action": "",
+  "nonce": "067a8a6a75f542fbb886f8c29bba1288",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T20:42:44Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
