@@ -17,6 +17,7 @@ Horizon is an unofficial Rust reimplementation of Minecraft: Java Edition. It ne
 | Milestones | [ROADMAP.md](ROADMAP.md) |
 | First two hours underground | [The sounding room](docs/design/underground-start.md) |
 | Resources, recipes and rates | [Resource loop](docs/design/resources.md) |
+| Creature care and production limits | [Creature design](docs/design/creatures.md) |
 | Storage index, job planning and recovery | [Storage design](docs/design/storage.md) |
 | Live tasks | [GitHub Issues](https://github.com/jacobbi-gamedev/gamesmc-underworld/issues) |
 | How to contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
