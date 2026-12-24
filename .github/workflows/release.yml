@@ -1,0 +1,40 @@
+# Prepares a draft. A person publishes it. There are no mod packages to attach yet;
+# the backlog task "Publish a playable pre-release" adds them.
+name: Prepare release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  package:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Source archive and checksum
+        run: |
+          mkdir dist
+          name="underforge-${GITHUB_REF_NAME//\//-}"
+          git archive --format=zip --prefix="$name/" -o "dist/$name-source.zip" HEAD
+          cd dist && sha256sum ./* > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+      - name: Draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git merge-base --is-ancestor HEAD origin/main || { echo "the tag is not on main"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --generate-notes

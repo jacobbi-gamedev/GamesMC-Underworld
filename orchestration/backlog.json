@@ -1,0 +1,675 @@
+{
+  "milestones": [
+    {
+      "key": "m00",
+      "title": "00 Collaboration bootstrap",
+      "description": "Shared protocol, atomic task claims, CI and seeded backlog."
+    },
+    {
+      "key": "m01",
+      "title": "01 Horizon source and capability audit",
+      "description": "Know exactly what Horizon supports today, from its source and from experiments, before committing to designs."
+    },
+    {
+      "key": "m02",
+      "title": "02 GamesMC ModCore framework",
+      "description": "The shared library that all Underforge content builds on."
+    },
+    {
+      "key": "m03",
+      "title": "03 Engine extensions and mod loader integration",
+      "description": "Close the gaps in Horizon that ModCore cannot cover from a mod."
+    },
+    {
+      "key": "m04",
+      "title": "04 Content registration and data-driven configuration",
+      "description": "Define content in validated data files instead of code where possible."
+    },
+    {
+      "key": "m05",
+      "title": "05 Underground world generation",
+      "description": "The underground world the player starts in and expands."
+    },
+    {
+      "key": "m06",
+      "title": "06 Resource generation and processing",
+      "description": "The renewable resource loop and first processing chain."
+    },
+    {
+      "key": "m07",
+      "title": "07 Energy and fluid networks",
+      "description": "Transport graphs for energy and fluids."
+    },
+    {
+      "key": "m08",
+      "title": "08 Industrial machines and automation",
+      "description": "Ticking machines, item transport and automation."
+    },
+    {
+      "key": "m09",
+      "title": "09 Storage and autocrafting networks",
+      "description": "Networked storage with on-demand crafting."
+    },
+    {
+      "key": "m10",
+      "title": "10 Creature-based resource generation",
+      "description": "Original creature mechanics that produce resources."
+    },
+    {
+      "key": "m11",
+      "title": "11 Magic and alternative progression",
+      "description": "A magic path that is an alternative to industry, not a copy of it."
+    },
+    {
+      "key": "m12",
+      "title": "12 Questbook engine and quest content",
+      "description": "Quest engine, book interface and quest line."
+    },
+    {
+      "key": "m13",
+      "title": "13 Modpack balancing and progression",
+      "description": "Progression graph and measured balance."
+    },
+    {
+      "key": "m14",
+      "title": "14 Original visual identity and assets",
+      "description": "Original art direction and assets with recorded provenance."
+    },
+    {
+      "key": "m15",
+      "title": "15 Multiplayer and dedicated server support",
+      "description": "Correct and tested behaviour on servers."
+    },
+    {
+      "key": "m16",
+      "title": "16 GamesMC Launcher distribution",
+      "description": "How players install and update the pack."
+    },
+    {
+      "key": "m17",
+      "title": "17 End-to-end testing and playable releases",
+      "description": "Repeatable full-game tests and releases."
+    }
+  ],
+  "tasks": [
+    {
+      "key": "bootstrap",
+      "milestone": "m00",
+      "title": "Bootstrap the collaboration infrastructure",
+      "type": "infrastructure",
+      "priority": "P0",
+      "component": "orchestration",
+      "goal": "Give both agents a shared protocol, atomic task claims, CI, and a seeded backlog so either can work without the other's conversation history.",
+      "acceptance": [
+        "Two agents racing for one task produce exactly one owner, proven by a test against real git",
+        "Expired claims can be recovered and active ones cannot, proven by tests",
+        "CI runs the orchestration tests on Linux and Windows",
+        "Both agents have a documented startup and resume procedure"
+      ],
+      "depends": []
+    },
+    {
+      "key": "astra-onboarding",
+      "milestone": "m00",
+      "title": "Complete the first task cycle as astra",
+      "type": "infrastructure",
+      "priority": "P0",
+      "component": "orchestration",
+      "goal": "Prove that the second agent can join from the documentation alone. Read AGENTS.md, claim this task, fix or clarify whatever in docs/orchestration was unclear, and take the change through review and merge.",
+      "acceptance": [
+        "astra claims the task, opens a PR and completes it using only the repository documentation",
+        "Every unclear step met on the way is fixed in the docs or filed as an issue",
+        "claude reviews the PR through review-pr"
+      ],
+      "depends": [
+        "bootstrap"
+      ]
+    },
+    {
+      "key": "audit-build",
+      "milestone": "m01",
+      "title": "Build Horizon and record a reproducible toolchain",
+      "type": "infrastructure",
+      "priority": "P0",
+      "component": "engine",
+      "goal": "Clone Horizon outside this repository, build a pinned revision on Windows, and record what is needed. A legally owned Minecraft installation is required for running the game; its files must never enter this repository.",
+      "acceptance": [
+        "docs/development/horizon-toolchain.md lists the pinned revision, tool versions and exact commands",
+        "Build result on Windows is recorded, including failures",
+        "No Minecraft or Horizon game files are committed"
+      ],
+      "depends": [
+        "bootstrap"
+      ]
+    },
+    {
+      "key": "audit-native-api",
+      "milestone": "m01",
+      "title": "Map the native mod API to Underforge's needs",
+      "type": "feature",
+      "priority": "P0",
+      "component": "engine",
+      "goal": "For every system in ARCHITECTURE.md, find out from horizon-mod-api source and small experiments whether a native mod can implement it: registration, block entities, ticking, menus, networking, saved data, energy and fluid handlers, entities, worldgen.",
+      "acceptance": [
+        "docs/api/horizon-capabilities.md has a row per capability: supported, partial or missing, with a source link or experiment",
+        "Each partial or missing row names a workaround or a follow-up issue",
+        "The Horizon revision examined is stated"
+      ],
+      "depends": [
+        "audit-build"
+      ]
+    },
+    {
+      "key": "audit-worldgen",
+      "milestone": "m01",
+      "title": "Find out whether mods can add dimensions and custom terrain",
+      "type": "feature",
+      "priority": "P1",
+      "component": "worldgen",
+      "goal": "The public docs are silent on mod-defined dimensions. Establish the answer from source and an experiment.",
+      "acceptance": [
+        "A yes or no for custom dimensions, terrain and structures, each with evidence",
+        "A recommendation for how Underforge's underground world is generated, recorded as an ADR"
+      ],
+      "depends": [
+        "audit-build"
+      ]
+    },
+    {
+      "key": "audit-licensing",
+      "milestone": "m01",
+      "title": "Record licensing constraints for code, mods and distribution",
+      "type": "infrastructure",
+      "priority": "P1",
+      "component": "modcore",
+      "goal": "Horizon is LGPL-3.0-or-later with older MIT parts. Establish what that means for native mods, engine patches and the pack, and list the options for this repository's own licence.",
+      "acceptance": [
+        "docs/decisions has a proposed ADR listing licence options and consequences",
+        "The rules for engine patches are stated",
+        "The choice of licence is left to the repository owner and requested in the issue"
+      ],
+      "depends": []
+    },
+    {
+      "key": "audit-perf",
+      "milestone": "m01",
+      "title": "Measure the cost of ticking many block entities",
+      "type": "feature",
+      "priority": "P2",
+      "component": "qa",
+      "goal": "Machine and network designs depend on how many ticking block entities Horizon can sustain.",
+      "acceptance": [
+        "A repeatable benchmark mod is committed",
+        "Tick times for 100, 1,000 and 10,000 block entities are recorded with hardware and revision"
+      ],
+      "depends": [
+        "audit-native-api"
+      ]
+    },
+    {
+      "key": "modcore-adr",
+      "milestone": "m02",
+      "title": "Decide ModCore's architecture and crate layout",
+      "type": "feature",
+      "priority": "P0",
+      "component": "modcore",
+      "goal": "Choose the workspace layout, the boundary between engine-independent logic and Horizon bindings, and how several mods share ModCore, based on the audit.",
+      "acceptance": [
+        "Accepted ADR covering crates, dependency direction and the native versus WASM choice",
+        "ARCHITECTURE.md is updated to match",
+        "Follow-up implementation tasks are filed"
+      ],
+      "depends": [
+        "audit-native-api"
+      ]
+    },
+    {
+      "key": "modcore-workspace",
+      "milestone": "m02",
+      "title": "Create the Rust workspace and first ModCore crate",
+      "type": "infrastructure",
+      "priority": "P0",
+      "component": "modcore",
+      "goal": "Create the workspace the ADR describes, with real unit and integration tests, so the Rust CI jobs have something to check.",
+      "acceptance": [
+        "cargo fmt, clippy with warnings denied, build and test pass in CI on Linux and Windows",
+        "Cargo.lock is committed and the toolchain is pinned",
+        "The Rust CI job has been seen to fail on a deliberate error in a draft branch"
+      ],
+      "depends": [
+        "modcore-adr"
+      ]
+    },
+    {
+      "key": "modcore-hello",
+      "milestone": "m02",
+      "title": "Load a minimal ModCore mod in Horizon",
+      "type": "feature",
+      "priority": "P1",
+      "component": "modcore",
+      "goal": "Package a native mod that depends on ModCore and logs from its hooks inside a running game.",
+      "acceptance": [
+        "cargo horizon-mod check passes on the package",
+        "A game log excerpt shows the mod loading",
+        "docs/development explains how to repeat it"
+      ],
+      "depends": [
+        "modcore-workspace"
+      ]
+    },
+    {
+      "key": "ci-hmod",
+      "milestone": "m03",
+      "title": "Validate mod packages in CI",
+      "type": "infrastructure",
+      "priority": "P1",
+      "component": "orchestration",
+      "goal": "Run cargo horizon-mod check on every mod in the repository, and run fits on a schedule to catch incompatible Horizon builds early.",
+      "acceptance": [
+        "CI fails on an invalid manifest, shown once on a draft branch",
+        "The scheduled job files or updates one issue when a mod stops fitting"
+      ],
+      "depends": [
+        "modcore-hello"
+      ]
+    },
+    {
+      "key": "engine-gap-plan",
+      "milestone": "m03",
+      "title": "Plan engine extensions for the missing capabilities",
+      "type": "feature",
+      "priority": "P1",
+      "component": "engine",
+      "goal": "For each capability the audit marked missing, choose between an upstream contribution, a patch set we maintain, or a design that avoids it.",
+      "acceptance": [
+        "ADR with one decision per gap and its maintenance cost",
+        "A task exists for every extension that will be built"
+      ],
+      "depends": [
+        "audit-native-api",
+        "audit-worldgen",
+        "audit-licensing"
+      ]
+    },
+    {
+      "key": "content-schema",
+      "milestone": "m04",
+      "title": "Design the data format for blocks, items, machines and recipes",
+      "type": "feature",
+      "priority": "P1",
+      "component": "content",
+      "goal": "Define versioned data files that reuse Horizon content-mod formats where they fit and extend them only where they do not.",
+      "acceptance": [
+        "Schema documentation with one worked example per content type",
+        "Accepted ADR on format and versioning"
+      ],
+      "depends": [
+        "modcore-adr"
+      ]
+    },
+    {
+      "key": "content-loader",
+      "milestone": "m04",
+      "title": "Implement the content loader with validation",
+      "type": "feature",
+      "priority": "P1",
+      "component": "content",
+      "goal": "Load, validate and register content definitions with errors that name the file and field.",
+      "acceptance": [
+        "Tests cover valid files, unknown fields, missing references and duplicate identifiers",
+        "A block and an item defined only in data appear in the game"
+      ],
+      "depends": [
+        "content-schema",
+        "modcore-hello"
+      ]
+    },
+    {
+      "key": "world-design",
+      "milestone": "m05",
+      "title": "Design the underground start and expansion",
+      "type": "feature",
+      "priority": "P1",
+      "component": "worldgen",
+      "goal": "Describe the starting space, how the player expands it, layers, hazards and rewards. The design must be original.",
+      "acceptance": [
+        "Design document in docs/ covering the first two hours of play",
+        "Technical approach consistent with the worldgen ADR",
+        "Implementation tasks filed"
+      ],
+      "depends": [
+        "audit-worldgen"
+      ]
+    },
+    {
+      "key": "world-prototype",
+      "milestone": "m05",
+      "title": "Generate a playable underground starting area",
+      "type": "feature",
+      "priority": "P2",
+      "component": "worldgen",
+      "goal": "Prototype the starting area from the design.",
+      "acceptance": [
+        "The same seed always gives the same result, covered by a test",
+        "The player starts safely and can expand in every direction"
+      ],
+      "depends": [
+        "world-design",
+        "content-loader"
+      ]
+    },
+    {
+      "key": "resource-loop",
+      "milestone": "m06",
+      "title": "Design the renewable resource loop",
+      "type": "feature",
+      "priority": "P2",
+      "component": "resources",
+      "goal": "Specify how resources are obtained without open mining: sources, yields, tools and processing tiers.",
+      "acceptance": [
+        "Table of resources, sources and rates",
+        "The loop starts from the starting area alone, with no dead ends"
+      ],
+      "depends": [
+        "world-design"
+      ]
+    },
+    {
+      "key": "resource-impl",
+      "milestone": "m06",
+      "title": "Implement the first resource and processing chain",
+      "type": "feature",
+      "priority": "P2",
+      "component": "resources",
+      "goal": "One complete chain from raw source to usable material, defined in data.",
+      "acceptance": [
+        "Playable from an empty inventory",
+        "Recipe and yield tests pass"
+      ],
+      "depends": [
+        "resource-loop",
+        "content-loader"
+      ]
+    },
+    {
+      "key": "network-core",
+      "milestone": "m07",
+      "title": "Implement the network graph library",
+      "type": "feature",
+      "priority": "P1",
+      "component": "energy",
+      "goal": "An engine-independent graph for energy, fluid and item networks with joining, splitting and distribution.",
+      "acceptance": [
+        "Property tests show nothing is created or lost when networks join or split",
+        "Benchmark for 10,000 nodes recorded"
+      ],
+      "depends": [
+        "modcore-workspace"
+      ]
+    },
+    {
+      "key": "energy-impl",
+      "milestone": "m07",
+      "title": "Add energy generation, cables and storage",
+      "type": "feature",
+      "priority": "P2",
+      "component": "energy",
+      "goal": "The first energy network in the game, built on the graph library.",
+      "acceptance": [
+        "Generator, cable and battery work together in the game",
+        "Contents survive a save and reload"
+      ],
+      "depends": [
+        "network-core",
+        "content-loader"
+      ]
+    },
+    {
+      "key": "fluid-impl",
+      "milestone": "m07",
+      "title": "Add tanks, pipes and pumps",
+      "type": "feature",
+      "priority": "P2",
+      "component": "energy",
+      "goal": "Fluid networks on the same graph library.",
+      "acceptance": [
+        "Fluids are conserved across breaking, joining and reloading",
+        "Different fluids never mix by accident"
+      ],
+      "depends": [
+        "energy-impl"
+      ]
+    },
+    {
+      "key": "machine-framework",
+      "milestone": "m08",
+      "title": "Build the machine framework",
+      "type": "feature",
+      "priority": "P2",
+      "component": "machines",
+      "goal": "Common behaviour for ticking machines: inventory, energy use, progress, interface and side configuration.",
+      "acceptance": [
+        "A new machine can be added with data and at most one behaviour function",
+        "State survives save, reload and chunk unload"
+      ],
+      "depends": [
+        "energy-impl",
+        "audit-perf"
+      ]
+    },
+    {
+      "key": "item-transport",
+      "milestone": "m08",
+      "title": "Implement item transport and filters",
+      "type": "feature",
+      "priority": "P2",
+      "component": "machines",
+      "goal": "Automate movement between machines and inventories.",
+      "acceptance": [
+        "Items are never lost or duplicated, covered by tests",
+        "Filters and priorities work in the game"
+      ],
+      "depends": [
+        "machine-framework",
+        "network-core"
+      ]
+    },
+    {
+      "key": "storage-design",
+      "milestone": "m09",
+      "title": "Design the storage and autocrafting network",
+      "type": "feature",
+      "priority": "P2",
+      "component": "storage",
+      "goal": "An original design for networked storage, crafting patterns and limits.",
+      "acceptance": [
+        "Design with indexing and crafting-plan algorithms and their complexity",
+        "Implementation split into tasks"
+      ],
+      "depends": [
+        "network-core"
+      ]
+    },
+    {
+      "key": "storage-core",
+      "milestone": "m09",
+      "title": "Implement storage indexing and crafting plans",
+      "type": "feature",
+      "priority": "P3",
+      "component": "storage",
+      "goal": "Engine-independent index and planner.",
+      "acceptance": [
+        "Plans handle shared ingredients, shortages and recipe loops, with tests",
+        "Benchmark with 100,000 item types recorded"
+      ],
+      "depends": [
+        "storage-design"
+      ]
+    },
+    {
+      "key": "creature-design",
+      "milestone": "m10",
+      "title": "Design creature-based resource generation",
+      "type": "feature",
+      "priority": "P3",
+      "component": "creatures",
+      "goal": "An original creature mechanic that yields resources and fits the underground setting.",
+      "acceptance": [
+        "Design covers upkeep, yields, growth and limits per area",
+        "It relies only on entity features the audit confirmed, or names the extension it needs"
+      ],
+      "depends": [
+        "resource-loop",
+        "audit-native-api"
+      ]
+    },
+    {
+      "key": "magic-design",
+      "milestone": "m11",
+      "title": "Design the magic system and its progression",
+      "type": "feature",
+      "priority": "P3",
+      "component": "magic",
+      "goal": "An original magic system that offers another route through progression and interacts with technology.",
+      "acceptance": [
+        "Design covers source of power, first five abilities and links to industry",
+        "Neither path is required to finish the other's first tier"
+      ],
+      "depends": [
+        "resource-loop"
+      ]
+    },
+    {
+      "key": "quest-engine",
+      "milestone": "m12",
+      "title": "Implement the quest engine",
+      "type": "feature",
+      "priority": "P2",
+      "component": "quests",
+      "goal": "Quest graph, conditions, rewards and per-player progress, independent of the interface.",
+      "acceptance": [
+        "Quests are data files, checked for cycles and unreachable quests",
+        "Progress survives save and reload, with tests"
+      ],
+      "depends": [
+        "content-schema",
+        "modcore-workspace"
+      ]
+    },
+    {
+      "key": "quest-book",
+      "milestone": "m12",
+      "title": "Build the questbook interface",
+      "type": "feature",
+      "priority": "P3",
+      "component": "quests",
+      "goal": "Browse the quest graph, see progress and claim rewards in the game.",
+      "acceptance": [
+        "Usable with keyboard and mouse at common window sizes",
+        "Rewards cannot be claimed twice, including after reconnecting"
+      ],
+      "depends": [
+        "quest-engine",
+        "modcore-hello"
+      ]
+    },
+    {
+      "key": "progression-graph",
+      "milestone": "m13",
+      "title": "Check progression automatically",
+      "type": "feature",
+      "priority": "P2",
+      "component": "balance",
+      "goal": "Read all recipes, resources and quests, and find items that cannot be obtained.",
+      "acceptance": [
+        "CI fails when a required item is unreachable from the start",
+        "A report lists the shortest path to each tier"
+      ],
+      "depends": [
+        "resource-impl",
+        "quest-engine"
+      ]
+    },
+    {
+      "key": "art-direction",
+      "milestone": "m14",
+      "title": "Define the visual identity and asset rules",
+      "type": "feature",
+      "priority": "P2",
+      "component": "assets",
+      "goal": "Palette, texture rules, interface style, and how the origin of each asset is recorded.",
+      "acceptance": [
+        "Style guide with original samples for a block, an item and a screen",
+        "Provenance file format defined and checked in CI"
+      ],
+      "depends": []
+    },
+    {
+      "key": "server-tests",
+      "milestone": "m15",
+      "title": "Test Underforge on a dedicated server",
+      "type": "infrastructure",
+      "priority": "P2",
+      "component": "server",
+      "goal": "Run the pack on Horizon's dedicated server and check that clients stay in sync.",
+      "acceptance": [
+        "Documented server setup",
+        "Two clients see the same machine and network state",
+        "Client input is validated on the server"
+      ],
+      "depends": [
+        "machine-framework"
+      ]
+    },
+    {
+      "key": "launcher-options",
+      "milestone": "m16",
+      "title": "Choose the distribution route for the pack",
+      "type": "feature",
+      "priority": "P2",
+      "component": "launcher",
+      "goal": "Compare the Horizon launcher and mod registry with a separate GamesMC launcher, including trust in native code and updates.",
+      "acceptance": [
+        "Accepted ADR with a recommendation and its costs",
+        "No game files or third-party mods without permission are redistributed"
+      ],
+      "depends": [
+        "audit-licensing"
+      ]
+    },
+    {
+      "key": "release-pipeline",
+      "milestone": "m17",
+      "title": "Publish a playable pre-release",
+      "type": "infrastructure",
+      "priority": "P2",
+      "component": "qa",
+      "goal": "Extend the release workflow to build and attach the mod packages.",
+      "acceptance": [
+        "A tagged build produces installable packages with checksums",
+        "A clean installation following the notes reaches the first quest"
+      ],
+      "depends": [
+        "ci-hmod",
+        "resource-impl",
+        "quest-book",
+        "launcher-options"
+      ]
+    },
+    {
+      "key": "e2e-harness",
+      "milestone": "m17",
+      "title": "Find a way to test the running game automatically",
+      "type": "infrastructure",
+      "priority": "P2",
+      "component": "qa",
+      "goal": "Horizon lists its game-test harness as not started. Investigate scripted dedicated-server runs or a contribution upstream.",
+      "acceptance": [
+        "A test starts a server with the mods, runs a scenario and reports pass or fail, or an ADR explains why not and what is used instead"
+      ],
+      "depends": [
+        "modcore-hello"
+      ]
+    }
+  ]
+}
