@@ -34,3 +34,4 @@ Do not rewrite an accepted decision. Fix typos and links freely; for a change of
 | [0005: Licensing and Horizon redistribution](0005-licensing.md) | Proposed | 2026-12-24 |
 | [0006: One provenance file for all assets](0006-asset-provenance-file.md) | Accepted | 2026-12-24 |
 | [0007: Distribute through Horizon's launcher and registry](0007-pack-distribution.md) | Accepted | 2026-12-24 |
+| [0008: Generate the underground as the Overworld of our own world preset](0008-underground-world-generation.md) | Proposed | 2026-12-24 |

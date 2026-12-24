@@ -10,10 +10,13 @@ There is no Underforge API yet, so there is nothing to document or build against
 
 Reference documentation for individual Rust items belongs in doc comments, not here. Reasons for a design belong in [decision records](../decisions/README.md).
 
+## Available now
+
+- [Dimensions, terrain and structures in Horizon](horizon-worldgen.md): what each kind of mod can do, from source; not yet run in the game
+
 ## What comes first
 
 - [Native mod capabilities](horizon-capabilities.md) records the source evidence, tests and remaining gaps.
-- "Find out whether mods can add dimensions and custom terrain" answers an open question for the underground world.
 - "Measure the cost of ticking many block entities" gives the limits for machines and networks.
 
 Track follow-up work in [GitHub Issues](https://github.com/jacobbi-gamedev/gamesmc-underworld/issues).

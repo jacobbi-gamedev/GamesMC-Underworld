@@ -103,10 +103,10 @@ reserves nothing. The two branches cannot each spend the same free strips.
 
 With V demanded keys and E expanded input edges, traversal and aggregation use
 O(V log(V+1) + E) time for heap operations and input accumulation
-with dense IDs, constant-time adjacency and scratch entries, plus O(V log(K+1)) for
-stock lookups. Scratch and plan storage cost O(V + E) including recorded edges.
-Use generation-stamped reusable arrays over the catalog to avoid clearing it per request.
-The initial catalog allocation, cycle check and rank assignment are linear in the whole graph. These
+assuming expected constant-time hash lookups, plus O(V log(K+1)) for stock lookups.
+The planner uses a sparse per-request demand map so a small job does not clear a catalog-sized
+array. Scratch and plan storage cost O(V + E) or less, excluding concrete slot picks.
+The initial catalog allocation, cycle check and rank assignment take expected linear time. These
 costs exclude snapshot creation, slot selection, machine scheduling and actual batches.
 
 Start with at most 4,096 requested units, 256 demanded keys, 1,024 expanded edges, 4,096 total

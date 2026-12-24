@@ -41,3 +41,25 @@ menus and messages, and revalidate every action on the server. Use persistent at
 for quest progress and magic state with explicit codecs and migration tests. Verify
 reconnection and two-player consistency in #35. A running generator, a working quest
 screen and item conservation across crashes each need their own integration evidence.
+
+## Reproducing the API checks
+
+In a full Horizon checkout at the pinned revision on Windows, with dependencies cached:
+
+```powershell
+cargo +1.99.1-x86_64-pc-windows-msvc test --offline --locked -p horizon-mod-api --lib -j 2
+cargo +1.99.1-x86_64-pc-windows-msvc test --offline --locked -p horizon-mod-api --lib -- an_energy_key a_fluid_moves duplicate_and_foreign_structure client_menu_click_refuses
+```
+
+On 2026-12-24 the upstream library suite passed 300 tests, with 8 ignored.
+All four focused tests passed again. These are upstream fixtures at the pin:
+
+- [Fake tanks](https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-mod-api/src/parts/registration_fake_host_tests.rs#L21) rolled back a 300-unit transfer, refused mixing and then committed 300 units.
+- [Energy registration](https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-mod-api/src/parts/registration_capability_tests.rs#L325) exposed paired narrow and wide capability keys.
+- [Structure registration](https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-mod-api/src/parts/structures.rs#L15) accepted a valid type and rejected duplicate, foreign and empty names.
+- [Menu clicks](https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-mod-api/src/parts/registration_value_tests.rs#L91) failed as expected without a client backend.
+
+The default local Rust 1.100.1 installation could not find its MSVC standard library.
+A sparse checkout also omitted generator input under `tools/layering`. The results above
+use the installed 1.99.1 MSVC toolchain and a full checkout. No game, SDK packaging,
+dedicated server, WASM execution, persistence fault injection or performance test was run here.

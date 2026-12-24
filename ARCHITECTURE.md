@@ -4,10 +4,11 @@ This document separates what exists from what is only proposed. The binding deci
 
 ## Current state
 
-Only the orchestration layer and style samples exist. There is no Rust code, no mod and no engine patch.
+The storage index and planner are standalone Rust logic. There is no playable mod or engine patch.
 
 | Part | Purpose |
 | --- | --- |
+| `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)). Integration into the future workspace remains open. |
 | `scripts/` | Task tool `uf.py` and its PowerShell wrappers ([ADR 0004](docs/decisions/0004-python-orchestration.md)) |
 | `orchestration/` | Configuration and the seed backlog |
 | `tests/orchestration/` | Tests of the task tool |
@@ -69,7 +70,7 @@ entity spawning, fluid behavior, WASM callbacks and durable transfers.
 
 | Question | Backlog task that answers it |
 | --- | --- |
-| Which world generation strategy works for the underground start? | "Find out whether mods can add dimensions and custom terrain" |
+| Do custom dimensions and terrain work in the game? Source says yes, with terrain code in native mods only ([evidence](docs/api/horizon-worldgen.md)) | "Try the underground world generator in the game and on a server" |
 | What can WASM mods not do that native mods can? | "Map the native mod API to Underforge's needs", then the ModCore ADR |
 | How many ticking block entities can Horizon sustain? | "Measure the cost of ticking many block entities" |
 | What does the LGPL mean for our mods, engine patches and pack? | "Record licensing constraints for code, mods and distribution" |
@@ -79,7 +80,7 @@ entity spawning, fluid behavior, WASM callbacks and durable transfers.
 | Risk | Effect | Response |
 | --- | --- | --- |
 | Native API changes with any Horizon build | Mods stop compiling | Pin one build; keep bindings thin; check packages with `fits` on a schedule |
-| Generator behavior differs across builds | Underground starts or existing saves break | Validate the pinned generator with fixed seeds and reload tests |
+| Our world generator fails in the game or on a server | The underground world needs another approach | Run the trial, then use the fallback in [ADR 0008](docs/decisions/0008-underground-world-generation.md) |
 | World fluids use water-based simulation | Custom movement may require engine work | Keep reactions in machines and test placement and flow separately |
 | Engine patches | Lasting maintenance and licence duties | Prefer upstream; record the cost of each patch in an ADR |
 | Native mods are unsandboxed code | Players must trust us fully | Keep source public and builds traceable; compare with WASM in the ADR |
