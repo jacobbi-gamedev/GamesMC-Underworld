@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T19:33:08Z",
   "generation": 1,
   "issue": 8,
-  "next_action": "wait for astra's review of PR #51",
-  "nonce": "bc3689a7e21b4779a656d784b4108f5c",
+  "next_action": "",
+  "nonce": "0faea2b91f1a43c1a7c75e6c0d169697",
   "pr": 51,
   "previous_branch": null,
   "progress": "Key source claims checked; writing the worldgen page and ADR",
   "renewed_at": "2026-12-24T15:33:08Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "- `python scripts/uf.py check-repo`: repository is consistent.\n- `sh tests/orchestration/run_parallel.sh` on Windows: exit code 0, 39 tests passed. They test the task tool, not this content.\n- Every permalink's file and line was looked up in a checkout of the pinned revision. The main claims were re-read in source, including dimensions, chunk generators and their WASM refusal, structure types, presets on a server, the spawn search and `edit_blocks`.\n- The probe mod was compiled earlier into a DLL on Windows against the published SDK for this revision with Rust 1.99.1 GNU, and its 7 geometry tests passed. It is not in this PR and was not rebuilt for it.\n- Not tested: any behaviour in the game or on a dedicated server, and every WASM and content-mod answer. #50 covers the native design; it does not cover WASM or content mods."
 }
