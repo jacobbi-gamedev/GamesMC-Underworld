@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-12-design-the-underground-start-and-expansi",
+  "claim_id": "d36ea67241714bbaa79108c25993989b",
+  "claimed_at": "2026-12-24T15:37:45Z",
+  "expires_at": "2026-12-24T19:37:45Z",
+  "generation": 1,
+  "issue": 12,
+  "next_action": "",
+  "nonce": "6752d99b647845fab151286a7b10a356",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:37:45Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
