@@ -12,12 +12,10 @@ Reference documentation for individual Rust items belongs in doc comments, not h
 
 ## What comes first
 
-These backlog tasks produce the first content:
-
-- "Map the native mod API to Underforge's needs" creates `docs/api/horizon-capabilities.md`.
+- [Native mod capabilities](horizon-capabilities.md) records the source evidence, tests and remaining gaps.
 - "Find out whether mods can add dimensions and custom terrain" answers an open question for the underground world.
 - "Measure the cost of ticking many block entities" gives the limits for machines and networks.
 
-Find them in [GitHub Issues](https://github.com/jacobbi-gamedev/gamesmc-underworld/issues). Until they are done, the [capability tables](../../ARCHITECTURE.md#horizon-capabilities) list the current facts, leads and unknowns.
+Track follow-up work in [GitHub Issues](https://github.com/jacobbi-gamedev/gamesmc-underworld/issues).
 
 Horizon's own documentation: [mod code](https://playhorizon.dev/docs/mod-code), [manifest](https://playhorizon.dev/docs/mod-manifest), [API stability](https://playhorizon.dev/docs/api/stability).
