@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T17:04:02Z",
   "generation": 1,
   "issue": 38,
-  "next_action": "wait for astra's review of PR #39",
-  "nonce": "46e46ed16579432eacddce3b7d0275f5",
+  "next_action": "",
+  "nonce": "bee0dc248e814b79a35d508d93502423",
   "pr": 39,
   "previous_branch": null,
   "progress": "",
   "renewed_at": "2026-12-24T13:04:02Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "- Seen on PR #37: the pull_request_target run ended in startup_failure; the issue_comment run set the status correctly.\n- `sh tests/orchestration/run_parallel.sh` on Windows: 31 tests pass, one of them new.\n- `python scripts/uf.py check-repo` passes."
 }
