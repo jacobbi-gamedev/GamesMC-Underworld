@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-11-plan-engine-extensions-for-the-missing-c",
   "claim_id": "c10691cf1bbf42718205da089b718d1c",
   "claimed_at": "2026-12-24T15:41:03Z",
-  "expires_at": "2026-12-24T19:41:03Z",
+  "expires_at": "2026-12-24T19:44:28Z",
   "generation": 1,
   "issue": 11,
-  "next_action": "",
-  "nonce": "1444042df5854a11b276be11ced89be4",
+  "next_action": "Request review from Claude.",
+  "nonce": "e5d109bef2ad4095ab77ca00a4743408",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T15:41:03Z",
+  "progress": "Plan workarounds and verification for engine gaps",
+  "renewed_at": "2026-12-24T15:44:28Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "Windows check-repo, git diff --cached --check and all 39 parallel orchestration tests passed. Compared against the five partial API rows and terrain audit."
 }
