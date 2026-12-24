@@ -1,0 +1,39 @@
+# Resource networks
+
+Use one `Graph` per exact item variant, fluid or energy unit. Assign each physical
+store a unique node and reserve its capacity for that resource before adding it.
+A relay can have zero capacity. Callers must prevent two graphs from claiming the
+same free space. This library models a snapshot in memory. It does not write game
+inventories or handle unloads, permissions, throughput limits or persistence.
+
+Joining or cutting a link changes only reachability. Quantities stay on their
+nodes. Call `distribute` explicitly to balance each connected component. For
+example, six units shared across capacities 3 and 7 give targets 1.8 and 4.2.
+The largest remainder gets the spare unit, leaving 2 and 4. Lower IDs win ties.
+The return value counts units received once, regardless of distance.
+Calling it again without other changes moves zero.
+
+The conservation tests enumerate all 1,024 undirected graphs on five nodes
+in single-edge steps for four initial loads. They compare against independent
+reachability and check stock per component. Other tests cover large quantities
+and rejected edits.
+
+## Reproduce the measurement
+
+From the repository root:
+
+```sh
+cargo test --locked -p underforge-networks
+cargo bench --locked -p underforge-networks --bench line
+```
+
+On 2026-12-24, Windows x86-64, Intel Core i7-10750H, Rust 1.99.1 MSVC,
+the optimized benchmark took **9.43 ms median** (7.73–11.54 ms, 31 samples
+after one warm-up). Each sample starts with a fresh 10,000-node line of
+capacity 100 per node. The first half is full and the rest empty.
+
+Time includes cutting the middle edge, listing the first half, distributing
+on both halves, reconnecting and distributing again. Setup and verification
+are outside the timer. The split moves nothing. The join lets 250,000 units
+move and every node ends at 50. This measures a full rebalance on a line.
+Dense graphs and in-game tick costs still need measurements.
