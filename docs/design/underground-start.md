@@ -31,7 +31,7 @@ Weave the first screen from fibre alone, without grit or a bench. The screen
 works in the starting layer, needs no power, and stops when full.
 Fibre and collected grit supply replacement screens, portable lights, steps and
 braces without needing a deposit. [#15](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/15)
-sets the quantities and yields. It must include light and a way to return from a
+sets the quantities and yields in [the resource loop](resources.md). It must include light and a way to return from a
 descent before asking for a second layer.
 
 ## First two hours
