@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-10-decide-modcore-s-architecture-and-crate",
+  "claim_id": "ad27a64ba9124ad0aed8ea3997f4a979",
+  "claimed_at": "2026-12-24T15:40:46Z",
+  "expires_at": "2026-12-24T19:40:46Z",
+  "generation": 1,
+  "issue": 10,
+  "next_action": "",
+  "nonce": "4ac2014a20e24587aeecc7526e1ebdd1",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:40:46Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
