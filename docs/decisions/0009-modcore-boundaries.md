@@ -1,6 +1,6 @@
 # 0009: Build one native mod around engine-independent ModCore
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-24
 - Task: #10
 
@@ -66,24 +66,35 @@ checkout. Keep engine-specific serialization and UI drawing in the adapter.
    Test migrations across save, reload and reconnect. Host transaction rollback alone
    cannot prove crash safety across holders. For [storage](../design/storage.md), require
    one durable commit boundary or idempotent transfers with durable receipts in #43.
+5. A panic in a [native hook][errors] can stop the game. Pure operations that can
+   fail return `Result`. Validate and plan before committing. On failure the adapter
+   leaves the world unchanged, suspends the affected machine or network and logs
+   the reason once per incident.
+6. A network can span regions. For 1.0 require serial level ticks and document in
+   server setup that [parallel region ticking][hosting] must remain disabled.
+   Revisit after testing cross-region synchronization and transaction ordering.
 
 ### Packaging and verification
 
 The [native package layout][package] requires a flat root with `horizon-mod.toml`,
 `Cargo.toml` and `src/lib.rs`. In #54 build a fresh staging directory outside the workspace.
-Copy the adapter and only reachable first-party Rust libraries into the package, each
-library once under `src/crates/<name>/`. Generate self-contained local manifests with
-relative paths inside the package. For example, the root uses `src/crates/modcore` and
-the staged content crate uses `../modcore`. Check the staged source against the
-workspace inputs and reject duplicate crate identities, links and escaping paths.
+Ship one crate with only the SDK dependency from the pinned native template.
+Even [local crates][local] select the launcher's [Cargo route][route] and require
+the larger `engine` download instead of `api` on each cold install. Keep runtime
+logic on the standard library and workspace dependencies only.
 
-Follow the [launcher rules][local]. Strip workspace inheritance and development-only
-targets from staged manifests. Exclude build scripts, custom features, workspace
-tables, repository toolchain files, compiled output, game files and SDK copies.
-Use the SDK declaration from the pinned native template. Keep the mod's own registry
-dependency lock separate from the workspace lock if registry crates are added.
-The launcher selects the native compiler. Keep SDK-specific tests outside the release
-archive.
+Stage reachable first-party sources once each as modules such as `src/modcore/mod.rs`.
+Use thin workspace crate roots to declare and re-export the same modules for tests
+and benchmarks. Inside a module use relative imports for siblings and parent items
+(migrate storage's `crate::Key` to `super::Key` in its direct children). For a
+cross-crate import like `crate::modcore`, the content workspace root aliases the
+dependency as `modcore` and the staged root declares that module directly.
+Compile both layouts in CI to catch visibility and path differences.
+
+Check staged sources against the workspace inputs. Reject duplicates, links and
+escaping paths. Omit workspace wrappers, local manifests, the workspace lockfile,
+development targets, build scripts, custom features, toolchain files, compiled
+output, game files and SDK copies. The launcher selects the native compiler.
 
 Run pure tests without Horizon and check the dependency graph in CI. Exercise the
 adapter with `FakeHost` in #55 and test a real load in #16. Validate the staged package
@@ -112,4 +123,7 @@ supported build. Follow the review, signing and rollback policy in
 A new Horizon pin requires adapter and packaging tests, even when pure logic is unchanged.
 
 [package]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/docs/modding/src/how-to/native-mods/02-the-package.md
+[errors]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/docs/modding/src/concepts/registration-and-diagnostics.md
+[hosting]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/docs/hosting.md
+[route]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/launcher/src/native_mods/prebuilt.rs
 [local]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/docs/modding/src/how-to/native-mods/01-the-mods-crate.md#local-crates

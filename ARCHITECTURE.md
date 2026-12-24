@@ -1,6 +1,6 @@
 # Architecture
 
-The [ModCore proposal](docs/decisions/0009-modcore-boundaries.md) records the target layout and its trade-offs.
+The [ModCore decision](docs/decisions/0009-modcore-boundaries.md) records the target layout and its trade-offs.
 
 ## Current state
 
@@ -16,7 +16,7 @@ The storage index and planner are standalone Rust logic. There is no playable mo
 | `assets/` | Style samples and the [origin record](docs/design/provenance.md) of every asset |
 | `docs/` | [Protocol](docs/orchestration/PROTOCOL.md), [decisions](docs/decisions/README.md), [development](docs/development/README.md), [API](docs/api/README.md) |
 
-## Proposed target
+## Target architecture
 
 One native `underforge` mod contains all first-party features. Arrows below mean
 “depends on”. The root Cargo workspace contains the engine-independent crates.
@@ -38,8 +38,11 @@ mods/underforge (native adapter, outside workspace)
   validate requests on the server, commit results and synchronize client views.
   Custom terrain registration requires native code at the audited revision.
 
-Start with ModCore and storage (#13). Stage reachable local crates under the package's
-`src/crates/` (#54). Check native loading (#16), host fixtures (#55) and compatibility
+For 1.0 disable parallel region ticks. On a logic error, leave the world unchanged,
+stop the affected machine or network and log once.
+
+Start with ModCore and storage (#13). Stage their sources as modules of one native
+crate with only the SDK dependency (#54). Check native loading (#16), host fixtures (#55) and compatibility
 (#21) separately from workspace CI. See [ADR 0009](docs/decisions/0009-modcore-boundaries.md)
 for the build and [ADR 0007](docs/decisions/0007-pack-distribution.md) for distribution.
 
