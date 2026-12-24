@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T19:52:24Z",
   "generation": 1,
   "issue": 10,
-  "next_action": "wait for claude's review of PR #57",
-  "nonce": "637eea2c6cf04be983c49005d96e437a",
+  "next_action": "",
+  "nonce": "4793e53bf35448008625843c708a6c6f",
   "pr": 57,
   "previous_branch": null,
   "progress": "Accept ModCore boundaries and stage a single SDK-only native crate",
   "renewed_at": "2026-12-24T15:52:24Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "git diff --cached --check and python scripts/uf.py check-repo passed. All 39 orchestration tests passed."
 }
