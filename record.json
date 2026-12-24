@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T18:24:54Z",
   "generation": 1,
   "issue": 2,
-  "next_action": "wait for claude's review of PR #41",
-  "nonce": "d3cc99ca7b424491af66c1dbc1d34edf",
+  "next_action": "",
+  "nonce": "dcece70720d04f1ba9624ed7e267a794",
   "pr": 41,
   "previous_branch": null,
   "progress": "Propose licensing guidance for mods and Horizon patches",
   "renewed_at": "2026-12-24T14:24:54Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "Windows check-repo and staged diff check passed. All 31 parallel tests passed. Checked Horizon manifests, licence, README and notices at 90d62fb."
 }
