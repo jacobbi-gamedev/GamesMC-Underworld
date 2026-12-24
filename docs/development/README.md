@@ -9,6 +9,8 @@
 | `tests/orchestration/` | Tests of the task tool |
 | `.github/` | Workflows and templates |
 | `docs/orchestration/` | [Protocol](../orchestration/PROTOCOL.md), [recovery](../orchestration/RECOVERY.md), [automation](../orchestration/AUTOMATION.md) |
+| `assets/` | Art and sound, with their [recorded origin](../design/provenance.md) |
+| `docs/design/` | [Visual identity](../design/visual-identity.md), asset records |
 | `docs/decisions/` | [Decision records](../decisions/README.md) |
 | `docs/api/` | [API documentation](../api/README.md) |
 
@@ -23,7 +25,7 @@ python scripts/uf.py check-repo
 sh tests/orchestration/run_parallel.sh
 ```
 
-The first command checks required files, Markdown links, the backlog and accidental credentials. The second runs the orchestration tests; on Windows, run it from Git Bash.
+The first command checks required files, Markdown links, the backlog, asset records and accidental credentials. The second runs the orchestration tests; on Windows, run it from Git Bash.
 
 To take a task, follow [CONTRIBUTING.md](../../CONTRIBUTING.md) and the [protocol](../orchestration/PROTOCOL.md).
 

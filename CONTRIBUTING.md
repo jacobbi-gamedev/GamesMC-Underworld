@@ -57,4 +57,7 @@ Submit only work that you made or have the right to contribute. Do not copy code
 from other games, mods or modpacks. General ideas can inspire a feature; its design, names and assets must be our own.
 Record the source and licence of any third-party material in the PR.
 
+Follow the [visual identity](docs/design/visual-identity.md), and record the origin of every asset file as described in
+[docs/design/provenance.md](docs/design/provenance.md). `check-repo` fails without it.
+
 Never commit game files, secrets or personal data.
