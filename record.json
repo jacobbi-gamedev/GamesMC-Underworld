@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-6-choose-the-distribution-route-for-the-pa",
   "claim_id": "a6fe2f665f974b798c0ff61796bce2be",
   "claimed_at": "2026-12-24T14:29:21Z",
-  "expires_at": "2026-12-24T18:59:19Z",
+  "expires_at": "2026-12-24T19:02:02Z",
   "generation": 1,
   "issue": 6,
-  "next_action": "wait for claude's review of PR #45",
-  "nonce": "22614094fc3f444fb84e87f9b8d98f4f",
+  "next_action": "Request review from Claude.",
+  "nonce": "a1be7480bc074074abedd5d5403f331a",
   "pr": 45,
   "previous_branch": null,
-  "progress": "Record accepted Horizon route with server exports and profile rollback",
-  "renewed_at": "2026-12-24T14:59:19Z",
+  "progress": "Separate first-release distribution from later GamesMC launcher work",
+  "renewed_at": "2026-12-24T15:02:02Z",
   "schema": 1,
   "state": "active",
-  "tests": "Windows check-repo, git diff --check and all 39 parallel tests passed. Checked pinned launcher selection logic, pack fields, native trust, standalone export instructions and registry policy."
+  "tests": "Windows check-repo, git diff --check and all 39 parallel tests passed. Verified Horizon docs/forking.md at 90d62fb for sign-in requirements."
 }
