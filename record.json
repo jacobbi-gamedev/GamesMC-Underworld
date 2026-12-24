@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-7-map-the-native-mod-api-to-underforge-s-n",
   "claim_id": "36b1e4ec585b4e02aef801fce33d104f",
   "claimed_at": "2026-12-24T15:22:44Z",
-  "expires_at": "2026-12-24T19:22:44Z",
+  "expires_at": "2026-12-24T19:32:00Z",
   "generation": 1,
   "issue": 7,
-  "next_action": "",
-  "nonce": "729cf4ebc9fd4084b186cf2d346218b2",
+  "next_action": "Record upstream experiments and request review.",
+  "nonce": "ac1f1f200e91438eb5b7d63475d9792d",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T15:22:44Z",
+  "progress": "Pushed capability matrix and replaced stale tracker assumptions.",
+  "renewed_at": "2026-12-24T15:32:00Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "Verified 34 line links and check-repo. All 39 Windows orchestration tests passed. Pinned upstream API test compilation in progress on Rust 1.99.1."
 }
