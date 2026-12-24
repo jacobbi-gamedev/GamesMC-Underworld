@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-48-finish-the-source-build-of-the-horizon-g",
+  "claim_id": "90c38aec0446401f85f9dc98ab5eb109",
+  "claimed_at": "2026-12-24T15:45:11Z",
+  "expires_at": "2026-12-24T19:45:11Z",
+  "generation": 1,
+  "issue": 48,
+  "next_action": "",
+  "nonce": "decf0e0a843f4c359cec2ffd9b7f47b2",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:45:11Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
