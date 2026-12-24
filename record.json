@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-17-implement-the-network-graph-library",
+  "claim_id": "548221ff74324eb08e5100f18eceb533",
+  "claimed_at": "2026-12-24T20:33:35Z",
+  "expires_at": "2026-12-25T00:33:35Z",
+  "generation": 1,
+  "issue": 17,
+  "next_action": "",
+  "nonce": "5906a93f9bcf4982a066e316ded3cfa1",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T20:33:35Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
