@@ -4,11 +4,12 @@ The [ModCore decision](docs/decisions/0009-modcore-boundaries.md) records the ta
 
 ## Current state
 
-The root Cargo workspace holds ModCore and the storage logic. There is no playable mod or engine patch.
+The root Cargo workspace holds ModCore, resource networks and storage logic. There is no playable mod or engine patch.
 
 | Part | Purpose |
 | --- | --- |
 | `crates/modcore/` | Validated identifiers and the registry that freezes feature declarations into one catalog |
+| [Resource networks](crates/networks/README.md) | Connected components and conservative distribution of one resource per graph |
 | `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)) |
 | `scripts/` | Task tool `uf.py` and its PowerShell wrappers ([ADR 0004](docs/decisions/0004-python-orchestration.md)) |
 | `orchestration/` | Configuration and the seed backlog |

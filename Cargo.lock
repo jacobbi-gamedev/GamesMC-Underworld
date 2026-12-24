@@ -7,6 +7,10 @@ name = "underforge-modcore"
 version = "0.1.0"
 
 [[package]]
+name = "underforge-networks"
+version = "0.1.0"
+
+[[package]]
 name = "underforge-quests"
 version = "0.1.0"
 

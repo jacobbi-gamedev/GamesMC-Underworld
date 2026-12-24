@@ -52,15 +52,15 @@ cargo build --locked --offline -j 8 --profile fast -p horizon-game -p horizon-pr
 
 ## Result on Windows
 
-**Partly built.** The tools and the server program compile and start. The game program `horizon-client` is not built yet,
-because the machine ran out of memory. No compiler error was seen.
+**All four programs built.** The tools and server program print their usage. The game program compiled on a separate
+single-job run (#48). It has not been started.
 
 | Package | Program | Result |
 | --- | --- | --- |
 | `cargo-horizon-mod` | `cargo-horizon-mod.exe` | Built; prints its usage |
 | `horizon-prepare` | `horizon-prepare.exe` | Built; prints its usage |
 | `horizon-server` | `horizon-server.exe` | Built; prints its usage. It hosts a separate engine program, so no server was run |
-| `horizon-game` | `horizon-client.exe` | **Not built.** Stopped in the crate `horizon-client`, the largest one |
+| `horizon-game` | `horizon-client.exe` | Built and verified the output file (213,940,736 bytes) |
 
 Machine: Core i7-10750H (12 threads), 32 GB RAM, 37 GB commit limit, checkout on an external USB disk. Another program was
 using about 13 GB at the time.
@@ -71,11 +71,24 @@ using about 13 GB at the time.
 | The same, resumed with `-j 1` | Both crates finished. Stopped after 464 s with 1.3 GB left, in `horizon-client`; the compiler process had reached 5.6 GB and was still growing |
 | `horizon-server` alone, `-j 4` | Finished in 748 s, with the crates from the earlier attempts reused |
 
-Both stops were made on purpose by a script that watched free memory, so that other programs would not fail. To finish the
-build, close other large programs first and use `-j 1` for the last crates. How much memory `horizon-client` needs is
-not known, only that it is more than 5.6 GB for one process.
+Both stops were deliberate to protect other programs from memory exhaustion.
 
 Cloning took about 100 s and downloading the crates about 60 s. `target` held 12 GB after these builds.
+
+### Single-job game build (#48)
+
+On 2026-12-24 a fresh checkout of the same pin on the Windows system drive, with dependencies already fetched,
+completed with Rust 1.99.1 MSVC on the same CPU and 32 GB RAM. Cargo reported **90 min 17 s** and exited with code 0.
+
+```powershell
+cargo build --locked --offline -j 1 --profile fast -p horizon-game
+```
+
+Polling the compiler processes under Cargo about every two seconds gave a **peak private allocation of 8.24 GiB**
+and a **peak working set of 7.57 GiB** for individual processes. These are maxima across the build, not a sum
+across processes. Short private allocation spikes between samples can be missed. System commit headroom stayed
+above 9.75 GiB at every sample, so the 3 GiB stop threshold never triggered. Leave room for other applications
+when repeating the build.
 
 Building mods does not depend on this: Horizon compiles native mods against the prebuilt SDK, not against a source build.
 
