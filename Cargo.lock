@@ -11,5 +11,9 @@ name = "underforge-networks"
 version = "0.1.0"
 
 [[package]]
+name = "underforge-quests"
+version = "0.1.0"
+
+[[package]]
 name = "underforge-storage"
 version = "0.1.0"
