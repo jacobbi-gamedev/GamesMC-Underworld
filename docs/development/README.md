@@ -38,7 +38,7 @@ Not needed yet, and not yet tried in this project.
 - Unit tests with the `testing` feature and `FakeHost` ([testing guide](https://playhorizon.dev/docs/test-a-mod))
 - A Horizon checkout **outside** this repository, and your own legal copy of the game for running it
 
-The task "Build Horizon and record a reproducible toolchain" will add exact versions and commands in `docs/development/horizon-toolchain.md`. Never commit Minecraft or Horizon game files.
+[horizon-toolchain.md](horizon-toolchain.md) has the pinned Horizon revision, the exact versions and the build commands. Never commit Minecraft or Horizon game files.
 
 ## Continuous integration
 
