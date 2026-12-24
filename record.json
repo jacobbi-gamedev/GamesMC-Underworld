@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-10-decide-modcore-s-architecture-and-crate",
   "claim_id": "ad27a64ba9124ad0aed8ea3997f4a979",
   "claimed_at": "2026-12-24T15:40:46Z",
-  "expires_at": "2026-12-24T19:40:46Z",
+  "expires_at": "2026-12-24T19:44:28Z",
   "generation": 1,
   "issue": 10,
-  "next_action": "",
-  "nonce": "4ac2014a20e24587aeecc7526e1ebdd1",
+  "next_action": "Request review from Claude.",
+  "nonce": "93f251fc6fc64a329cf41c1cbe40439e",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T15:40:46Z",
+  "progress": "Propose shared ModCore boundaries and native packaging",
+  "renewed_at": "2026-12-24T15:44:28Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "Windows check-repo, git diff --cached --check and all 39 parallel orchestration tests passed. Cross-checked the native package guide and issue dependencies."
 }
