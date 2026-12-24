@@ -4,7 +4,7 @@ An original underground technology and magic modpack for [Horizon](https://playh
 
 ## Status
 
-**There is no game code yet, and nothing to install or play.** The repository currently holds the collaboration infrastructure (task claims, reviews, CI) and a backlog. Next comes an audit of what Horizon can support; the designs depend on its results.
+**There is nothing to install or play yet.** The [storage index and planner](storage/README.md) run independently of Horizon. Game integration depends on the capability audit.
 
 Horizon is an unofficial Rust reimplementation of Minecraft: Java Edition. It needs your own legal copy of the game, and its native mod support is experimental. Game files must never be committed here.
 

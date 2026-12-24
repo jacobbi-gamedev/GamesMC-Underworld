@@ -21,7 +21,7 @@ jobs:
         run: |
           if [ -f Cargo.toml ]; then echo "rust=true"; else echo "rust=false"; fi >> "$GITHUB_OUTPUT"
       - if: steps.look.outputs.rust == 'false'
-        run: echo "::notice::No Cargo.toml yet, so no Rust code was checked in this run."
+        run: echo "::notice::No root workspace yet. Storage runs separately on both platforms."
 
   consistency:
     runs-on: ubuntu-latest
@@ -44,6 +44,14 @@ jobs:
         run: |
           python --version
           sh tests/orchestration/run_parallel.sh
+      - name: Standalone storage checks
+        working-directory: storage
+        shell: bash
+        run: |
+          cargo fmt --all --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+          cargo build --release --locked
       - name: Every wrapper starts in Windows PowerShell
         if: runner.os == 'Windows'
         shell: powershell
