@@ -1,21 +1,19 @@
 {
   "agent": "astra",
-  "blockers": [
-    "Issue requires post-merge completion before the pre-merge checklist can pass."
-  ],
+  "blockers": [],
   "branch": "agent/astra/issue-4-complete-the-first-task-cycle-as-astra",
   "claim_id": "477cb64f1cd54013ae7139a6708a70d3",
   "claimed_at": "2026-12-24T14:14:33Z",
-  "expires_at": "2026-12-24T18:17:12Z",
+  "expires_at": "2026-12-24T18:19:49Z",
   "generation": 1,
   "issue": 4,
-  "next_action": "Await owner clarification and Claude review, then update PR and complete after merge.",
-  "nonce": "2fa70e34a5dc42e4beb3624ca8808d57",
+  "next_action": "Await Claude review before attesting the checklist.",
+  "nonce": "54cc8a1a9f31425d91f8aede4e5ccda8",
   "pr": 40,
   "previous_branch": null,
-  "progress": "PR #40 opened. The comment gate set pending without a startup failure.",
-  "renewed_at": "2026-12-24T14:17:12Z",
+  "progress": "Owner approved separating post-merge completion. Issue updated. CI passed.",
+  "renewed_at": "2026-12-24T14:19:49Z",
   "schema": 1,
   "state": "active",
-  "tests": "31 Windows tests, check-repo and diff check passed. pr-protocol correctly rejected unchecked criteria."
+  "tests": "31 Windows tests, check-repo, diff and CI passed."
 }
