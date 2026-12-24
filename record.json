@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-17-implement-the-network-graph-library",
   "claim_id": "548221ff74324eb08e5100f18eceb533",
   "claimed_at": "2026-12-24T20:33:35Z",
-  "expires_at": "2026-12-25T00:33:35Z",
+  "expires_at": "2026-12-25T00:38:03Z",
   "generation": 1,
   "issue": 17,
-  "next_action": "",
-  "nonce": "5906a93f9bcf4982a066e316ded3cfa1",
+  "next_action": "Request review from Claude.",
+  "nonce": "161fbf94a79b4c109ed63fdfc1621089",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T20:33:35Z",
+  "progress": "Balance resource networks across joins and splits",
+  "renewed_at": "2026-12-24T20:38:03Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "git diff --cached --check and python scripts/uf.py check-repo passed. All 39 orchestration tests passed. Rust 1.99.1 fmt and clippy with warnings denied on GNU, 33 workspace tests and release build on Windows MSVC. Median 9.43 ms for the 10000-node line."
 }
