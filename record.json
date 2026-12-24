@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-8-find-out-whether-mods-can-add-dimensions",
+  "claim_id": "0146448ae07747bf90b0645d8a5a8575",
+  "claimed_at": "2026-12-24T15:23:39Z",
+  "expires_at": "2026-12-24T19:23:39Z",
+  "generation": 1,
+  "issue": 8,
+  "next_action": "",
+  "nonce": "672baf0d4e9e47d6abc98a1bb15e1a21",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:23:39Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
