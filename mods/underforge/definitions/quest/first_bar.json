@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "requires": [
+    "underforge:first_wedge"
+  ],
+  "event": "craft_bar",
+  "count": 1,
+  "reward": 3
+}

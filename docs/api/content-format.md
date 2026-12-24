@@ -21,7 +21,7 @@ Paths are relative to `mods/underforge/`. The file name is the id: `item/nap.jso
 | `data/underforge/loot_table/blocks/`, `data/*/tags/`, `assets/underforge/` | Drops, tags, models, textures, names | Horizon | Yes, unchanged |
 | `definitions/machine/`, `source/`, `tool/` | [Machines](#machine), [sources](#source), [tools](#tool) | Ours | As generated Rust |
 | `definitions/rules.json` | [World rules](#world-rules) | Ours | As generated Rust |
-| `definitions/quest/` | Reserved. #20 designs quests under the [common rules](#common-rules) | Ours | As generated Rust |
+| `definitions/quest/` | [Quest conditions, prerequisites and rewards](../../crates/quests/README.md) | Ours | As generated Rust |
 
 Our folders are outside `data/` because Horizon [refuses the mod's content][folders] when `data/<id>/horizon/` holds a
 folder it does not know, and because machines must be known [before any file can be read][phases].

@@ -30,6 +30,8 @@ jobs:
         shell: bash
         run: |
           python --version
+          python scripts/generate_quests.py --check
+          python -m unittest discover -s tests/quests
           sh tests/orchestration/run_parallel.sh
       - name: Every wrapper starts in Windows PowerShell
         if: runner.os == 'Windows'
