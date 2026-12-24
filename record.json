@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-13-create-the-rust-workspace-and-first-modc",
+  "claim_id": "a44f70ab32644448b4daac9392b8cacc",
+  "claimed_at": "2026-12-24T15:55:21Z",
+  "expires_at": "2026-12-24T19:55:21Z",
+  "generation": 1,
+  "issue": 13,
+  "next_action": "",
+  "nonce": "5723413e54744ab3ba4be1bae427dd9f",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:55:21Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
