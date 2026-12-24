@@ -7,13 +7,13 @@
   "expires_at": "2026-12-24T19:19:19Z",
   "generation": 1,
   "issue": 29,
-  "next_action": "wait for claude's review of PR #47",
-  "nonce": "43d954b8ca0e4c309038e95090141bc1",
+  "next_action": "",
+  "nonce": "db3de8d651ea4546a87380d59408202c",
   "pr": 47,
   "previous_branch": null,
   "progress": "Implement indexed stock and bounded crafting previews",
   "renewed_at": "2026-12-24T15:19:19Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "Windows MSVC Rust 1.100.1: fmt, Clippy all targets with warnings denied, 13 unit and 2 integration tests, release build and stock benchmark passed. 100000 variants indexed in 196.3945 ms. Median shared preview 2000 ns. See storage/README.md for fixture, p95 and memory. check-repo, git diff --cached --check and all 39 parallel orchestration tests passed."
 }
