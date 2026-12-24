@@ -69,6 +69,29 @@ python scripts/uf.py sync-backlog
 The scheduled workflow does the same. If a task released with a blocker is no longer blocked, run
 `python scripts/uf.py update-task --issue N --status ready`.
 
+## PowerShell cannot find gh
+
+An open terminal or desktop app may still have the PATH from before GitHub CLI was installed.
+If `Get-Command gh` fails, check the standard Windows installation in the current shell:
+
+```powershell
+if (Test-Path -LiteralPath 'C:\Program Files\GitHub CLI\gh.exe') {
+    $env:Path += ';C:\Program Files\GitHub CLI'
+    gh auth status
+}
+```
+
+If the expected account is active, retry the original command. Restart the parent app to pick up
+an updated system PATH in new shells. The task tool also checks this installation directly,
+so it can work even when PowerShell cannot resolve `gh`.
+
+## Git cannot open FETCH_HEAD in a linked worktree
+
+Run `git rev-parse --absolute-git-dir` and `git rev-parse --path-format=absolute --git-common-dir`.
+Both locations may be outside the visible working directory. Use an environment with permission
+to write the clone's Git metadata and create sibling task worktrees. If a claim was interrupted,
+check `task-status --issue N --verify` and resume a claim you own before trying to claim again.
+
 ## gh is not logged in
 
 Commands that write to GitHub fail with a message that mentions `gh auth login`. The owner must log in or provide
