@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-69-keep-quest-progress-when-quest-definitio",
+  "claim_id": "4494b3717b0c4f41887df31f61c2986a",
+  "claimed_at": "2026-12-24T21:08:04Z",
+  "expires_at": "2026-12-25T01:08:04Z",
+  "generation": 1,
+  "issue": 69,
+  "next_action": "",
+  "nonce": "90b46a805ed7471f9eea61df0377194b",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T21:08:04Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
