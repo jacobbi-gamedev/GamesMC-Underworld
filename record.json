@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-29-implement-storage-indexing-and-crafting",
+  "claim_id": "367fbd1e7bd440c38aa8accc235e310c",
+  "claimed_at": "2026-12-24T15:00:07Z",
+  "expires_at": "2026-12-24T19:00:07Z",
+  "generation": 1,
+  "issue": 29,
+  "next_action": "",
+  "nonce": "6c754406146b44c8b55b72aeb0f73bb9",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:00:07Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
