@@ -25,6 +25,8 @@ Do not rewrite an accepted decision. Fix typos and links freely; for a change of
 
 ## Index
 
+Pending review: [0007: Distribute through Horizon's launcher and registry](0007-pack-distribution.md) (Proposed, 2026-12-24).
+
 | ADR | Status | Date |
 | --- | --- | --- |
 | [0001: GitHub is the source of truth](0001-github-is-the-source-of-truth.md) | Accepted | 2026-12-24 |
