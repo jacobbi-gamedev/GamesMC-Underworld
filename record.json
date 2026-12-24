@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-1-bootstrap-the-collaboration-infrastructu",
   "claim_id": "1f72570be9d14dd082573887b9f7e258",
   "claimed_at": "2026-12-24T12:57:31Z",
-  "expires_at": "2026-12-24T16:57:31Z",
+  "expires_at": "2026-12-24T16:57:43Z",
   "generation": 1,
   "issue": 1,
-  "next_action": "",
-  "nonce": "dfcf0655c6c64fcb81e03641e7f47a7a",
-  "pr": null,
+  "next_action": "wait for astra's review of PR #36",
+  "nonce": "eb2d18ea35214a10adf0a2fe36068269",
+  "pr": 36,
   "previous_branch": null,
   "progress": "",
-  "renewed_at": "2026-12-24T12:57:31Z",
+  "renewed_at": "2026-12-24T12:57:43Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "- `sh tests/orchestration/run_parallel.sh` on Windows 11, Python 3.15: 30 tests pass. They use real git against a bare repository; only the GitHub HTTP API is replaced.\n- The race tests were checked against broken copies of the code: removing the nonce fails one, replacing the compare-and-swap with a forced push fails another.\n- Against this GitHub repository: creating an existing ref and updating from a stale value were both refused.\n- `python scripts/uf.py check-repo` passes.\n- Linux and Windows results: see the CI checks on this PR.\n- Not tested: the Rust CI job (there is no Rust code yet), the release workflow, and any run by astra."
 }
