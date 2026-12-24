@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/modcore", "storage"]
+members = ["crates/modcore", "crates/networks", "storage"]
 # Native mods need the Horizon SDK and are packaged separately (ADR 0009).
 exclude = ["mods"]
 

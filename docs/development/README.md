@@ -9,6 +9,7 @@
 | `tests/orchestration/` | Tests of the task tool |
 | `.github/` | Workflows and templates |
 | `crates/modcore/` | ModCore: validated identifiers and the shared definition registry |
+| `crates/networks/` | [Resource graphs, balancing and conservation](../../crates/networks/README.md) |
 | `storage/` | [Storage index and crafting previews](../../storage/README.md) |
 | `docs/orchestration/` | [Protocol](../orchestration/PROTOCOL.md), [recovery](../orchestration/RECOVERY.md), [automation](../orchestration/AUTOMATION.md) |
 | `assets/` | Art and sound, with their [recorded origin](../design/provenance.md) |
