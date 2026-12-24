@@ -1,0 +1,29 @@
+# Repairs labels from claim refs and dependencies, and creates seed tasks that are missing.
+name: Sync backlog
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  push:
+    branches: [main]
+    paths: [orchestration/**, scripts/uf.py]
+  issues:
+    types: [opened, edited, closed, reopened]
+  workflow_dispatch:
+permissions:
+  contents: write # backlog lock ref
+  issues: write
+  pull-requests: read
+concurrency:
+  group: sync-backlog
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SEED: ${{ github.event_name != 'issues' && '--seed' || '' }}
+        run: python3 scripts/uf.py sync-backlog $SEED
