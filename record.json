@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-29-implement-storage-indexing-and-crafting",
   "claim_id": "367fbd1e7bd440c38aa8accc235e310c",
   "claimed_at": "2026-12-24T15:00:07Z",
-  "expires_at": "2026-12-24T19:00:07Z",
+  "expires_at": "2026-12-24T19:06:01Z",
   "generation": 1,
   "issue": 29,
-  "next_action": "",
-  "nonce": "6c754406146b44c8b55b72aeb0f73bb9",
+  "next_action": "Request review from Claude.",
+  "nonce": "6aef0db42f774d7e92238923e4cb1eff",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T15:00:07Z",
+  "progress": "Implement indexed stock and bounded crafting previews",
+  "renewed_at": "2026-12-24T15:06:01Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "Windows MSVC Rust 1.100.1: fmt, Clippy all targets with warnings denied, 13 unit and 2 integration tests, release build and stock benchmark passed. 100000 variants indexed in 196.3945 ms. Median shared preview 2000 ns. See storage/README.md for fixture, p95 and memory. check-repo, git diff --cached --check and all 39 parallel orchestration tests passed."
 }
