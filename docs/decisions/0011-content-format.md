@@ -39,7 +39,7 @@ The fields and validation rules are in [the format page](../api/content-format.m
 | Our definitions | `definitions/` in `mods/underforge/`: machines, sources, tools, rules, later quests | Generated Rust |
 
 **Parsing.** A Python script, using only the standard library, validates everything and turns `definitions/` into one Rust
-source file of static tables in `crates/content`. The generated file is committed, and CI fails if generating it again
+source file of static tables in `crates/content`, with ids only as string literals. It is committed, and CI fails if generating it again
 gives a different result. The game therefore never parses our definitions. Recipes are decoded in the game with
 `mod_api::serde_json`, only inside the native adapter. It converts the JSON into a small value type of our own, and the
 content crate checks that, so the pure crates need no JSON library and no Horizon.

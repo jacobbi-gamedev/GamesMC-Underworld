@@ -30,12 +30,17 @@ These apply to our formats: recipes and everything in `definitions/`.
 - UTF-8 JSON, one object per file. No comments, repeated keys, `null` or unknown fields.
 - `format` is required and is `1`.
 - **Ids** match `underforge:[a-z][a-z0-9_]*`, at most 64 characters after the colon. This is stricter than
-  [Horizon's rule][ids], so an id is also a valid file name and Rust name. References are always written in full. A
-  shipped id is never renamed or reused.
+  [Horizon's rule][ids]. References are always written in full. A shipped id is never renamed or reused.
+- **Reserved names.** The part after the colon must not be a Windows device name: `con`, `prn`, `aux`, `nul`, `com0` to
+  `com9` or `lpt0` to `lpt9`. Windows can refuse such a file even with an ending, as in `con.json`. The check compares
+  against this list, so it gives the same answer on every system. `console` and `com10` are fine.
+- **Generated Rust holds ids only as string literals**, never as names of constants, variants, functions or modules. So a
+  Rust keyword such as `type` is a valid id. The same goes for `site` and `behaviour`.
 - **Numbers are integers.** `2.0` is an error. Fractions are written as `{ "num": 1, "den": 2 }`.
 - **Time is in ticks**, 20 to a second of game time. The resource tables use seconds, so multiply by 20.
 - **Stacks** are `{ "id": "...", "count": 3 }`, as in Horizon's results. `count` is 1–99, default 1, and never more than
-  the item's stack size.
+  the item's stack size. A recipe made at the [`anchor`](#recipe) gives a block without an item, so it has no stack size:
+  its `count` must be 1.
 - Fields without a default are required.
 
 ## Block
@@ -136,7 +141,7 @@ screen for making things in hand.
 | `station` | `"hand"`, `"anchor"` or id | a machine or tool | required | Where it is made. `anchor` builds the result in place |
 | `tier` | integer | 0–3 | required | Tier in the resource design |
 | `inputs` | list of stacks | 1–9, each id once | required | Taken together, or not at all |
-| `result` | stack | | required | The only product. No chances or by-products |
+| `result` | stack | `count` 1 for `anchor` | required | The only product. No chances or by-products |
 | `time` | integer | 1–72000 | required | Ticks of work ("Hand" in the design) |
 
 Inputs are exact ids of our own items. Tags and vanilla items are left out because the
@@ -249,7 +254,7 @@ Ours, for #27. A source makes items over time, or on a stroke.
 | `period` | integer | 1–1728000 | required | Ticks for one product |
 | `holds` | integer | 1–1024 | with `timed` | Items kept before it stops. Not allowed with `stroke` |
 | `site` | name | `[a-z][a-z0-9_]*` | with `timed` | Sources with the same name share a site. Not allowed with `stroke` |
-| `hum` | word | `"any"`, `"loud"`, `"still"` | `"any"` | Rock in which it works |
+| `hum` | word | `"any"`, `"loud"`, `"still"` | `"any"` | Rock in which it works. `"any"` means both loud and still |
 | `loud_period` | fraction | parts 1–100 | 1/1 | Multiplies `period` in loud rock |
 | `min_distance` | integer | 0–1024 | 0 | Least distance from the start room |
 | `needs` | list of ids | our items, each once | `[]` | What a player must also have to use it. Only the reachability check reads this |
@@ -305,7 +310,13 @@ highest tier among its mount and `needs`; fixtures of the start room have tier 0
   every `n`.
 - When the rate changes partway, convert the unfinished part to the new period and round down. The player may lose less
   than a tick, never gain one.
-- Use 64-bit integers for products. The limits above keep them far below overflow.
+- That conversion is `elapsed × new_period / old_period`. Count finished items first, so `elapsed` is below `old_period`.
+  **Multiply in `u128`**, divide, then convert back to `u64` with a checked conversion. In `u64` the product can overflow:
+  a site may hold up to 129³ = 2,146,689 mounts at `site_radius` 64, so with `loud_period` 100 one period can reach about
+  3.7 × 10¹⁴ ticks. Periods themselves fit in `u64`; the product of two such periods, about 1.4 × 10²⁹, fits in `u128`.
+- #22 must test this with a large site: `period` 1,728,000, `site_full` 1 and 10,000 mounts give 17,280,000,000 ticks.
+  With 17,279,999,999 of them elapsed, one more mount makes the period 17,281,728,000 and the progress 17,281,727,998. The
+  product is about 2.99 × 10²⁰, above the `u64` limit of 1.84 × 10¹⁹.
 
 ## Validation rules
 
@@ -317,21 +328,27 @@ still happen at run time, for example through a server's data pack.
 | V1 | A file is not one JSON object in UTF-8, or repeats a key | yes | Horizon, but not repeated keys |
 | V2 | `format` is missing or not supported; the message gives both numbers | yes | yes |
 | V3 | A field is unknown, missing, of the wrong type, out of range or not an integer | yes | yes |
-| V4 | An id breaks the id rule, or a file name does not make a valid id | yes | yes |
+| V4 | An id breaks the id rule or uses a reserved name, or a file name does not make a valid id | yes | yes |
 | V5 | An id is defined twice: two items (a block's own item counts), or a machine and a tool | yes | yes |
 | V6 | A reference does not exist: item, block, menu, station, behaviour. A machine needs its block, a tool its item | yes | yes |
 | V7 | `type` is not `underforge:work`, or the adapter does not register that serializer and recipe type | yes | Horizon |
-| V8 | A `count` is larger than the item's stack size. A block's item counts as 64 unless its components say otherwise | yes | yes |
+| V8 | A `count` is larger than the item's stack size. A block's item counts as 64 unless its components say otherwise. For an `anchor` result only this applies: `count` is not 1 | yes | yes |
 | V9 | A result is not an item. For `anchor` it must be a block with `"item": false` | yes | yes |
 | V10 | Recipes form a circle. Draw an arrow from each input to the result; any circle is an error, including a recipe that uses its own result | yes | no |
 | V11 | Two recipes at a station with slots take the same set of items, or a recipe has more inputs than the station has input slots | yes | yes |
 | V12 | For a timed source, `period` cannot be divided by `site_full`, or `period × num` by `den × site_full` | yes | yes |
-| V13 | Sources on one mount do not have separate `hum` values, or differ in `holds` or `site` | yes | yes |
-| V14 | `place` is `"room"` but the block has an item, or is not `"room"` and it has none | yes | yes |
+| V13 | Two sources on one mount can work in the same rock, or differ in `holds` or `site` | yes | yes |
+| V14 | For a source's mount or a machine's block only: `place` is `"room"` but the block has an item, or is not `"room"` and it has none | yes | yes |
 | V15 | A menu does not match its machine: `slots`, `inputs` and `results` follow from `slots.input` and `slots.output` | yes | no |
 | V16 | A recipe's tier is lower than that of an input or its station | yes | no |
 | V17 | A blockstate, item definition, model, texture, English name or loot table that the sections above ask for is missing | yes | no |
 
+- **V4** is tested with `con`, `com1` and `lpt9` as failures, and `type`, `console` and `com10` as passes. The one for
+  `type` also compiles the generated file.
+- **V13** allows only one pair, `"loud"` with `"still"`. Since `"any"` works in both, `"any"` with anything else is an
+  error, and so are two equal values. A mount therefore has at most two sources.
+- **V14** does not look at other blocks. A brace is built at the anchor, stands outside the room and has no item, as V9
+  requires. A light has an item and is neither a source nor a machine.
 - **V10** is stricter than "nothing from nothing" needs, since packing nine items into one and back would be harmless. It is
   easy to check, matches the resource design and matches the planner, which disables circular recipes. Sources are not
   part of the graph: a bed pays its fibre back only through time.
