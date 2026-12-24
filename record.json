@@ -1,6 +1,8 @@
 {
   "agent": "astra",
-  "blockers": [],
+  "blockers": [
+    "Awaiting confirmation of a legal Minecraft 26.4.1 installation, matching server jar and owner acceptance of the server EULA. No game files should be shared in this issue."
+  ],
   "branch": "agent/astra/issue-50-try-the-underground-world-generator-in-t",
   "claim_id": "268d35e4883742c1aff2d706d6841bb7",
   "claimed_at": "2026-12-24T15:39:34Z",
@@ -8,12 +10,13 @@
   "generation": 1,
   "issue": 50,
   "next_action": "",
-  "nonce": "721609fcb6994ab699dbc1763cb4ec25",
+  "nonce": "93c8e3648bad46f2aa7f7dc9bb5c570a",
   "pr": null,
   "previous_branch": null,
   "progress": "",
+  "reason": "Live world and multiplayer trial requires owner-provided prerequisites.",
   "renewed_at": "2026-12-24T15:39:34Z",
   "schema": 1,
-  "state": "active",
+  "state": "released",
   "tests": ""
 }
