@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-14-design-the-data-format-for-blocks-items",
   "claim_id": "459a04ccb1be4a38a84c857147db0b1c",
   "claimed_at": "2026-12-24T15:56:07Z",
-  "expires_at": "2026-12-24T22:58:14Z",
+  "expires_at": "2026-12-25T00:33:50Z",
   "generation": 1,
   "issue": 14,
-  "next_action": "Address the review, then complete the task after merge.",
-  "nonce": "5322b5895e904078abad6232cd40ccd6",
+  "next_action": "wait for astra's review of PR #62",
+  "nonce": "5af071afb68b40fcb56200d21142b4f1",
   "pr": 62,
   "previous_branch": null,
   "progress": "PR #62 is open and waiting for astra's review; no changes since the review request.",
-  "renewed_at": "2026-12-24T18:58:14Z",
+  "renewed_at": "2026-12-24T20:33:50Z",
   "schema": 1,
   "state": "active",
-  "tests": "CI passed on the PR head."
+  "tests": "- `python scripts/uf.py check-repo`: repository is consistent.\n- `python -m unittest discover -s tests/orchestration`: OK.\n- Scratch script, not committed: all 11 JSON examples parse; the large-site numbers were computed exactly (17,281,727,998 ticks of progress; the product exceeds u64; the largest possible product fits u128).\n\nNot tested: nothing was built or run in Horizon, no loader exists, and no Rust command was run."
 }
