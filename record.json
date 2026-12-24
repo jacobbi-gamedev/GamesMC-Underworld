@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-54-stage-a-self-contained-native-underforge",
+  "claim_id": "e9e4780adfec45b09cafc5ece84ec20c",
+  "claimed_at": "2026-12-24T20:34:32Z",
+  "expires_at": "2026-12-25T00:34:32Z",
+  "generation": 1,
+  "issue": 54,
+  "next_action": "",
+  "nonce": "f50d1c63e5b64c08909a6b697449e73c",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T20:34:32Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
