@@ -1,21 +1,21 @@
-# Sets the cross-agent-review status. Both triggers run this file and the script from main,
+# Sets the cross-agent-review status. issue_comment runs this file and the script from main,
 # never from the pull request, so a pull request cannot change its own gate.
+# No trigger is needed for new commits: they have no status, so the required check blocks the
+# merge until request-review comments again. GitHub blocks pull_request_target by default.
 name: Review gate
 on:
   issue_comment:
     types: [created, edited, deleted]
-  pull_request_target:
-    types: [opened, synchronize, reopened]
 permissions:
   contents: read
   pull-requests: read
   issues: read
   statuses: write
 concurrency:
-  group: review-gate-${{ github.event.issue.number || github.event.pull_request.number }}
+  group: review-gate-${{ github.event.issue.number }}
 jobs:
   gate:
-    if: github.event_name == 'pull_request_target' || github.event.issue.pull_request
+    if: github.event.issue.pull_request
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -25,5 +25,5 @@ jobs:
           persist-credentials: false
       - env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+          PR: ${{ github.event.issue.number }}
         run: python3 scripts/uf.py review-gate --pr "$PR"

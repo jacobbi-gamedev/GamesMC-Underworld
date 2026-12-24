@@ -153,6 +153,12 @@ class Claims(Base):
                 action()
         self.claude.owned(1)
 
+    def test_new_issue_missing_from_the_first_listing_can_be_claimed(self):
+        self.task()
+        real, calls = self.gh.issues, []
+        self.gh.issues = lambda: calls.append(1) or ([] if len(calls) == 1 else real())
+        self.assertEqual(self.claude.claim(1)[0]["number"], 1)
+
     def test_one_task_per_agent_by_default(self):
         self.task("One")
         self.task("Two")

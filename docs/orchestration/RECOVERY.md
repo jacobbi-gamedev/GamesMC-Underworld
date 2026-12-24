@@ -92,3 +92,9 @@ lock expires after 10 minutes.
 
 Run `resume-task --issue N`. If it says the directory already exists and is not the right worktree, check that directory
 for unsaved work and move it away.
+
+## Git cannot create the task branch
+
+`cannot lock ref 'refs/heads/agent/astra/issue-N-...'` means that a local branch is named exactly `agent/astra` (or
+`agent/claude`). Git cannot store a branch and a folder under the same name. In the worktree that uses it, run
+`git branch -m astra-home`, then `resume-task --issue N`.

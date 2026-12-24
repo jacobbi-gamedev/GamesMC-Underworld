@@ -403,7 +403,9 @@ class App:
                 if n not in issues:
                     raise UfError(f"#{n} is not an issue")
                 reason = self.why_not(issues[n], self.store.read(self.ref(n))[1], issues)
-                raise UfError(f"#{n} cannot be claimed: {reason}")
+                if reason:
+                    raise UfError(f"#{n} cannot be claimed: {reason}")
+                chosen = [issues[n]]  # GitHub's list was behind on the first read
             candidates = chosen
         for issue in candidates:
             try:
