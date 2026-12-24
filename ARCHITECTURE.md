@@ -44,7 +44,7 @@ Dependencies point downwards only. A logic crate never depends on ModCore or on 
 
 ## Horizon capabilities
 
-State of knowledge on 2026-12-24. The audit milestone replaces this table with evidence.
+See the [native API audit](docs/api/horizon-capabilities.md) at the [pinned build](docs/development/horizon-toolchain.md).
 
 ### Facts, from public documentation
 
@@ -58,27 +58,13 @@ State of knowledge on 2026-12-24. The audit milestone replaces this table with e
 | Native mods are pinned to an exact Horizon build, with no compatibility promise | [stability](https://playhorizon.dev/docs/api/stability) |
 | Native and WASM mods share the `horizon-mod-api` crate and implement `mod_api::Hooks` | [mod code](https://playhorizon.dev/docs/mod-code) |
 | Rust 1.95 or newer is needed; the tool is `cargo horizon-mod new\|check\|build\|fits` | [make a mod](https://playhorizon.dev/docs/make-a-mod) |
-| Unit tests use the `testing` feature with `FakeHost`; no headless game test harness is documented | [test a mod](https://playhorizon.dev/docs/test-a-mod) |
+| Unit tests use the `testing` feature with `FakeHost`. In-world tests have a separate registration hook. | [test a mod](https://playhorizon.dev/docs/test-a-mod), [audit](docs/api/horizon-capabilities.md) |
 
-### Leads, to be confirmed
+### Source findings
 
-These come from a summary of Horizon's [tracker item 4953](https://gitlab.com/horizon-rust/horizon/-/work_items/4953), not from its source or from experiments. Do not design against them until the audit confirms them.
-
-| Capability | Reported state |
-| --- | --- |
-| Blocks and items registered from code | Done |
-| Block entities with ticking | Done |
-| Menus and screens | Done |
-| Client-server messages | Done |
-| Saved attachments | Done |
-| Energy and fluid handlers | Done |
-| Biome features | Done |
-| Mod entities | Partly done |
-| Code-defined structures | Done in source, not run ([evidence](docs/api/horizon-worldgen.md)); the tracker summary said not started |
-| Mod fluids | Not started |
-| Game-test harness | Not started |
-
-It is also reported that no large modpack runs as a whole on Horizon yet, and that the launcher does not support Java mods.
+The pinned API includes native generators, structures, mod fluids and in-world test registration.
+Engine-independent tests still need client and server trials. See the audit for restrictions on
+entity spawning, fluid behavior, WASM callbacks and durable transfers.
 
 ### Unknown
 
@@ -95,9 +81,9 @@ It is also reported that no large modpack runs as a whole on Horizon yet, and th
 | --- | --- | --- |
 | Native API changes with any Horizon build | Mods stop compiling | Pin one build; keep bindings thin; check packages with `fits` on a schedule |
 | Our world generator fails in the game or on a server | The underground world needs another approach | Run the trial, then use the fallback in [ADR 0008](docs/decisions/0008-underground-world-generation.md) |
-| Mod fluids are missing | Fluid networks are delayed | Decide per gap: contribute upstream, maintain a patch, or avoid it |
+| World fluids use water-based simulation | Custom movement may require engine work | Keep reactions in machines and test placement and flow separately |
 | Engine patches | Lasting maintenance and licence duties | Prefer upstream; record the cost of each patch in an ADR |
 | Native mods are unsandboxed code | Players must trust us fully | Keep source public and builds traceable; compare with WASM in the ADR |
 | Players compile native mods | Slow or failed installation | Test on clean machines; weigh it when choosing distribution |
-| No game-test harness | Regressions found late | Put logic in engine-independent crates; investigate scripted server runs |
+| Unattended game tests unverified | Regressions found late | Keep logic tests independent and verify scripted server runs in #25 |
 | Many ticking machines and large networks | Poor server performance | Measure before designing; benchmark the logic crates |
