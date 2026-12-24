@@ -4,7 +4,10 @@ Format 1, for #14. How blocks, items, machines, recipes, sources and tools are w
 [ADR 0011](../decisions/0011-content-format.md). Values come from [the resource loop](../design/resources.md); if the
 two disagree, that page wins.
 
-**Status.** No loader exists yet; #22 builds it. Horizon behaviour below was read from source at
+**Status.** [`scripts/content.py`](../../scripts/content.py) checks V1 to V17 and generates the Rust tables, but not for
+quests, which have their own tool. It cannot check what only the game knows: whether a vanilla id, component, model or
+texture exists, or, for V7, what the adapter registers. For a Horizon file it checks all field names, but only the values
+described here. No loader exists yet; #22 builds it. Horizon behaviour below was read from source at
 [the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
 
 ## Where files live

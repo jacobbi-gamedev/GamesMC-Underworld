@@ -40,6 +40,20 @@ jobs:
             if ($LASTEXITCODE) { throw "$($s.Name) failed" }
           }
 
+  content:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Content rule tests
+        run: python -m unittest discover -s tests/content -p test_content.py
+      - name: Content is valid and its Rust tables are up to date
+        run: python scripts/content.py generate --check
+
   rust:
     strategy:
       fail-fast: false
@@ -65,6 +79,10 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Unit and integration tests
         run: cargo test --workspace --locked
+      - name: Generated content tables compile and are formatted
+        env:
+          UNDERFORGE_REQUIRE_RUST: 1
+        run: python -m unittest discover -s tests/content -p test_rust.py
       - run: cargo build --workspace --release --locked
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -79,7 +97,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [consistency, orchestration, rust]
+    needs: [consistency, orchestration, content, rust]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
