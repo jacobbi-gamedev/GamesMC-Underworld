@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "requires": [
+    "underforge:reed"
+  ],
+  "event": "craft_wedge",
+  "count": 1,
+  "reward": 2
+}
