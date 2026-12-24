@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-7-map-the-native-mod-api-to-underforge-s-n",
+  "claim_id": "36b1e4ec585b4e02aef801fce33d104f",
+  "claimed_at": "2026-12-24T15:22:44Z",
+  "expires_at": "2026-12-24T19:22:44Z",
+  "generation": 1,
+  "issue": 7,
+  "next_action": "",
+  "nonce": "729cf4ebc9fd4084b186cf2d346218b2",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-24T15:22:44Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
