@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-3-define-the-visual-identity-and-asset-rul",
   "claim_id": "2cb1f03e27ec475ba0145a9232cc531c",
   "claimed_at": "2026-12-24T14:21:27Z",
-  "expires_at": "2026-12-24T18:21:27Z",
+  "expires_at": "2026-12-24T18:28:28Z",
   "generation": 1,
   "issue": 3,
-  "next_action": "",
-  "nonce": "a6e6b6b8e19642b3acbf9aff78d2c019",
+  "next_action": "Request review",
+  "nonce": "0ba38c3839bb40b78b3d3f96367d32eb",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-24T14:21:27Z",
+  "progress": "Style guide, samples and provenance check are committed",
+  "renewed_at": "2026-12-24T14:28:28Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "check-repo passes; 39 orchestration tests pass on Windows"
 }
