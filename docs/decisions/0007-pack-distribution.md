@@ -22,7 +22,9 @@ upgrade and rollback still need trials on the supported build.
 
 ## Decision
 
-Publish our own `.hmod` releases to the Horizon registry first. Once all required versions
+Use Horizon's launcher and registry for the first releases. Plan a separate GamesMC
+launcher for later, once a stable playable pack establishes the installation and
+update requirements. Publish our own `.hmod` releases to the Horizon registry first. Once all required versions
 are listed, publish a manifest-only `.hpack` there and direct players to the Horizon launcher.
 Use our tagged repository releases for source, checksums, release notes and the exact tested
 Horizon build. Players must select that build and verify the installed pack version against
@@ -79,7 +81,7 @@ have matching IDs and versions before admitting players.
 
 ## Alternatives
 
-- **Separate GamesMC launcher.** Could coordinate staged upgrades, backups and custom
+- **Building the GamesMC launcher before the first release.** Could coordinate staged upgrades, backups and custom
   diagnostics. We would own installer signing, secure self-updates, catalogue verification,
   revocation handling, platform testing and incident response. It would add another program
   players must trust and still need to maintain compatibility with Horizon's native builds.
@@ -95,7 +97,13 @@ slow or failed local compilation. Every supported server OS and architecture nee
 export and connection tests per update. Operators need downtime and disk space for parallel
 exports and backups. A missing dependency can delay the whole pack.
 
-Revisit this route if the registry rejects a required original package, a supported engine
-patch needs a distribution mechanism Horizon lacks, or clean-install trials show that
-players cannot reliably recover a working version. Record the failing scenario and compare
-the cost of an upstream fix with maintaining a separate launcher before switching.
+After the first stable playable release, scope a GamesMC launcher using clean-install,
+upgrade and recovery trials. Start planning earlier if the registry cannot serve a required
+package or engine patch. Budget for signed installers and updates, verification of pack
+contents, revocation, profile migration, recovery tests and ongoing platform support.
+Keep the Horizon route available until those checks pass on the supported platforms.
+
+Decide early whether GamesMC will delegate sign-in to Horizon or sign players in itself.
+For the latter, allow time for the owner to register a separate Azure application and
+obtain Mojang/Microsoft approval before enabling sign-in. Horizon's registration and
+approval do not transfer. Never reuse its client ID. See [Microsoft sign-in in a fork](https://github.com/horizon-rust/horizon/blob/90d62fb99dca908fc09f367abb51862a47a0c525/docs/forking.md#microsoft-sign-in-in-a-fork).
