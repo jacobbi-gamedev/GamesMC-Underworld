@@ -306,6 +306,9 @@ mod tests {
 
     #[test]
     fn an_empty_registry_gives_an_empty_catalog() {
-        assert!(!freeze(vec![]).unwrap().is_empty(), "deliberate mistake: CI must fail here");
+        assert!(
+            !freeze(vec![]).unwrap().is_empty(),
+            "deliberate mistake: CI must fail here"
+        );
     }
 }
