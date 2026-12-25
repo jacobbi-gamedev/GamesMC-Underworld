@@ -101,6 +101,23 @@ pub fn give(
     count - left
 }
 
+/// Count only fibre that actually fits. Crafting and unrelated inventory
+/// transfers also call give(), so only a source goes through this helper.
+pub(crate) fn harvest(
+    host: &mut dyn ServerHost,
+    tx: &Transaction,
+    player: PlayerRef,
+    source: Yield,
+    count: u32,
+    avoid: Option<usize>,
+) -> Result<u32, crate::questbook_server::Error> {
+    let taken = give(host, tx, player.uuid(), source.item, count, avoid);
+    if source.source.gives.id == "underforge:fibre" {
+        crate::questbook_server::advance(host, player.uuid(), "gather_fibre", taken)?;
+    }
+    Ok(taken)
+}
+
 /// What a block entity's data says.
 pub enum Saved {
     New,
@@ -353,21 +370,26 @@ impl Gather {
         let Work::Timed { holds, .. } = source.source.work else {
             return None;
         };
-        let taken = host.transaction(|host, tx| {
-            let taken = give(host, tx, player.uuid(), source.item, store.amount, None);
-            if taken == 0 && matches!(read(&data), Saved::Known(old) if old.mounts == mounts) {
-                return Ok(0); // Nothing to save: the same result can be worked out again.
-            }
-            let left = Store {
-                amount: store.amount - taken,
-                ..store
-            };
-            match entity.replace_data_quiet(host, write(data.clone(), &left)) {
-                Ok(true) => Ok(taken),
-                _ => Err(()),
-            }
-        });
+        let taken: Result<u32, Option<crate::questbook_server::Error>> =
+            host.transaction(|host, tx| {
+                let taken = harvest(host, tx, player, source, store.amount, None).map_err(Some)?;
+                if taken == 0 && matches!(read(&data), Saved::Known(old) if old.mounts == mounts) {
+                    return Ok(0); // Nothing to save: the same result can be worked out again.
+                }
+                let left = Store {
+                    amount: store.amount - taken,
+                    ..store
+                };
+                match entity.replace_data_quiet(host, write(data.clone(), &left)) {
+                    Ok(true) => Ok(taken),
+                    _ => Err(None),
+                }
+            });
         let Ok(taken) = taken else {
+            if matches!(taken, Err(Some(_))) {
+                crate::questbook_server::refused(host, player);
+                return None;
+            }
             eprintln!("Underforge: could not save the source at {pos:?}; nothing was taken");
             return None;
         };
@@ -415,9 +437,10 @@ impl Gather {
                 let count = u32::from(source.source.gives.count);
                 let avoid = player.selected_slot(host);
                 let given = host.transaction(|host, tx| {
-                    match give(host, tx, player.uuid(), source.item, count, avoid) {
-                        given if given == count => Ok(()),
-                        _ => Err(()),
+                    match harvest(host, tx, player, source, count, avoid) {
+                        Ok(given) if given == count => Ok(()),
+                        Ok(_) => Err(None),
+                        Err(error) => Err(Some(error)),
                     }
                 });
                 let (key, arguments) = match given {
@@ -425,7 +448,8 @@ impl Gather {
                         "underforge.source.took",
                         vec![number(count), item_name(host, source.item)],
                     ),
-                    Err(()) => ("underforge.source.no_room", vec![]),
+                    Err(None) => ("underforge.source.no_room", vec![]),
+                    Err(Some(_)) => return crate::questbook_server::refused(host, player),
                 };
                 say(host, player, key, arguments);
                 return;
