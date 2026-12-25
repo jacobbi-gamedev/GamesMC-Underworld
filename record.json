@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-99-do-not-tell-players-to-pass-on-horizon-s",
+  "claim_id": "9527f7855839488d86270a1f04774d33",
+  "claimed_at": "2026-12-25T13:51:37Z",
+  "expires_at": "2026-12-25T17:51:37Z",
+  "generation": 1,
+  "issue": 99,
+  "next_action": "",
+  "nonce": "08d0da765a534536ab0ce8c51ec6780e",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T13:51:37Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
