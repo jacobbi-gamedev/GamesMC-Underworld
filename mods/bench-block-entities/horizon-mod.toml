@@ -1,4 +1,4 @@
-id = "uf_bench"
+id = "invalid manifest proof"
 name = "Underforge Block Entity Benchmark"
 version = "0.1.0"
 description = "Development only: measures the server tick with many ticking block entities, then prints a table."
