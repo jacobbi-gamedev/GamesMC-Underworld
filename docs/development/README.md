@@ -11,6 +11,7 @@
 | `crates/modcore/` | ModCore: validated identifiers and the shared definition registry |
 | `crates/content/` | Content tables, with the generated file `src/generated.rs` |
 | `scripts/content.py`, `tests/content/` | [Content](../api/content-format.md) check and generator, and its tests |
+| `scripts/game_test.py`, `tests/game/` | [Runner for tests in the real game](game-tests.md), its scenarios and its own tests |
 | `scripts/content_art.py` | Draws the textures of our blocks and items |
 | `crates/networks/` | [Resource graphs, balancing and conservation](../../crates/networks/README.md) |
 | `storage/` | [Storage index and crafting previews](../../storage/README.md) |
@@ -79,7 +80,8 @@ Rules, from [ADR 0009](../decisions/0009-modcore-boundaries.md):
 - Inherit the edition from the workspace, because the native mod is a single crate.
 - ModCore returns `Result` instead of panicking. Its `lib.rs` denies `unwrap`, indexing and similar outside tests.
 
-See [running a mod in the game](running-in-game.md) for the steps that work today.
+See [running a mod in the game](running-in-game.md) for the steps that work today, and
+[testing the running game](game-tests.md) for the scripted check to run after a change to the native mod.
 
 ## Planned game integration
 
@@ -119,5 +121,6 @@ See [staging the native package](native-staging.md) for the source layout and of
 | `consistency` | Runs `check-repo` |
 | `orchestration` | Runs the task tool tests on Linux and Windows, and starts every wrapper in Windows PowerShell |
 | `content` | On Linux and Windows: tests of the content rules, the content check, and whether the generated tables are up to date |
+| `game-runner` | On Linux and Windows: tests of the game test runner with a stand-in for the game. The real game never runs in CI, because its files are private |
 | `rust` | For the whole workspace on Linux and Windows, with the pinned toolchain: lockfile and dependency check, formatting, Clippy with warnings denied, tests, a release build, and compiling generated sample content |
 | `ci-ok` | Combines the results; this is the required check |

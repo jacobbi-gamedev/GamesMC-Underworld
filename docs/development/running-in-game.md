@@ -55,6 +55,8 @@ end it either. Stop that process, or drive it with `horizon-ctl`.
 
 ### On a dedicated server
 
+To check this automatically, use the [game test runner](game-tests.md). By hand:
+
 The same program is the server. Whoever runs it must accept the [Minecraft EULA](https://www.minecraft.net/eula) and write
 `eula=true` in `eula.txt` themselves; an agent does so only after the owner has agreed. In an empty folder with that file
 and a `server.properties` that sets `server-ip=127.0.0.1`, `online-mode=false` and a free `server-port`:

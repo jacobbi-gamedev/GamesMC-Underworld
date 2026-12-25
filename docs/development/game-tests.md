@@ -1,0 +1,107 @@
+# Testing the running game
+
+[`scripts/game_test.py`](../../scripts/game_test.py) starts a dedicated server with the mods, runs scenarios against it
+and reports pass or fail. It needs Python 3.10 or newer and nothing else from the Python side.
+
+**It does not run in CI.** The game needs files prepared from your own copy of Minecraft, and those must never be
+published. CI only tests the runner itself, with a small stand-in for the game. Run the scenarios on your own machine
+after a change to the native mod.
+
+## What you need
+
+1. Prepared resources, from [Running a mod in the game](running-in-game.md#once-prepare-the-game-files).
+2. A run folder: `target\horizon-mod\native\ee172b7b26eb\run` in a
+   [built package](running-in-game.md#build-and-stage-a-mod). The script can also build a staged package itself; see below.
+3. `horizon-ctl`, only for scenarios with `control` steps.
+4. **Your own consent to the [Minecraft EULA](https://www.minecraft.net/eula).** The person who runs the server must have
+   read and accepted it. The script never assumes this: without `--accept-eula`, or `--eula-file` with an `eula.txt` in
+   which you wrote `eula=true`, it stops before it starts anything. An agent passes the option only after the owner has
+   agreed.
+
+## Run
+
+```powershell
+python scripts/game_test.py --accept-eula --resources RESOURCES --run RUN tests/game/scenarios/underforge-starts.json
+```
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Every scenario passed |
+| 1 | A scenario failed; the report names the step and shows the last output |
+| 2 | The run could not start: wrong arguments, no EULA consent, a mistake in a scenario or a failed build |
+| 130 | Interrupted |
+
+| Option | Variable | Meaning |
+| --- | --- | --- |
+| `--resources` | `UNDERFORGE_RESOURCES` | Prepared resources |
+| `--run` | `UNDERFORGE_RUN` | Run folder |
+| `--package` and `--horizon-mod` | `UNDERFORGE_HORIZON_MOD` for the second | Build this staged package first, with this `cargo-horizon-mod` program. It writes to the package folder. Set the build variables from [Running a mod](running-in-game.md#build-and-stage-a-mod) yourself |
+| `--ctl` | `UNDERFORGE_HORIZON_CTL` | The `horizon-ctl` program |
+| `--slow N` | | Multiply the time limits by N on a busy machine |
+| `--work-dir` | | Where to make the temporary folders |
+| `--keep` | | Keep the folders of passed scenarios. Those of failed ones are always kept, and the report says where |
+
+## What a run does
+
+Each scenario gets a new temporary folder with its own server, world, player folders and Horizon profile, and a free port
+on 127.0.0.1. `HORIZON_*` variables of your own are not passed on. The server uses offline mode, so that players can
+join without an account; it listens on this machine only.
+
+First the runner waits for the server's `Done` line. Then it runs the steps in order and stops at the first failure. Last
+it types `stop` and expects exit code 0. A scenario also fails if the server or a player crashes, panics or ends early, or
+if a crash report appears. Other errors in the log do not fail it; use an `absent` step for those.
+
+The runner stops only what it started, including after a failure, an error in the runner and Ctrl+C. On Windows this
+also holds if the runner itself is killed. On Linux and macOS a killed runner leaves its game running.
+
+## Write a scenario
+
+A scenario is a JSON file:
+
+```json
+{
+  "name": "Two players",
+  "properties": {"level-type": "minecraft:flat"},
+  "steps": [
+    {"name": "the mod registers", "expect": "^Underforge: loaded"},
+    {"join": "First"},
+    {"join": "Second"},
+    {"send": "list", "expect": "There are 2 of"},
+    {"control": ["First", "state"], "expect": "\"player\"", "timeout": 60},
+    {"leave": "First"}
+  ]
+}
+```
+
+`properties` adds to `server.properties`. The address, port and offline mode are fixed. Each step has one action:
+
+| Action | Passes when |
+| --- | --- |
+| `expect` | A server output line since the start matches the regular expression |
+| `absent` | No line since the start matches, and none does while the step waits. `timeout` is that wait, 5 s by default |
+| `send` | The console command was sent. With `expect`, a line printed after it must match |
+| `join` | The server says that the player joined. The player is a headless client |
+| `leave` | The server says that the player left. The client is stopped by force, as in a lost connection |
+| `control` | `horizon-ctl` answers without an error. With `expect` it is repeated until the answer matches, so use that for questions only and not for actions |
+
+`timeout` is in seconds: 30 by default, 180 for `join`. `name` appears in the report. A client's `screen` command hangs
+without a window; the time limit then fails the step.
+
+## Committed scenarios
+
+| Scenario | Expected result |
+| --- | --- |
+| [`underforge-starts.json`](../../tests/game/scenarios/underforge-starts.json) | Passes: the mod registers, sees the server start, and a player joins and leaves |
+| [`deliberate-failure.json`](../../tests/game/scenarios/deliberate-failure.json) | **Must fail** with exit code 1 at `a line that never comes`. It shows that a broken expectation is reported |
+
+On 2026-12-25 on Windows 11 with Horizon `ee172b7b26eb`, both gave these results; the first took about 20 s. Two
+players, `control` steps, `--package` and an interrupted run were also tried with the real game. A copy of the mod that
+panicked when the server started was reported as a crash. Linux and macOS were not tried with the real game.
+
+## Test the runner
+
+```sh
+python -m unittest discover -s tests/game
+```
+
+This takes about half a minute and needs no game. CI runs it on Linux and Windows.
