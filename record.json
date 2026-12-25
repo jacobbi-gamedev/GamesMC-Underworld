@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T04:09:06Z",
   "generation": 1,
   "issue": 69,
-  "next_action": "Address review, then complete the task.",
-  "nonce": "eef8190b38624e76a5a56240c8a4dd6a",
+  "next_action": "",
+  "nonce": "025e11fb76624b9e9147835dcbcfec6a",
   "pr": 71,
   "previous_branch": null,
   "progress": "PR is open, CI is green, waiting for astra's review.",
   "renewed_at": "2026-12-25T00:09:06Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "CI green on the PR head."
 }
