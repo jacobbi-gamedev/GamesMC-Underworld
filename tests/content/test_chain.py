@@ -21,7 +21,7 @@ class Chain(unittest.TestCase):
         quests = generate_quests.load(generate_quests.SOURCE)
         made = progression.Progression(self.content, progression.DATA.read_bytes(), quests)
         self.assertEqual([str(p) for p in made.problems], [])
-        for id in ("fibre", "wedge", "rough_screen", "grit", "light", "screen", "brace", "treadle", "shoe", "cord"):
+        for id in ("fibre", "wedge", "rough_screen", "grit", "light", "screen", "brace in place", "treadle", "shoe", "cord"):
             self.assertIn(f"underforge:{id}", made.reached)
 
     def test_nothing_but_fibre_is_needed_to_start_again(self):

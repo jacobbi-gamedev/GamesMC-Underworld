@@ -204,7 +204,23 @@ if not, it was free, with a line in the log. Data of a newer version is refused 
 the rock there can be cut as before. A bay that is only partly in new chunks lacks an anchor, counts as plain rock and
 asks for no braces.
 
-EVIDENCE
+Tried on 2026-12-25 on a dedicated server with clients without a window, at the east bay at distance 5:
+
+| Tried | Result |
+| --- | --- |
+| Hand, treadle and cord, each alone | Each opens all nine blocks. The tools were made in the pack; the braces for treadle and cord came from the console |
+| Two clients cut, build one brace and trace at the same time | One brace for 4 fibre and 4 grit in all; two different strips, one beat from each cord |
+| A server stop, and a kill after a save, with a raised, a jammed, a half cleared and a cleared face | The face is as before. The first try afterwards warns again |
+| A kill or a stop while a brace or a row is half done, and after each | Half done: nothing changed, nothing paid. Done: the block stands and is paid once |
+| The player's file older than the chunk's, and the other way round, for a brace and for a strip | The unpaid brace is an anchor again; the unpaid strip costs its beat; the lost price comes back once |
+| A lost price while the player is 600 blocks away | Nothing happens and the bay stays unloaded. It comes back when the player returns |
+| A block in a row, a torch on a strip, TNT at a bay | The cut waits and names it; the torch stays; the bay stays whole |
+| A player's ledger and a cord of a newer version | Refused, nothing taken, unchanged |
+
+Not tried: how it looks and sounds, more than two players, the other seven bays beyond their blocks being there, and a bay with
+only some of its chunks loaded. The `bay-*.json`
+[scenarios](../development/game-tests.md#committed-scenarios) repeat the parts without a restart.
+
 ## Implementation and playtests
 
 - [#26](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/26) covers
