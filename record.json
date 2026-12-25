@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-21-validate-mod-packages-in-ci",
   "claim_id": "9f1402901ca24848bbe88b04956dd5e0",
   "claimed_at": "2026-12-25T02:02:11Z",
-  "expires_at": "2026-12-25T06:06:42Z",
+  "expires_at": "2026-12-25T06:13:28Z",
   "generation": 1,
   "issue": 21,
-  "next_action": "Demonstrate rejection of invalid manifest in a draft.",
-  "nonce": "98fa034d38a04e7ba21ca89724600abe",
+  "next_action": "Request review.",
+  "nonce": "f32357b0e2d947e1a4eb7e5ce01b70e5",
   "pr": null,
   "previous_branch": null,
-  "progress": "Added package CI and scheduled fits with separate bot reporting job.",
-  "renewed_at": "2026-12-25T02:06:42Z",
+  "progress": "Restored valid manifest after CI proof 51706810665",
+  "renewed_at": "2026-12-25T02:13:28Z",
   "schema": 1,
   "state": "active",
-  "tests": "12 offline tests passed, 1 symlink test skipped on Windows."
+  "tests": "Both mod checks and Nightly fits passed locally. Draft failure verified."
 }
