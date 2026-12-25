@@ -9,6 +9,8 @@
 | `tests/orchestration/` | Tests of the task tool |
 | `.github/` | Workflows and templates |
 | `crates/modcore/` | ModCore: validated identifiers and the shared definition registry |
+| `crates/content/` | Content tables, with the generated file `src/generated.rs` |
+| `scripts/content.py`, `tests/content/` | [Content](../api/content-format.md) check and generator, and its tests |
 | `crates/networks/` | [Resource graphs, balancing and conservation](../../crates/networks/README.md) |
 | `storage/` | [Storage index and crafting previews](../../storage/README.md) |
 | `crates/quests/` | [Quest definitions, validation and player saves](../../crates/quests/README.md) |
@@ -31,7 +33,28 @@ sh tests/orchestration/run_parallel.sh
 
 The first command checks required files, Markdown links, the backlog, asset records and accidental credentials. The second runs the orchestration tests; on Windows, run it from Git Bash.
 
-To take a task, follow [CONTRIBUTING.md](../../CONTRIBUTING.md) and the [protocol](../orchestration/PROTOCOL.md).
+## Content files
+
+After changing anything under `mods/underforge/data/` or `mods/underforge/definitions/`:
+
+```sh
+python scripts/content.py generate
+```
+
+It checks [every rule](../api/content-format.md#validation-rules), lists all errors, and writes
+`crates/content/src/generated.rs` if there are none. Commit that file. After a merge conflict in it, generate it again.
+`check` only checks; `generate --check` also fails if the file is out of date, as in CI. Quests have their own tool and are
+skipped here. Test the tool with:
+
+```sh
+python -m unittest discover -s tests/content
+```
+
+Without `rustc` and `rustfmt` this skips the tests that compile generated tables, and says so.
+
+## Taking a task
+
+Follow [CONTRIBUTING.md](../../CONTRIBUTING.md) and the [protocol](../orchestration/PROTOCOL.md).
 
 ## Rust workspace
 
@@ -70,5 +93,6 @@ Rules, from [ADR 0009](../decisions/0009-modcore-boundaries.md):
 | --- | --- |
 | `consistency` | Runs `check-repo` |
 | `orchestration` | Runs the task tool tests on Linux and Windows, and starts every wrapper in Windows PowerShell |
-| `rust` | For the whole workspace on Linux and Windows, with the pinned toolchain: lockfile and dependency check, formatting, Clippy with warnings denied, tests and a release build |
+| `content` | On Linux and Windows: tests of the content rules, the content check, and whether the generated tables are up to date |
+| `rust` | For the whole workspace on Linux and Windows, with the pinned toolchain: lockfile and dependency check, formatting, Clippy with warnings denied, tests, a release build, and compiling generated sample content |
 | `ci-ok` | Combines the results; this is the required check |
