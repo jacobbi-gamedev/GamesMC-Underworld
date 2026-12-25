@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T12:56:41Z",
   "generation": 1,
   "issue": 86,
-  "next_action": "complete the task after PR #91 merges",
-  "nonce": "9bfa8ab828264a4895ae1a1ed0d80b96",
+  "next_action": "",
+  "nonce": "cd171438b4054211b7fbc78c7444d866",
   "pr": 91,
   "previous_branch": null,
   "progress": "Work goes on in the worktree",
   "renewed_at": "2026-12-25T08:56:41Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "- Rust fmt, clippy and workspace tests; adapter, content, staging, quests, mods, game runner and orchestration tests; `content.py generate --check`; progression; `check-repo`: pass\n- New content test: the layers get darker with depth and none averages below 70\n- Real game, Windows 11: `underground-start` and `bay-by-hand` pass; `first-chain` failed once on its tight wait, then passed twice, and passes with the longer wait\n- Pictures from 17 camera places before and after were compared by eye; a world made with the old version shows the new look"
 }
