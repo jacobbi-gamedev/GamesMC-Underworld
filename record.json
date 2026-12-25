@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-34-implement-item-transport-and-filters",
+  "claim_id": "ca96089a0fa6432584c6007474f950e5",
+  "claimed_at": "2026-12-25T10:49:46Z",
+  "expires_at": "2026-12-25T14:49:46Z",
+  "generation": 1,
+  "issue": 34,
+  "next_action": "",
+  "nonce": "b2479ea415624c4485d92bee4606f2ac",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T10:49:46Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
