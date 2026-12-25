@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-25-find-a-way-to-test-the-running-game-auto",
+  "claim_id": "b4230a8ab0ab411ba3adddb45e9e07d1",
+  "claimed_at": "2026-12-25T02:01:49Z",
+  "expires_at": "2026-12-25T06:01:49Z",
+  "generation": 1,
+  "issue": 25,
+  "next_action": "",
+  "nonce": "0475c05f58c042ef9cc6cbc3fb5f7e29",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T02:01:49Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
