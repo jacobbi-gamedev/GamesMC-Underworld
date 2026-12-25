@@ -1,12 +1,15 @@
 {
   "name": "Underforge starts on a dedicated server",
-  "description": "The mod registers, its server hook runs, and a player can join and leave.",
+  "description": "The mod registers, its server hook runs, a player can join and leave, and the game knows a block and an item of ours.",
   "properties": {"level-type": "minecraft:flat"},
   "steps": [
-    {"name": "Underforge registers", "expect": "^Underforge: ModCore registered \\d+ definition"},
+    {"name": "Underforge registers", "expect": "^Underforge: loaded [1-9]\\d* definition"},
     {"name": "Underforge sees the server start", "expect": "^Underforge: server started"},
     {"name": "a player joins", "join": "Tester"},
     {"name": "the server lists the player", "send": "list", "expect": "There are 1 of a max of \\d+ players online: Tester"},
+    {"name": "a block from our data can be placed", "send": "setblock 0 -50 0 underforge:light", "expect": "Changed the block at 0, -50, 0"},
+    {"name": "the placed block is ours", "send": "execute if block 0 -50 0 underforge:light", "expect": "Test passed"},
+    {"name": "an item from our data can be given", "send": "give Tester underforge:nap 3", "expect": "Gave 3 \\[Nap\\] to Tester"},
     {"name": "the player leaves", "leave": "Tester"}
   ]
 }

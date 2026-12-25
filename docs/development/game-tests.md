@@ -63,7 +63,7 @@ A scenario is a JSON file:
   "name": "Two players",
   "properties": {"level-type": "minecraft:flat"},
   "steps": [
-    {"name": "the mod registers", "expect": "^Underforge: ModCore registered"},
+    {"name": "the mod registers", "expect": "^Underforge: loaded"},
     {"join": "First"},
     {"join": "Second"},
     {"send": "list", "expect": "There are 2 of"},

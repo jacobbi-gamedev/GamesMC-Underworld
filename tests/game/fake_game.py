@@ -43,7 +43,7 @@ def serve():
     if MODE == "crash-at-start":
         panic()
     if MODE != "no-mod":
-        mod("Underforge: ModCore registered 1 definition(s)")
+        mod("Underforge: loaded 3 definition(s), content 0123")
     if MODE == "never-ready":
         time.sleep(60)
     log("level-type is " + settings["level-type"])
@@ -71,10 +71,21 @@ def serve():
     if MODE != "no-mod":
         mod("Underforge: server started")
     deaf = False
+    blocks = {}
     for line in sys.stdin:
         word, _, rest = line.strip().partition(" ")
         if word == "list":
             log(f"System chat: There are {len(online)} of a max of 20 players online: {', '.join(online)}")
+        elif word == "setblock":
+            *position, block = rest.split()
+            blocks[tuple(position)] = block
+            log(f"System chat: Changed the block at {', '.join(position)}")
+        elif word == "execute":  # only: if block X Y Z BLOCK
+            *position, block = rest.split()[2:]
+            log("System chat: Test " + ("passed" if blocks.get(tuple(position)) == block else "failed"))
+        elif word == "give":
+            name, item, count = rest.split()
+            log(f"System chat: Gave {count} [{item.split(':')[1].capitalize()}] to {name}")
         elif word == "say":
             log(rest)
         elif word == "later":
