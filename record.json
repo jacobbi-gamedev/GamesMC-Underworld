@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-22-implement-the-content-loader-with-valida",
   "claim_id": "d6a253d807104ae1a5909717413e93ce",
   "claimed_at": "2026-12-25T02:01:22Z",
-  "expires_at": "2026-12-25T06:01:22Z",
+  "expires_at": "2026-12-25T06:20:01Z",
   "generation": 1,
   "issue": 22,
-  "next_action": "",
-  "nonce": "0726a71db91b4fb08393e232e789abdd",
-  "pr": null,
+  "next_action": "complete the task after PR #80 merges",
+  "nonce": "77f7b4c9e4c744daa873a0672a615563",
+  "pr": 80,
   "previous_branch": null,
   "progress": "",
-  "renewed_at": "2026-12-25T02:01:22Z",
+  "renewed_at": "2026-12-25T02:20:01Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "On the merged code, Windows:\n- `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test --workspace`: pass\n- `content.py check`, `generate --check`, content, staging (1 skipped) and quests tests: pass\n- `scripts/test_adapter.py`: 11 unit tests and 3 FakeHost tests pass\n- `horizon-mod build`: pass\n- Dedicated server with a headless player: the log lists the block and both items; `setblock` then `execute if block` gives \"Test passed\"; `give` shows the names Nap and Light, and the client's inventory holds 3 and 2.\n\nBefore the merge with #55, on the same data files: light level 12, block drop, placing, survival across a restart, eating (+4 food), `horizon-mod check`, and the orchestration tests."
 }
