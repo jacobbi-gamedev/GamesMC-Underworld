@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-101-let-a-quest-follow-any-item-and-way-of-g",
+  "claim_id": "8602ca79ca6c492e96fe2fa4149b7cda",
+  "claimed_at": "2026-12-25T14:15:05Z",
+  "expires_at": "2026-12-25T18:15:05Z",
+  "generation": 1,
+  "issue": 101,
+  "next_action": "",
+  "nonce": "51ce849e762143a48e372eeea55c75bd",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T14:15:05Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
