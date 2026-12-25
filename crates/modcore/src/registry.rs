@@ -1,6 +1,10 @@
 //! One registration pass for all features.
 use super::id::{Id, Name};
-use std::{collections::BTreeMap, error::Error, fmt};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    error::Error,
+    fmt,
+};
 
 /// What a definition is known by. A block and an item may share an [`Id`], so the kind is part of
 /// the key.
@@ -129,6 +133,72 @@ impl<T> Registry<T> {
         } else {
             Err(Problems(problems))
         }
+    }
+
+    /// Keep what can be used and report the rest. A foreign definition is left out, a key that is
+    /// defined twice is left out altogether, and so is whatever refers to something left out.
+    pub fn freeze_usable(self) -> (Catalog<T>, Vec<Problem>) {
+        let Self {
+            namespace,
+            mut definitions,
+        } = self;
+        definitions.sort_by(|a, b| (&a.key, &a.origin).cmp(&(&b.key, &b.origin)));
+
+        let mut problems = Vec::new();
+        let mut usable = BTreeMap::<Key, Definition<T>>::new();
+        let mut twice = BTreeSet::new();
+        for mut definition in definitions {
+            let (key, origin) = (&definition.key, &definition.origin);
+            if key.id.namespace() != namespace.as_str() {
+                problems.push(Problem::ForeignNamespace {
+                    key: key.clone(),
+                    origin: origin.clone(),
+                });
+            } else if let Some(first) = usable.get(key) {
+                problems.push(Problem::Duplicate {
+                    key: key.clone(),
+                    first: first.origin.clone(),
+                    second: origin.clone(),
+                });
+                twice.insert(key.clone());
+            } else {
+                definition.references.sort();
+                definition.references.dedup();
+                usable.insert(key.clone(), definition);
+            }
+        }
+        usable.retain(|key, _| !twice.contains(key));
+
+        // Leaving one out can break another, so repeat until nothing changes.
+        loop {
+            let mut broken = Vec::new();
+            for (key, definition) in &usable {
+                let missing = definition.references.iter().filter(|target| {
+                    target.id.namespace() == namespace.as_str() && !usable.contains_key(target)
+                });
+                for target in missing {
+                    broken.push(Problem::Unresolved {
+                        key: key.clone(),
+                        origin: definition.origin.clone(),
+                        target: target.clone(),
+                    });
+                }
+            }
+            if broken.is_empty() {
+                break;
+            }
+            for problem in &broken {
+                if let Problem::Unresolved { key, .. } = problem {
+                    usable.remove(key);
+                }
+            }
+            problems.append(&mut broken);
+        }
+        let catalog = Catalog {
+            namespace,
+            definitions: usable,
+        };
+        (catalog, problems)
     }
 }
 
@@ -283,6 +353,33 @@ mod tests {
         let reversed = definitions.iter().rev().cloned().collect();
         assert_eq!(freeze(definitions).unwrap_err().as_slice(), expected);
         assert_eq!(freeze(reversed).unwrap_err().as_slice(), expected);
+    }
+
+    #[test]
+    fn usable_definitions_survive_the_problems_of_others() {
+        let mut registry = Registry::new(Name::new("uf").unwrap());
+        for definition in [
+            definition("uf:good", "1", &["uf:fine", "minecraft:stone"]),
+            definition("uf:fine", "2", &["uf:good"]),
+            definition("uf:twice", "4", &[]),
+            definition("uf:twice", "3", &[]),
+            definition("uf:needs_twice", "5", &["uf:twice", "uf:good"]),
+            definition("uf:a_last", "6", &["uf:needs_twice"]),
+            definition("other:b", "7", &[]),
+        ] {
+            registry.declare(definition);
+        }
+        let (catalog, problems) = registry.freeze_usable();
+        let left: Vec<_> = catalog.iter().map(|d| d.key.to_string()).collect();
+        assert_eq!(left, ["item uf:fine", "item uf:good"]);
+        let expected = [
+            "item other:b from test (7) is outside our namespace",
+            "item uf:twice is defined by both test (3) and test (4)",
+            "item uf:needs_twice from test (5) needs item uf:twice, which nothing defines",
+            "item uf:a_last from test (6) needs item uf:needs_twice, which nothing defines",
+        ];
+        let problems: Vec<_> = problems.iter().map(ToString::to_string).collect();
+        assert_eq!(problems, expected);
     }
 
     #[test]

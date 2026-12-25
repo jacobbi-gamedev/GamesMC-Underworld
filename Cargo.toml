@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/content", "crates/modcore", "crates/networks", "crates/quests", "storage"]
+members = ["crates/content", "crates/expansion", "crates/modcore", "crates/networks", "crates/quests", "crates/terrain", "storage"]
 # Native mods need the Horizon SDK and are packaged separately (ADR 0009).
 exclude = ["mods"]
 

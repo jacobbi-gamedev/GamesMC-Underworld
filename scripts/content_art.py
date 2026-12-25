@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""Draws the textures of Underforge's blocks and items. Python standard library only.
+
+Every pixel comes from this file, so it is the origin of the textures. Style rules:
+docs/design/visual-identity.md. Usage: python scripts/content_art.py [output folder]
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from art_samples import Canvas
+
+# One face of the light: a lit wick in a bound fibre cup. The model shows 4 by 8 pixels of it.
+LIGHT_SIDE = """
+kyyk
+yyoo
+yooo
+ooaa
+kaak
+kcrk
+ccrr
+kkkk
+"""
+
+LIGHT_TOP = """
+kyyk
+yyoo
+yooa
+koak
+"""
+
+LIGHT_BASE = """
+kcck
+ccrr
+ccrr
+krrk
+"""
+
+# A soft pad of raised threads, still on the backing it was pulled from.
+NAP = """
+................
+......kk..k.....
+....kkbbkkbk....
+...kbbtbbbtbk...
+..kbtbbtbbbbtk..
+..kbbbbbbtbbbk..
+.kbtbbtbbbbtbbk.
+.kbbbbbbbtbbbtk.
+.kttbbtbbbbbttk.
+..kttbbbbtbttk..
+..kctttttttcck..
+...kcctcctccrk..
+....kkcccrrkk...
+......kkkkk.....
+................
+................
+"""
+
+# Dry stalks grown flush into the rock. Their ribs run upright, unlike any slab.
+REED = """
+ktbcktbrktbcktbr
+ktbcktbrktbcktbr
+ktbckttrktbckttr
+kttcktbrkttcktbr
+ktbcktbrktbcktbr
+krrrkrrrkrrrkrrr
+kaaakaaakaaakaaa
+ktbcktbrktbcktbr
+ktbcktbrktbcktbr
+ktbcktbrktbcktbr
+kttckttrkttckttr
+ktbcktbrktbcktbr
+krrrkrrrkrrrkrrr
+kaaakaaakaaakaaa
+ktbcktbrktbcktbr
+ktbcktbrktbcktbr
+"""
+
+# A worn stone block with one deep, tapering groove to press fibre into.
+HEEL = """
+llllllllllllllll
+lmmmmmmmmmmmmmms
+lmmmmmmmmmmmmmms
+lmmkkkkkkkkkkmms
+lmmkddddddddkmms
+lmmskddddddksmms
+lmmskddddddksmms
+lmmmskddddksmmms
+lmmmskddddksmmms
+lmmmmskddksmmmms
+lmmmmskddksmmmms
+lmmmmmskksmmmmms
+lmmmmmmssmmmmmms
+lmmmmmmmmmmmmmms
+lmmmmmmmmmmmmmms
+ssssssssssssssss
+"""
+
+# A few loose knots of fibre, tied to nothing but themselves.
+ROUGH_SCREEN = """
+kkkkkkkkkkkkkkkk
+kttbttttttbttttk
+ktkkktkkkktkkktk
+ktkkktkkkkttkktk
+kbkkttkkkkktkkbk
+kttttttttttttttk
+ktkkktkkkktkkktk
+ktkkktkkkktkkktk
+kttkktkkkttkkktk
+kktkktkkktkkkttk
+kttttbttttttbttk
+ktkkktkkkktkkktk
+ktkkkttkkktkkktk
+kbkkkktkkktkkkbk
+kttttttbtttttttk
+kkkkkkkkkkkkkkkk
+"""
+
+# An even, close weave in a clay frame.
+SCREEN = """
+kkkkkkkkkkkkkkkk
+kccccccccccccrrk
+kcktktktktktktrk
+kctbtbtbtbtbtkrk
+kcktktktktktktrk
+kctbtbtbtbtbtkrk
+kcktktktktktktrk
+kctbtbtbtbtbtkrk
+kcktktktktktktrk
+kctbtbtbtbtbtkrk
+kcktktktktktktrk
+kctbtbtbtbtbtkrk
+kcktktktktktktrk
+kctbtbtbtbtbtkrk
+krrrrrrrrrrrrrrk
+kkkkkkkkkkkkkkkk
+"""
+
+# One long curl, pulled loose.
+FIBRE = """
+................
+.........kkkk...
+.......kkbbbtk..
+......kbbtkkbtk.
+.....kbtkk.kbtk.
+....kbtk...kbtk.
+....kbtk..kbtk..
+...kbtk.kkbtk...
+...kbtkkbbtk....
+...kbbbbttk.....
+...kttttkk......
+..kbtkkk........
+..kbtk..........
+.kbtk...........
+.kkk............
+................
+"""
+
+# A small heap of sharp grains.
+GRIT = """
+................
+................
+................
+................
+.......kk.......
+......kltk......
+....kkklmkk.....
+...kltkmmklk....
+...klmmkkltmk...
+..kkkmkltkmmkk..
+.kltmkkllmkkltk.
+.klmmmklmmmklmk.
+.kmmmkkkmmkkmmk.
+..kkk...kk..kk..
+................
+................
+"""
+
+# Fibre pressed hard and bound twice, thick at the back and thin at the edge.
+WEDGE = """
+................
+................
+..kkkkk.........
+.kbbtttkk.......
+.kbcrtttckk.....
+.ktcrtttcrtkk...
+.ktcrtttcrtttkk.
+.ktcrtttcrttttk.
+.ktcrtttcrttkk..
+.kccrtttcrkk....
+.kccrttckk......
+..kkkkkk........
+................
+................
+................
+................
+"""
+
+# A plate on a hinge, with three square lamps that count rows.
+TREADLE_TOP = """
+kkkkkkkkkkkkkkkk
+kcccccccccccccrk
+kcttttttttttttrk
+kckkkkkkkkkkkkrk
+kctcctcctcctccrk
+kctcctcctcctccrk
+kctcctcctcctccrk
+kctcctcctcctccrk
+kckkkkkkkkkkkkrk
+kcssssssssssssrk
+kcskkkskkkskkksk
+kcskokskokskoksk
+kcskkkskkkskkksk
+kcssssssssssssrk
+krrrrrrrrrrrrrrk
+kkkkkkkkkkkkkkkk
+"""
+
+TREADLE_SIDE = """
+kkkkkkkkkkkkkkkk
+kcccccccccccccrk
+kkkkkkkkkkkkkkkk
+kmmkssssssssksmk
+kmskssssssssksmk
+kkkkkkkkkkkkkkkk
+"""
+
+# A square iron-hard edge on a short bound handle.
+SHOE = """
+................
+..kkkkkkkk......
+..kllllllmk.....
+..kltttttmk.....
+..kltkkktmk.....
+..kltkoktmk.....
+..kltkkktmk.....
+..kltttttmkk....
+..kmmmmmmskck...
+..kkkkkkkkcccrk.
+.........kccrrk.
+..........krrkck
+...........kkccr
+............kcrk
+.............kk.
+................
+"""
+
+# A knotted loop with round beads that hold the beat.
+CORD = """
+................
+.....kkkkk......
+...kkttbttkk....
+..kttkkkkkttk...
+..ktk.....ktkk..
+.ktk......kwwuk.
+.ktk......kwuuk.
+.kttk.....kuiik.
+..ktk....kkkkk..
+..kttk..kttk....
+...kttkkttk.....
+....kbtttk......
+....kttktbkk....
+...ktbk.kwuk....
+...kkk..kuik....
+.........kk.....
+"""
+
+SPRITES = {"item/shoe": SHOE, "item/cord": CORD, "block/reed": REED, "block/heel": HEEL, "block/rough_screen": ROUGH_SCREEN, "block/screen": SCREEN,
+           "item/fibre": FIBRE, "item/grit": GRIT, "item/wedge": WEDGE, "item/nap": NAP}
+
+
+# Rock: for each column how far its slabs are pushed up, the rows of the gaps between slabs, and the colours of a
+# slab's lit upper edge, body and shaded lower edge. The deeper the layer, the tighter the bend and the darker the rock.
+ROCK = {
+    "loose_leaf": ("0000001111112222", (2, 8, 12), "lms"),
+    "bowed_leaf": ("0011223333221100", (4, 12), "lms"),
+    "folded_leaf": ("0123456776543210", (1, 6, 12), "msd"),
+    "folded_band": ("0123456776543210", (1, 6, 12), "msd"),
+    "footing": ("0000000000000000", (0, 8), "msd"),
+}
+
+
+def rock(name: str) -> Canvas:
+    """One face of a rock block. The gaps go round from bottom to top, so that faces join."""
+    canvas = Canvas(16, 16)
+    shifts, gaps, (lit, body, shade) = ROCK[name]
+    for x, shift in enumerate(shifts):
+        for y in range(16):
+            row = (y + int(shift)) % 16
+            above = min((row - gap) % 16 for gap in gaps)
+            below = min((gap - row) % 16 for gap in gaps)
+            colour = "k" if not above else lit if above == 1 else shade if below == 1 else body
+            if name == "folded_band" and 6 < row < 12:  # the pale fold between two dark ones
+                colour = "ltttm"[row - 7]
+            canvas.rect(x, y, 1, 1, colour)
+    if name == "footing":  # two courses held by wedges: the only rock that somebody has worked
+        for x, y in ((3, 1), (11, 9)):
+            canvas.rect(x, y, 1, 7, "k")
+            canvas.rect(x + 1, y, 2, 4, "c")
+            canvas.rect(x + 1, y + 4, 2, 1, "r")
+    return canvas
+
+
+def seam(look: str) -> Canvas:
+    """Rock under pressure: bowed leaf with a pair of grooves. The lip across it rises, then slips."""
+    canvas = rock("bowed_leaf")
+    for x in (4, 11):
+        canvas.rect(x - 1, 0, 1, 16, "s")
+        canvas.rect(x, 0, 1, 16, "k")
+        canvas.rect(x + 1, 0, 1, 16, "l")
+    for x in range(0, 16, 4):
+        if look == "raised":
+            y = 6
+        elif look == "jammed":  # broken into four, each piece at another height
+            y = (4, 7, 5, 8)[x // 4]
+        else:
+            break
+        canvas.rect(x, y, 4, 1, "b")
+        canvas.rect(x, y + 1, 4, 2, "t")
+        canvas.rect(x, y + 3, 4, 1, "s")
+        canvas.rect(x, y + 4, 4, 1, "k")
+        if look == "jammed":
+            canvas.rect(x, y, 1, 5, "k")
+    return canvas
+
+
+def anchor() -> Canvas:
+    """Loose rock with a square socket between four corner marks."""
+    canvas = rock("loose_leaf")
+    canvas.rect(5, 5, 6, 6, "k")
+    canvas.rect(6, 6, 4, 4, "d")
+    for x, y, dx, dy in ((2, 2, 0, 0), (11, 2, 2, 0), (2, 13, 0, -2), (11, 13, 2, -2)):
+        canvas.rect(x, y, 3, 1, "t")
+        canvas.rect(x + dx, y + dy, 1, 3, "t")
+    return canvas
+
+
+def brace() -> Canvas:
+    """The same rock with a bound prop wedged into the socket."""
+    canvas = rock("loose_leaf")
+    canvas.rect(4, 0, 8, 16, "k")
+    canvas.rect(5, 0, 4, 16, "c")
+    canvas.rect(9, 0, 2, 16, "r")
+    for y in (2, 11):
+        canvas.rect(3, y, 10, 4, "k")
+        canvas.rect(4, y + 1, 8, 1, "b")
+        canvas.rect(4, y + 2, 8, 1, "t")
+    return canvas
+
+
+def render() -> dict[str, bytes]:
+    light = Canvas(16, 16)
+    # Repeated across, so that the dust of a broken light has no holes.
+    for x in range(0, 16, 4):
+        light.sprite(x, 0, LIGHT_SIDE)
+        light.sprite(x, 8, LIGHT_TOP)
+        light.sprite(x, 12, LIGHT_BASE)
+    drawn = {"block/light.png": light.png()}
+    for name, sprite in SPRITES.items():
+        canvas = Canvas(16, 16)
+        canvas.sprite(0, 0, sprite)
+        drawn[f"{name}.png"] = canvas.png()
+    drawn.update({f"block/{name}.png": rock(name).png() for name in ROCK})
+    top, side = Canvas(16, 16), Canvas(16, 16, "s")
+    top.sprite(0, 0, TREADLE_TOP)
+    side.sprite(0, 10, TREADLE_SIDE)
+    drawn |= {"block/treadle_top.png": top.png(), "block/treadle_side.png": side.png(),
+              "block/seam.png": seam("quiet").png(), "block/seam_raised.png": seam("raised").png(),
+              "block/seam_jammed.png": seam("jammed").png(), "block/anchor.png": anchor().png(),
+              "block/brace.png": brace().png()}
+    return drawn
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parent.parent
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "mods/underforge/assets/underforge/textures"
+    for name, data in render().items():
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
+        (out / name).write_bytes(data)
+        print(f"{len(data):6} {name}")

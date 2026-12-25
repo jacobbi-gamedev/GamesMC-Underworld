@@ -122,6 +122,105 @@ reconcile partial edits before advancing. See the [API limits](../api/horizon-wo
 on lighting, neighbour updates and paths. Keep the slower route if either client
 shows stale blocks.
 
+## In the game
+
+[#26](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/26) built the room, the rock and the arrivals.
+[`crates/terrain`](../../crates/terrain/src/lib.rs) decides every block, and `start.rs` in the native mod connects it to
+the game. The world type is `underforge:underground`: in `server.properties`, `level-type=underforge\:underground`.
+
+Where this page was silent, the simplest choice was taken:
+
+- Loose, bowed and folded leaf and the folded band are blocks without an item. They take 20 s by hand and drop nothing.
+  Beyond distance 24 the folded leaf goes on, down to y=-64 and up to y=319.
+- **Footing** cannot be broken. It is the landing, the bottom and the top of the world.
+- The reed (-3, 33, -5) and the heel (-2, 33, -5) work since #27. What they do is in the
+  [content format](../api/content-format.md#in-the-game).
+- Four of our lights sit in the ceiling at x and z 2 or -2. The darkest block of the room has light 4.
+- A pocket is a diamond of 75 blocks, three high. Its middle is 16 to 21 blocks out in both x and z and up to 12 above
+  the ceiling or below the floor, so one straight stair reaches it. Only the pockets depend on the seed.
+- The biome is `minecraft:the_void`, which spawns no mobs. Their drops would be items from outside the resource loop.
+- The Nether and the End are the normal ones, as in the trial. Nothing in the rock can build a way there.
+- Pressure seams came with #53; see [bays in the game](#bays-in-the-game).
+
+The mod places a player on the landing when they have no saved file in the world, and after a death when they have no
+bed, anchor or set spawn point that works. Everyone else stays where the game puts them. Players and explosions cannot
+change the landing, its headroom, the lights, the reed or the heel; operators can with commands. If the Overworld
+is not ours, the log has a warning and every hook does nothing.
+
+Tried on 2026-12-25 on a dedicated server with clients without a window:
+
+| Tried | Result |
+| --- | --- |
+| Seed 42 in two new worlds, chunks loaded in a different order | Three boxes with 42,240 positions in all are identical. Seed 7 moves the pocket |
+| Cutting by hand up, down and to all four sides | Each block takes 400 to 406 ticks and drops nothing |
+| Respawn and a new player with a hole at y=64 to 66, then with a shaft from there to the room | At 0.5, 32, 0.5 each time. Without the two hooks a player respawned in the hole, at y=64 |
+| Respawn with a set spawn point, with a bed, and after the bed was removed | At the point, at the bed, on the landing |
+| Logging out at 13.5, 40, 1.5 and joining after a server restart | At 13.5, 40, 1.5 |
+| TNT under a ceiling light | The rock beside it breaks, the light stays |
+| A normal world, seed 42, with the mod and without it | The same start position and an identical box of 32,768 blocks |
+| Single player, with a copy of a server world | A new player and a respawn are on the landing; a returning player keeps their place |
+
+Not tried: how it looks and sounds, choosing the world type in the menu, and long play.
+[`underground-start.json`](../../tests/game/scenarios/underground-start.json) repeats most of this.
+
+## Bays in the game
+
+[#53](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/53) added eight bays: at distance 5 and 13 on each of
+the four level ways out. They do not depend on the seed. The two anchors are at y=33 in the side walls of the last block
+before the seam. [`crates/expansion`](../../crates/expansion/src/lib.rs) decides every step and `bays.rs` in the native mod
+connects it to the game.
+
+| Action | Result |
+| --- | --- |
+| Break the seam without both braces | The first try raises the lip and warns. The next try of the same player, at least 2 s later, jams the face. No block is added or removed |
+| Break a jammed face | Clears the lip. Everything else is refused until then |
+| Hold "use" on an anchor for 4 s | Builds a brace from 4 fibre and 4 grit |
+| Break a brace | It becomes the anchor again and gives nothing back. When the bay is open, braces and anchors break like other blocks |
+| Break the braced seam | One block at a time, without drops |
+| Hold "use" on a treadle with a cutting shoe for 4 s | Opens the top row that has rock, of the nearest bay within 6 blocks |
+| Touch one brace and then the other with a listening cord | Opens the strip nearest to the first brace, for one beat |
+| Hold the cord against plain rock for 4 s | 3 beats, up to 6 |
+
+The treadle time and the 2 s are starting values without a playtest. A treadle needs somebody to hold "use" and has no
+hum. The cord has only its first ability, Part. The four seconds of holding and the warnings are not saved, so after a
+restart every player is warned again.
+
+**One step a tick.** Steps wait in one queue with one place for each player. Each is checked again when its turn comes: the
+player's reach, the tool in hand, both anchors, every block of the bay. A step changes at most nine blocks, and only a
+warning, a jam or clearing changes more than three. If any part of the bay is not loaded, nothing happens and nothing is
+loaded.
+
+**Players' builds.** A row or strip waits if one of its blocks is not rock, or if a block beside it faces away from it, as
+things that hang on it do. That can also be a chest or a furnace that only stands there. Explosions leave an unfinished bay
+alone.
+
+**Paid once.** The blocks are the whole state of a bay. A price and its block change in the same tick, but the game saves
+players and chunks in different files. Each payment therefore has a number that is saved in both. When a player and a bay
+are next loaded together, the server compares them: a price without its block comes back, and a brace without its price
+becomes an anchor again. A strip without its price stays open and its beat is collected if the player carries a cord;
+if not, it was free, with a line in the log. Data of a newer version is refused and stays as it is.
+
+**Older worlds.** Chunks that were generated before #53 keep their plain rock, so their bays are missing. Nothing needs them:
+the rock there can be cut as before. A bay that is only partly in new chunks lacks an anchor, counts as plain rock and
+asks for no braces.
+
+Tried on 2026-12-25 on a dedicated server with clients without a window, at the east bay at distance 5:
+
+| Tried | Result |
+| --- | --- |
+| Hand, treadle and cord, each alone | Each opens all nine blocks. The tools were made in the pack; the braces for treadle and cord came from the console |
+| Two clients cut, build one brace and trace at the same time | One brace for 4 fibre and 4 grit in all; two different strips, one beat from each cord |
+| A server stop, and a kill after a save, with a raised, a jammed, a half cleared and a cleared face | The face is as before. The first try afterwards warns again |
+| A kill or a stop while a brace or a row is half done, and after each | Half done: nothing changed, nothing paid. Done: the block stands and is paid once |
+| The player's file older than the chunk's, and the other way round, for a brace and for a strip | The unpaid brace is an anchor again; the unpaid strip costs its beat; the lost price comes back once |
+| A lost price while the player is 600 blocks away | Nothing happens and the bay stays unloaded. It comes back when the player returns |
+| A block in a row, a torch on a strip, TNT at a bay | The cut waits and names it; the torch stays; the bay stays whole |
+| A player's ledger and a cord of a newer version | Refused, nothing taken, unchanged |
+
+Not tried: how it looks and sounds, more than two players, the other seven bays beyond their blocks being there, and a bay with
+only some of its chunks loaded. The `bay-*.json`
+[scenarios](../development/game-tests.md#committed-scenarios) repeat the parts without a restart.
+
 ## Implementation and playtests
 
 - [#26](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/26) covers

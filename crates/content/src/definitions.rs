@@ -1,6 +1,14 @@
 //! The types of the generated tables. Ids are full, such as `underforge:bench`. Time is in ticks,
 //! 20 to a second. The generator has already checked every limit named here.
 
+/// A block that a Horizon file defines. The game reads the rest of that file itself.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Block {
+    pub id: &'static str,
+    /// Whether it has an item, which then has the same id.
+    pub item: bool,
+}
+
 /// A block where recipes are worked. Its id is the block's id.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Machine {
@@ -70,6 +78,29 @@ pub struct Source {
     pub needs: &'static [&'static str],
 }
 
+impl Source {
+    /// Ticks for one product when the site holds `mounts` mounts. `site_full` comes from [`Rules`].
+    /// `None` if `site_full` is 0 or the result does not fit.
+    pub fn period_at(&self, mounts: u32, loud: bool, site_full: u32) -> Option<u64> {
+        let (num, den) = match loud {
+            true => (self.loud_period.num, self.loud_period.den),
+            false => (1, 1),
+        };
+        let long = u128::from(self.period) * u128::from(mounts.max(site_full)) * u128::from(num);
+        let ticks = long.checked_div(u128::from(den) * u128::from(site_full))?;
+        ticks.try_into().ok()
+    }
+}
+
+/// Progress towards a product after its period changes, rounded down. Count finished products
+/// first, so that `elapsed` is below `old_period`. `None` if `old_period` is 0 or the result does
+/// not fit.
+pub fn carry_progress(elapsed: u64, old_period: u64, new_period: u64) -> Option<u64> {
+    // In `u64` this product can overflow at a large site.
+    let long = u128::from(elapsed) * u128::from(new_period);
+    long.checked_div(old_period.into())?.try_into().ok()
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Place {
     /// On any cut face.
@@ -115,6 +146,36 @@ pub struct Tool {
     pub id: &'static str,
     /// Time to cut one block. Without it the tool is only a station.
     pub cut_ticks: Option<u32>,
+    /// How it opens a braced bay.
+    pub bay: Option<BayCut>,
+    /// Beats that it can gather and spend.
+    pub charge: Option<Charge>,
+}
+
+/// One use opens one line of a bay.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BayCut {
+    pub line: BayLine,
+    /// The block that drives it from its place. Without one, the player touches both braces.
+    pub block: Option<&'static str>,
+    /// Time at `block` for one line. 0 without a block.
+    pub ticks: u32,
+    /// Never more than `charge` holds.
+    pub beats: u32,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BayLine {
+    Row,
+    Strip,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Charge {
+    /// Time against rock for one gain.
+    pub ticks: u32,
+    pub gain: u32,
+    pub holds: u32,
 }
 
 /// Distances are in blocks.
@@ -128,4 +189,6 @@ pub struct Rules {
     pub hum_radius: u32,
     /// How long one stroke keeps the rock loud.
     pub hum_time: u32,
+    /// How far from a bay the block that drives a tool may stand.
+    pub bay_reach: u32,
 }

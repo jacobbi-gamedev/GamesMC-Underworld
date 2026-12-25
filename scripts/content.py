@@ -473,7 +473,7 @@ class Content:
         result = f.object("result")
         record = {"station": station, "tier": f.integer("tier", 0, 3), "inputs": stacks,
                   "result": self.stack(result) if result is not BAD else Stack("result", BAD, BAD)}
-        f.integer("time", 1, 72000)
+        record["time"] = f.integer("time", 1, 72000)
         f.done()
         return record
 
@@ -543,9 +543,27 @@ class Content:
         f = self.ours(file, value)
         if not f:
             return {}
-        cut = f.integer("cut_ticks", 1, 72000, None)
+        record = {"cut_ticks": f.integer("cut_ticks", 1, 72000, None), "bay": None, "charge": None}
+        charge = f.object("charge", None)
+        if isinstance(charge, Fields):
+            holds = charge.integer("holds", 1, 64)
+            record["charge"] = {"ticks": charge.integer("ticks", 1, 72000), "holds": holds,
+                                "gain": charge.integer("gain", 1, 64 if holds is BAD else holds)}
+            charge.done()
+            most = 64 if holds is BAD else holds
+        else:
+            most = 64 if charge is BAD else 0
+        bay = f.object("bay", None)
+        if isinstance(bay, Fields):
+            block = bay.id("block", None)
+            record["bay"] = {"line": bay.word("line", ("row", "strip")), "block": block,
+                             "ticks": bay.integer("ticks", 1, 72000, REQUIRED if block else 0),
+                             "beats": bay.integer("beats", 0, most, 0)}
+            if not block and "ticks" in bay.value:
+                bay.bad("ticks", "needs block")
+            bay.done()
         f.done()
-        return {"cut_ticks": cut}
+        return record
 
     def read_rules(self, value):
         f = self.ours(RULES, value) if value is not BAD else None
@@ -553,7 +571,7 @@ class Content:
             return {}
         rules = {"cut_bare": f.integer("cut_bare", 1, 72000), "site_radius": f.integer("site_radius", 1, 64),
                  "site_full": f.integer("site_full", 1, 16), "hum_radius": f.integer("hum_radius", 1, 64),
-                 "hum_time": f.integer("hum_time", 1, 72000)}
+                 "hum_time": f.integer("hum_time", 1, 72000), "bay_reach": f.integer("bay_reach", 1, 64)}
         f.done()
         return rules
 
@@ -597,6 +615,8 @@ class Content:
             if id in self.machine:
                 self.bad("V5", tool["file"], "file name", f"{id} is already a machine in {self.machine[id]['file']}")
             self.refer(tool["file"], "file name", "item", id)
+            if tool.get("bay"):
+                self.refer(tool["file"], "bay.block", "block", tool["bay"]["block"])
         for id, machine in self.machine.items():
             self.refer(machine["file"], "file name", "block", id)
             behaviour = machine.get("behaviour")
@@ -642,13 +662,17 @@ class Content:
             self.check_count(file, result)
 
     def check_data_references(self):
-        """V6 for our ids in loot tables and in block and item tags, which Horizon does not check for a code mod"""
+        """V6 for our ids in loot tables and in block and item tags, which Horizon does not check for a code mod.
+        Also V3 for the old name of a loot condition, about which the game says nothing."""
         for file, value in self.json.items():
             parts = file.split("/")
             if value is BAD or parts[0] != "data" or len(parts) < 4:
                 continue
             if parts[2] == "loot_table":
                 for path, v in walk(value):
+                    if isinstance(v, dict) and "conditions" in v and re.fullmatch(r"pools\[\d+\](\.entries\[\d+\])?", path):
+                        self.bad("V3", file, join(path, "conditions"),
+                                 "unknown field; since 26.4 it is condition, and the game drops nothing from this table")
                     if isinstance(v, dict) and v.get("type") in ("minecraft:item", "item"):
                         self.refer_ours(file, join(path, "name"), "item", v.get("name"))
             elif parts[2] == "tags" and parts[3] in ("block", "item") and isinstance(value.get("values"), list):
@@ -902,6 +926,9 @@ def generate(content: Content) -> str:
     def rows(table, make):
         return array([make(id, table[id]) for id in sorted(table)])
 
+    def block(id, b):
+        return struct("Block", {"id": quote(id), "item": "true" if b["item"] else "false"})
+
     def machine(id, m):
         slots, energy, behaviour = m["slots"], m["energy"], m["behaviour"]
         sides = ("front", "back", "left", "right", "top", "bottom")
@@ -930,7 +957,18 @@ def generate(content: Content) -> str:
         })
 
     def tool(id, t):
-        return struct("Tool", {"id": quote(id), "cut_ticks": option(t["cut_ticks"])})
+        bay, charge = t["bay"], t["charge"]
+        return struct("Tool", {
+            "id": quote(id),
+            "cut_ticks": option(t["cut_ticks"]),
+            "bay": option(bay and struct("BayCut", {
+                "line": "BayLine::" + bay["line"].capitalize(),
+                "block": option(bay["block"] and quote(bay["block"])),
+                "ticks": bay["ticks"],
+                "beats": bay["beats"],
+            })),
+            "charge": option(charge and struct("Charge", {k: charge[k] for k in ("ticks", "gain", "holds")})),
+        })
 
     return f"""\
 //! Generated by `python scripts/content.py generate`. Do not edit or merge by hand; generate it again.
@@ -938,6 +976,11 @@ use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
 pub static FINGERPRINT: &str = "{content.fingerprint()}";
+
+pub static BLOCKS: &[Block] = {rows(content.block, block)};
+
+/// Items with a file of their own. A block's item is in `BLOCKS`.
+pub static ITEMS: &[&str] = {rows(content.item, lambda id, _: quote(id))};
 
 pub static MACHINES: &[Machine] = {rows(content.machine, machine)};
 

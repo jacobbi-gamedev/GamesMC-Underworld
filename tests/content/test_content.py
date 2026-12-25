@@ -12,6 +12,7 @@ from sample import (ASSETS, BLOCK, ITEM, LANG, LOOT, MACHINE, MENU, RECIPE, RULE
                     encode, page_examples, recipe, sample, write)
 
 import content
+import content_art
 
 SCREEN, MESH, REED, BENCH = f"{SOURCE}/screen.json", f"{RECIPE}/close_mesh.json", f"{SOURCE}/reed.json", f"{MACHINE}/bench.json"
 
@@ -118,7 +119,7 @@ class V02Format(Case):
 class V03Fields(Case):
     def test_missing_and_unknown(self):
         for file, required in [(SCREEN, "mount gives work period holds site"), (MESH, "type station tier inputs result time"),
-                               (RULES, "cut_bare site_radius site_full hum_radius hum_time"),
+                               (RULES, "cut_bare site_radius site_full hum_radius hum_time bay_reach"),
                                (f"{ITEM}/nap.json", "template max_stack_size"), (f"{BLOCK}/light.json", "template"),
                                (f"{MENU}/bench.json", "slots")]:
             for name in required.split():
@@ -148,9 +149,25 @@ class V03Fields(Case):
         self.each(SCREEN, "loud_period.num", "V3", [0, 101], [100])
         self.each(f"{TOOL}/wedge.json", "cut_ticks", "V3", [0, 72001], [1, 72000])
         self.each(f"{ITEM}/nap.json", "max_stack_size", "V3", [0, 100, 64.0], [2, 99])
-        for name, high in (("cut_bare", 72000), ("site_radius", 64), ("hum_radius", 64), ("hum_time", 72000)):
+        for name, high in (("cut_bare", 72000), ("site_radius", 64), ("hum_radius", 64), ("hum_time", 72000), ("bay_reach", 64)):
             self.each(RULES, name, "V3", [0, high + 1], [1, high])
         self.each(RULES, "site_full", "V3", [0, 17], [1])
+
+    def test_bay_tools(self):
+        shoe, cord = f"{TOOL}/shoe.json", f"{TOOL}/cord.json"
+        self.each(shoe, "bay.line", "V3", ["column", None, 1], ["strip", "row"])
+        self.each(shoe, "bay.ticks", "V3", [0, 72001, 2.0], [1, 72000])
+        self.each(cord, "bay.beats", "V3", [-1, 7], [0, 6])
+        self.each(cord, "charge.gain", "V3", [0, 7], [1, 6])
+        self.each(cord, "charge.holds", "V3", [0, 65], [3, 64])
+        self.each(cord, "charge.ticks", "V3", [0, 72001], [1, 72000])
+        self.files[shoe]["bay"] = {"line": "row", "block": "underforge:none", "ticks": 1}
+        self.files[cord]["bay"]["ticks"] = 5
+        self.broken(("V3", cord, "bay.ticks", "needs block"), ("V6", shoe, "bay.block", "no block"))
+        self.files[shoe]["bay"] = {"line": "row", "block": "underforge:treadle", "beats": 1, "odd": 1}
+        self.files[cord] = {"format": 1, "bay": {}}
+        self.broken(("V3", cord, "bay.line", "missing"), ("V3", shoe, "bay.ticks", "missing"),
+                    ("V3", shoe, "bay.beats", "not between 0 and 0"), ("V3", shoe, "bay.odd", "unknown"))
 
     def test_message(self):
         self.files[MESH]["inputs"][1]["count"] = 120
@@ -228,6 +245,15 @@ class V03Fields(Case):
         self.files[nap]["components"] = {"food": {}, "!minecraft:food": 1, "minecraft:max_stack_size": 5}
         self.broken(("V3", nap, "components.food"), ("V3", nap, 'components["!minecraft:food"]'),
                     ("V3", nap, 'components["minecraft:max_stack_size"]'))
+
+    def test_old_loot_condition(self):
+        pool = self.files[f"{LOOT}/light.json"]["pools"][0]
+        survives = {"type": "minecraft:survives_explosion"}
+        pool["condition"] = pool["entries"][0]["condition"] = survives
+        self.valid()
+        pool["conditions"] = pool["entries"][0]["conditions"] = [survives]
+        self.broken(("V3", f"{LOOT}/light.json", "pools[0].conditions", "since 26.4 it is condition"),
+                    ("V3", f"{LOOT}/light.json", "pools[0].entries[0].conditions"))
 
     def test_menu(self):
         menu = f"{MENU}/bench.json"
@@ -673,7 +699,7 @@ class V17Assets(Case):
 
 class All(Case):
     def test_page_examples_are_used(self):
-        self.assertEqual(len(page_examples()), 11)
+        self.assertEqual(len(page_examples()), 13)
         self.assertLessEqual(set(page_examples()), set(self.files))
 
     def test_every_error_at_once_in_order(self):
@@ -735,7 +761,7 @@ class Generate(Case):
         add_item(self.files, "a_tool")
         self.files[f"{TOOL}/a_tool.json"] = {"format": 1}
         text = self.text()
-        for table, count in (("MACHINES", 2), ("SOURCES", 4), ("TOOLS", 2)):
+        for table, count in (("BLOCKS", 8), ("MACHINES", 2), ("SOURCES", 4), ("TOOLS", 4)):
             rows = re.findall(r'^        id: "(.*)"', text.split(f"static {table}")[1].split("\n];")[0], re.M)
             self.assertEqual(len(rows), count)
             self.assertEqual(rows, sorted(rows))
@@ -759,6 +785,30 @@ class Generate(Case):
         self.files[SCREEN]["period"] = 0
         with self.assertRaises(ValueError):
             self.text()
+
+
+class Shipped(unittest.TestCase):
+    """The content in mods/underforge."""
+
+    def setUp(self):
+        self.content = content.Content(content.read_files(content.CONTENT))
+
+    def test_valid(self):
+        self.assertEqual([str(p) for p in self.content.problems], [])
+        self.assertIn("underforge:light", self.content.block)
+        self.assertIn("underforge:nap", self.content.item)
+
+    def test_page_shows_the_files_that_ship(self):
+        for path, example in page_examples().items():
+            if path in self.content.json:
+                self.assertEqual(self.content.json[path], example, path)
+
+    def test_textures_come_from_their_script(self):
+        textures = content.CONTENT / ASSETS / "textures"
+        drawn = content_art.render()
+        self.assertEqual(sorted(drawn), sorted(p.relative_to(textures).as_posix() for p in textures.rglob("*.png")))
+        for name, data in drawn.items():
+            self.assertEqual((textures / name).read_bytes(), data, name)
 
 
 class CommandLine(Case):
@@ -803,6 +853,18 @@ class CommandLine(Case):
             self.assertIn(f"{SCREEN}: not JSON at line 1", text)
             self.assertIn(f"{MESH}: not a JSON object", text)
         self.assertFalse(self.output.exists())
+
+    def test_each_kind_of_mistake_names_its_file_and_field(self):
+        """Unknown field, missing reference and duplicate id, as they appear on the console."""
+        (self.root / SCREEN).write_text(json.dumps(self.files[SCREEN] | {
+            "perod": 600, "gives": {"id": "underforge:grti"}}))
+        write(self.root, {f"{ITEM}/light.json": {"template": "minecraft:stick", "max_stack_size": 64}})
+        code, text = self.run_tool("check")
+        self.assertEqual(code, 1)
+        self.assertEqual(sorted(line for line in text.splitlines() if line.startswith((ITEM, SCREEN))), [
+            f"{ITEM}/light.json: file name: underforge:light is already the item of {BLOCK}/light.json",
+            f"{SCREEN}: gives.id: no item underforge:grti",
+            f"{SCREEN}: perod: unknown field"])
 
     def test_safe_arguments(self):
         self.assertEqual(self.run_tool("generate")[0], 2)

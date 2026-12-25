@@ -1,43 +1,216 @@
-//! Underforge's native entry point. Staging supplies the ModCore sources.
+//! Underforge's native entry point. Staging supplies the ModCore and content sources.
 #![deny(unsafe_code)]
 
+pub mod bays;
 pub mod content;
+pub mod expansion;
+pub mod gather;
 pub mod modcore;
 pub mod questbook_server;
 pub mod questbook_ui;
 pub mod quests;
 
 use mod_api::{
-    ClientHost, ClientTickPreEvent, Flow, ScreenKeyPressedPreEvent,
+    ClientHost, ClientTickPreEvent, ScreenKeyPressedPreEvent,
     ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent,
 };
-use mod_api::{Hooks, Registrar, RegistrationContext, ServerHost, ServerStartedEvent};
-use modcore::{Catalog, Definition, Id, Key, Name, Origin, Registry};
+mod start;
+pub mod terrain;
+pub mod work;
 
+use bays::Bays;
+use content::{
+    generated::{FINGERPRINT, RULES},
+    loader::{Kind, Tables},
+};
+use gather::Gather;
+use mod_api::{
+    BreakBlockEvent, CreateSpawnPositionEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow,
+    Hooks, HostSide, LevelTickPreEvent, MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent,
+    PlayerLoggedOutEvent, PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, Registrar,
+    RegistrationContext, RightClickBlockEvent, RightClickItemEvent, ServerHost, ServerStartedEvent, ServerTickEvent,
+    ServerTickPhase,
+};
+use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
+use std::sync::{Arc, OnceLock};
+use work::Work;
+
+/// Everything that `mods/underforge/` defines and that can be used.
 #[derive(Default)]
-struct Underforge;
+struct Underforge {
+    catalog: OnceLock<Catalog<()>>,
+    chain: OnceLock<(Arc<Gather>, Arc<Work>)>,
+    bays: OnceLock<Bays>,
+}
 
+// The SDK gives native mods no `log` crate; standard error reaches the game's output.
 #[mod_api::horizon_mod]
 impl Hooks for Underforge {
-    fn register(&self, registrar: &mut dyn Registrar, context: &RegistrationContext) {
-        questbook_server::register(registrar);
-        questbook_ui::register(registrar);
-        match smoke_catalog(&[Feature {
-            id: "modcore",
-            module: "modcore",
-            source: "src/lib.rs",
-        }]) {
-            // The SDK gives native mods no `log` crate; standard error reaches the game's output.
-            Ok(catalog) => eprintln!(
-                "Underforge: ModCore registered {} definition(s)",
-                catalog.len()
-            ),
-            Err(error) => context.refuse(&format!("Underforge registry failed: {error}")),
+    fn register(&self, r: &mut dyn Registrar, context: &RegistrationContext) {
+        start::register(r);
+        questbook_server::register(r);
+        questbook_ui::register(r);
+        match load(&[("content", Tables::GENERATED)]) {
+            Ok((catalog, problems)) => {
+                for problem in problems {
+                    let text = problem.to_string();
+                    eprintln!("Underforge: content skipped: {text}");
+                    context.warn("underforge.warn.skipped", &[&text]);
+                }
+                eprintln!(
+                    "Underforge: loaded {} definition(s), content {FINGERPRINT}",
+                    catalog.len()
+                );
+                if let Some(rules) = RULES {
+                    let tables = Tables::GENERATED;
+                    let clicks: Arc<gather::Clicks> = Arc::default();
+                    let bays = Bays::register(r, rules, tables, Arc::clone(&clicks));
+                    let _ = self.bays.set(bays);
+                    let work = Work::register(r, tables, Arc::clone(&clicks));
+                    match Gather::register(r, rules, tables.sources, tables.tools, clicks) {
+                        Ok(gather) => {
+                            let _ = self.chain.set((gather, work));
+                        }
+                        Err(error) => context.refuse(&format!("Underforge sources: {error}")),
+                    }
+                }
+                let _ = self.catalog.set(catalog);
+            }
+            Err(error) => context.refuse(&format!("Underforge content failed: {error}")),
         }
     }
 
-    fn server_started(&self, _: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
+    fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
+        if let Some((gather, work)) = self.chain.get()
+            && let ServerTickPhase::ServerTickStart { .. } = event.phase
+        {
+            gather.tick(host);
+            work.tick(host);
+        }
+    }
+
+    fn level_tick_pre(&self, host: HostSide<'_>, _: &mut LevelTickPreEvent) {
+        if let (Some(bays), HostSide::Server(host)) = (self.bays.get(), host) {
+            bays.tick(host);
+        }
+    }
+
+    fn right_click_block(&self, host: HostSide<'_>, event: &mut RightClickBlockEvent<'_>) -> Flow {
+        match (self.bays.get(), host) {
+            (Some(bays), HostSide::Server(host)) => bays.use_block(host, event),
+            _ => Flow::Continue,
+        }
+    }
+
+    fn right_click_item(&self, host: HostSide<'_>, event: &mut RightClickItemEvent<'_>) -> Flow {
+        match (self.chain.get(), host) {
+            (Some((_, work)), HostSide::Server(host)) => work.use_item(host, event),
+            _ => Flow::Continue,
+        }
+    }
+
+    fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent) {
+        if let Some((_, work)) = self.chain.get() {
+            work.click(host, event);
+        }
+    }
+
+    fn menu_closed(&self, _: &mut dyn ServerHost, event: &mut MenuClosedEvent) {
+        if let Some((_, work)) = self.chain.get() {
+            work.close(event.uuid, event.window);
+        }
+    }
+
+    fn player_logged_out(&self, _: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+        if let Some((gather, work)) = self.chain.get() {
+            gather.forget(event.player);
+            work.forget(event.player);
+        }
+        if let Some(bays) = self.bays.get() {
+            bays.forget(event.player);
+        }
+    }
+
+    fn player_break_speed(&self, host: HostSide<'_>, event: &mut PlayerBreakSpeedEvent) -> Flow {
+        if let Some((gather, _)) = self.chain.get() {
+            gather.break_speed(host, event);
+        }
+        Flow::Continue
+    }
+
+    fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
         eprintln!("Underforge: server started");
+        start::report_world(&*host);
+        if let Some((_, work)) = self.chain.get() {
+            work.prepare(host);
+        }
+        // The game reads block and item files itself and drops them all if one is bad.
+        let Some(catalog) = self.catalog.get() else {
+            return;
+        };
+        for kind in [Kind::Block, Kind::Item] {
+            let registry = format!("minecraft:{}", kind.name());
+            let (found, missing): (Vec<_>, Vec<_>) = catalog
+                .iter()
+                .filter(|definition| definition.key.kind.as_str() == kind.name())
+                .map(|definition| definition.key.id.to_string())
+                .partition(|id| host.registry_entry(&registry, id).is_some());
+            eprintln!("Underforge: {registry} has {}", found.join(", "));
+            if !missing.is_empty() {
+                eprintln!("Underforge: {registry} lacks {}", missing.join(", "));
+            }
+        }
+    }
+
+    fn create_spawn_position(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut CreateSpawnPositionEvent<'_>,
+    ) -> Flow {
+        start::set_world_spawn(host, event)
+    }
+
+    fn player_spawn_location(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerSpawnLocationEvent<'_>,
+    ) {
+        start::place_joining_player(host, event);
+    }
+
+    fn player_respawn_position(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerRespawnPositionEvent<'_>,
+    ) {
+        start::place_respawning_player(host, event);
+    }
+
+    fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
+        if let Flow::Cancel = start::keep_from_breaking(host, event) {
+            return Flow::Cancel;
+        }
+        let bays = self.bays.get().map(|bays| bays.break_block(host, event));
+        match (bays, self.chain.get()) {
+            (Some(Flow::Cancel), _) => Flow::Cancel,
+            (_, Some((gather, _))) => gather.break_block(host, event),
+            _ => Flow::Continue,
+        }
+    }
+
+    fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {
+        start::keep_from_placing(host, event)
+    }
+
+    fn explosion_detonate(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut ExplosionDetonateEvent<'_>,
+    ) {
+        start::keep_from_exploding(host, event);
+        if let Some(bays) = self.bays.get() {
+            bays.keep_from_exploding(host, event);
+        }
     }
 
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
@@ -65,53 +238,58 @@ impl Hooks for Underforge {
     }
 }
 
-#[derive(Clone, Copy)]
-struct Feature {
-    id: &'static str,
-    module: &'static str,
-    source: &'static str,
-}
-
-// Exercise the shared registry without installing placeholder items in a world.
-fn smoke_catalog(features: &[Feature]) -> Result<Catalog<()>, Box<dyn std::error::Error>> {
-    let namespace = Name::new("underforge")?;
-    let mut registry = Registry::new(namespace.clone());
-    for feature in features {
-        registry.declare(Definition {
-            key: Key {
-                kind: Name::new("feature")?,
-                id: Id::new(namespace.as_str(), feature.id)?,
-            },
-            origin: Origin {
-                feature: Name::new(feature.module)?,
-                source: feature.source.into(),
-            },
-            references: Vec::new(),
-            value: (),
-        });
+/// Registers what every feature declares in one pass, so that they are checked against each other.
+fn load(features: &[(&str, Tables)]) -> Result<(Catalog<()>, Vec<Problem>), IdError> {
+    let key = |kind: Kind, id: &str| -> Result<Key, IdError> {
+        Ok(Key {
+            kind: Name::new(kind.name())?,
+            id: id.parse::<Id>()?,
+        })
+    };
+    let mut registry = Registry::new(Name::new("underforge")?);
+    for (feature, tables) in features {
+        let feature = Name::new(*feature)?;
+        for declaration in tables.declarations() {
+            registry.declare(Definition {
+                key: key(declaration.kind, declaration.id)?,
+                origin: Origin {
+                    feature: feature.clone(),
+                    source: declaration.file,
+                },
+                references: declaration
+                    .needs
+                    .iter()
+                    .map(|(kind, id)| key(*kind, id))
+                    .collect::<Result<_, _>>()?,
+                value: (),
+            });
+        }
     }
-    Ok(registry.freeze()?)
+    Ok(registry.freeze_usable())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const INDUSTRY: Feature = Feature {
-        id: "press",
-        module: "industry",
-        source: "industry.rs",
-    };
-    const MAGIC: Feature = Feature {
-        id: "focus",
-        module: "magic",
-        source: "magic.rs",
-    };
+    const fn items(items: &'static [&'static str]) -> Tables {
+        Tables {
+            blocks: &[],
+            items,
+            machines: &[],
+            sources: &[],
+            tools: &[],
+        }
+    }
+
+    const INDUSTRY: (&str, Tables) = ("industry", items(&["underforge:press"]));
+    const MAGIC: (&str, Tables) = ("magic", items(&["underforge:focus"]));
 
     #[test]
     fn modules_share_one_catalog_in_key_order() {
-        let forward = smoke_catalog(&[INDUSTRY, MAGIC]).unwrap();
-        let reverse = smoke_catalog(&[MAGIC, INDUSTRY]).unwrap();
+        let (forward, problems) = load(&[INDUSTRY, MAGIC]).unwrap();
+        let (reverse, _) = load(&[MAGIC, INDUSTRY]).unwrap();
+        assert!(problems.is_empty());
         assert!(forward.iter().eq(reverse.iter()));
         let entries: Vec<_> = forward
             .iter()
@@ -128,16 +306,24 @@ mod tests {
 
     #[test]
     fn duplicate_across_modules_reports_both_origins_in_either_order() {
-        let conflict = Feature {
-            id: INDUSTRY.id,
-            ..MAGIC
-        };
+        let conflict = ("magic", INDUSTRY.1);
         for features in [[INDUSTRY, conflict], [conflict, INDUSTRY]] {
-            let error = smoke_catalog(&features).unwrap_err();
+            let (catalog, problems) = load(&features).unwrap();
+            assert!(catalog.is_empty());
+            let problems: Vec<_> = problems.iter().map(ToString::to_string).collect();
             assert_eq!(
-                error.to_string(),
-                "feature underforge:press is defined by both industry (industry.rs) and magic (magic.rs)"
+                problems,
+                [
+                    "item underforge:press is defined by both industry (data/underforge/horizon/item/press.json) and magic (data/underforge/horizon/item/press.json)"
+                ]
             );
         }
+    }
+
+    #[test]
+    fn the_shipped_content_has_no_problems() {
+        let (catalog, problems) = load(&[("content", Tables::GENERATED)]).unwrap();
+        assert!(problems.is_empty(), "{problems:?}");
+        assert!(!catalog.is_empty());
     }
 }

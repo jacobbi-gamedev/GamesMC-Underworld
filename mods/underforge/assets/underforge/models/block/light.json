@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "all": "underforge:block/light", "particle": "underforge:block/light" },
+  "elements": [
+    {
+      "from": [6, 0, 6],
+      "to": [10, 8, 10],
+      "faces": {
+        "north": { "uv": [0, 0, 4, 8], "texture": "#all" },
+        "south": { "uv": [0, 0, 4, 8], "texture": "#all" },
+        "west": { "uv": [0, 0, 4, 8], "texture": "#all" },
+        "east": { "uv": [0, 0, 4, 8], "texture": "#all" },
+        "up": { "uv": [0, 8, 4, 12], "texture": "#all" },
+        "down": { "uv": [0, 12, 4, 16], "texture": "#all", "cullface": "down" }
+      }
+    }
+  ]
+}

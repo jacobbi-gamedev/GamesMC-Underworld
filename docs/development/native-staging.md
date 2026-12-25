@@ -10,17 +10,19 @@ python -m unittest discover -s tests/staging
 python scripts/stage_native.py ../underforge-stage
 ```
 
-[The staging script](../../scripts/stage_native.py) reads thirteen allowlisted source and manifest files.
+[The staging script](../../scripts/stage_native.py) reads twenty-three allowlisted source and manifest files.
 The questbook client and server share the quest engine and generated table under `src/quests/`.
-It copies the two manifests and the adapter from `mods/underforge`. ModCore's
+It copies the two manifests and the adapter's seven files from `mods/underforge`. ModCore's
 `lib.rs` becomes `src/modcore/mod.rs` alongside `id.rs` and `registry.rs`.
-The content crate becomes `src/content/mod.rs` with its definitions and generated
-tables. Under `data/underforge/` include JSON, and under `assets/underforge/`
-include JSON and PNG. Preserve their paths and bytes. Use only reviewed project
+The content crate becomes `src/content/mod.rs` with its definitions, generated
+tables, loader, recipe reader and yield rules. The terrain crate becomes `src/terrain/mod.rs`. The expansion crate becomes
+`src/expansion/mod.rs` with `ledger.rs`. Under `data/underforge/` include JSON, and under `assets/underforge/`
+include JSON and PNG. The only file from another namespace is the `world_preset/normal` tag,
+which adds our world type to the game's list. Preserve their paths and bytes. Use only reviewed project
 resources with [recorded origins](../design/provenance.md).
 All bytes come from the same checkout as the workspace tests. The adapter
-builds a small registry at registration and refuses invalid definitions.
-There are no gameplay items in this package yet.
+fills the registry from the generated tables at registration, and names and leaves out
+definitions it cannot use. The game itself reads the block and item files under `data/`.
 
 Staging never follows dependency paths. It checks both manifests against the
 reviewed templates, rejects links and unexpected files in the source folders,
@@ -58,6 +60,10 @@ The [server fixture](../../tests/native/authority.rs) uses Horizon FakeHost.
 Only the next sequence from the owner may advance a saved counter. Restoring
 version 1 preserves replay protection. An unknown version must survive
 unchanged and produce no notification.
+
+The [chain fixture](../../tests/native/chain.rs) checks that making and giving items
+never loses or doubles any, that saved sources of another version are not read, and
+that the shared recipe files are judged as in the repository.
 
 The fixture starts after dispatch and uses a single level holder. It does not
 test packet delivery, isolation between holders or crash recovery on a live server.

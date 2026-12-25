@@ -7,8 +7,12 @@ two disagree, that page wins.
 **Status.** [`scripts/content.py`](../../scripts/content.py) checks V1 to V17 and generates the Rust tables, but not for
 quests, which have their own tool. It cannot check what only the game knows: whether a vanilla id, component, model or
 texture exists, or, for V7, what the adapter registers. For a Horizon file it checks all field names, but only the values
-described here. No loader exists yet; #22 builds it. Horizon behaviour below was read from source at
-[the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
+described here.
+
+At startup the mod puts the ids of all blocks, items, machines, sources and tools into one registry, and names and leaves
+out what it cannot use. [In the game](#in-the-game) says what the files do so far. Rock blocks without an item make
+up the [start area](../design/underground-start.md#in-the-game). Other Horizon behaviour below was read
+from source at [the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
 
 ## Where files live
 
@@ -81,7 +85,9 @@ These are the fields we expect to use. The [guide][blocks] lists them all.
 | `components` | object | known components | template | Changes to the block's item, such as its stack size |
 
 A block also needs `assets/underforge/blockstates/<name>.json` and its models and textures, a name in `lang/en_us.json`,
-and, if it has an item, `items/<name>.json` and a loot table that returns the block. We add no fields: Horizon
+and, if it has an item, `items/<name>.json` and a loot table that returns the block. In a loot table, 26.4 calls a condition
+`"condition": { "type": ... }`. With the older `conditions` list the block dropped nothing and the log said nothing, so the
+check refuses it. We add no fields: Horizon
 [refuses unknown ones][deny], and one bad block or item file stops [all of the mod's content][refused] from loading.
 
 ## Item
@@ -116,8 +122,8 @@ the two parts of `nap_food`.
 ## Recipe
 
 A Horizon recipe file with our own type. All Underforge recipes use it, including those made in hand: a vanilla
-shapeless recipe holds [1 to 9 single items][nine], and a rough screen takes 16 fibre. So #27 must also provide the
-screen for making things in hand.
+shapeless recipe holds [1 to 9 single items][nine], and a rough screen takes 16 fibre. They are made in
+[our own window](#in-the-game).
 
 `data/underforge/recipe/close_mesh.json`:
 
@@ -273,12 +279,33 @@ it.
 { "format": 1, "cut_ticks": 80 }
 ```
 
+`definitions/tool/shoe.json`, driven by a block:
+
+```json
+{ "format": 1, "bay": { "line": "row", "block": "underforge:treadle", "ticks": 80 } }
+```
+
+`definitions/tool/cord.json`, which gathers beats and spends them:
+
+```json
+{
+  "format": 1,
+  "bay": { "line": "strip", "beats": 1 },
+  "charge": { "ticks": 80, "gain": 3, "holds": 6 }
+}
+```
+
 | Field | Type | Limits | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `format` | integer | 1 | required | |
-| `cut_ticks` | integer | 1–72000 | none | Time to cut one block. Without it the tool is only a `station`, like the cord |
-
-Braced cuts by row or strip belong to #53, which adds the fields it needs.
+| `cut_ticks` | integer | 1–72000 | none | Time to cut one block. Without it the tool is only a `station`, like a cord without the other fields |
+| `bay.line` | word | `"row"`, `"strip"` | with `bay` | Opens a [braced bay](../design/underground-start.md#one-bay-three-ways-to-open-it) by rows or by strips |
+| `bay.block` | id | a block | none | The block that drives the tool. Without it the player touches both braces with the tool |
+| `bay.ticks` | integer | 1–72000 | with `block` | Work at the block for one line. Not allowed without `block` |
+| `bay.beats` | integer | 0–`charge.holds` | 0 | Beats that one line costs. Needs `charge` |
+| `charge.ticks` | integer | 1–72000 | with `charge` | Time held against rock for one gain |
+| `charge.gain` | integer | 1–`holds` | with `charge` | Beats gained |
+| `charge.holds` | integer | 1–64 | with `charge` | Most beats that the tool keeps |
 
 ## World rules
 
@@ -291,13 +318,47 @@ Braced cuts by row or strip belong to #53, which adds the fields it needs.
   "site_radius": 4,
   "site_full": 2,
   "hum_radius": 8,
-  "hum_time": 2400
+  "hum_time": 2400,
+  "bay_reach": 6
 }
 ```
 
 All fields are required. Distances are 1–64 blocks, times 1–72000 ticks and `site_full` 1–16. The meanings are in the
 [design table](../design/resources.md#fixtures-and-rules). Its other rows live with what they describe: `cut_wedge` in the
 wedge, `loud_screen` and `loud_bed` in the sources, `nap_food` in the item and `light_level` in the block.
+
+## In the game
+
+The first chain works since #27: the reed gives fibre, the heel makes a wedge, the wedge cuts rock, a rough screen on the
+cut face gives grit, and grit makes a light and the better screen. The code reads the tables and names no block or item,
+except the tag below, so a new source, recipe or tool of these kinds needs only data.
+
+| Data | What it does |
+| --- | --- |
+| Source with `stroke` | Hold "use" on the block with an empty hand. A pause of more than 10 ticks starts again |
+| Source with `timed` | Use the block to take what fits in the pack. It never ticks: the server saves the amount, the time it was counted, the unfinished ticks and the size of the site, and works out the rest |
+| Recipe at `"hand"` | Use any of the ingredients, unless it can be eaten. A window shows all hand recipes |
+| Recipe at a machine without `slots` | Use the machine. The window shows its recipes |
+| Tool with `cut_ticks` | In the main hand, cuts any block in the tag `underforge:rock` in that time, whatever its hardness. Effects such as haste still count |
+| Recipe at the `"anchor"` for `underforge:brace` | Hold "use" on an anchor of a [bay](../design/underground-start.md#bays-in-the-game), with an empty hand or an ingredient |
+| Tool with `bay` and `block` | Hold "use" on the block with the tool. It cuts the nearest bay within `bay_reach` |
+| Tool with `bay` and no `block` | Use it on one brace of a bay and then on the other |
+| Tool with `charge` | Hold "use" on rock with it. The item keeps its beats in `minecraft:custom_data`, with a version |
+
+A click in the window starts the work, and a shift-click repeats it. Ingredients stay in the pack until the time is up;
+then they are taken and the result is given together, or neither. Closing the window or walking away loses only the time.
+
+A source drops its contents when it is broken. One saved by a newer version is left as it is: it cannot be used, and a
+player cannot break it. Commands and other causes still can, and then its contents are lost, with a line in the log.
+
+**Not done yet.** Machines with `slots`, `energy` or `sides`; recipes at the `anchor` for anything but the brace; loud rock, so a source with `"hum": "loud"`
+gives nothing and all rock counts as still; `min_distance`; `cut_bare`; a visible sign on a full source, which only says so
+when used. Screens hang on walls only, because their template is a ladder.
+
+**What the world must provide.** The blocks `underforge:reed` and `underforge:heel`, which stand in the
+[start room](../design/underground-start.md#in-the-game), and rock with sturdy faces in the tag `underforge:rock`: the four
+leaf and band blocks. Bare hands take `cut_bare` because of that rock's hardness, 4 with a required tool, and not because
+of the rule.
 
 ## Tiers
 
@@ -317,13 +378,14 @@ highest tier among its mount and `needs`; fixtures of the start room have tier 0
   **Multiply in `u128`**, divide, then convert back to `u64` with a checked conversion. In `u64` the product can overflow:
   a site may hold up to 129³ = 2,146,689 mounts at `site_radius` 64, so with `loud_period` 100 one period can reach about
   3.7 × 10¹⁴ ticks. Periods themselves fit in `u64`; the product of two such periods, about 1.4 × 10²⁹, fits in `u128`.
-- #22 must test this with a large site: `period` 1,728,000, `site_full` 1 and 10,000 mounts give 17,280,000,000 ticks.
+- `crates/content/tests/loader.rs` tests this with a large site: `period` 1,728,000, `site_full` 1 and 10,000 mounts give 17,280,000,000 ticks.
   With 17,279,999,999 of them elapsed, one more mount makes the period 17,281,728,000 and the progress 17,281,727,998. The
   product is about 2.99 × 10²⁰, above the `u64` limit of 1.84 × 10¹⁹.
 
 ## Validation rules
 
-#22 turns each rule into at least one passing and one failing test. "CI" is the check on the repository. "Game" is what can
+`tests/content` has at least one passing and one failing test for each rule. The files in `tests/content/recipes/` go through
+both the Python check and the game's reader, which must agree. "CI" is the check on the repository. "Game" is what can
 still happen at run time, for example through a server's data pack.
 
 | Rule | Error when | CI | Game |
@@ -356,7 +418,8 @@ still happen at run time, for example through a server's data pack.
   easy to check, matches the resource design and matches the planner, which disables circular recipes. Sources are not
   part of the graph: a bed pays its fibre back only through time.
 - **V17** has to be ours. Horizon's packaging check [skips completeness for code mods][codecheck].
-- Whether everything can be reached from an empty inventory is #32's check, on the same files.
+- Whether everything can be reached from an empty inventory is a [check of its own](../development/progression.md), on the
+  same files.
 
 An error names the file, the field and the problem. The check lists every error before it fails:
 

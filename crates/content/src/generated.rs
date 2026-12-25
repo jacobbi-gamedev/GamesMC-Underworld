@@ -2,13 +2,188 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a";
+pub static FINGERPRINT: &str = "b2426d5eb788bd158baa26230a0c2b7f6124f645daf94be863e9e143072dd392";
 
-pub static MACHINES: &[Machine] = &[];
+pub static BLOCKS: &[Block] = &[
+    Block {
+        id: "underforge:anchor",
+        item: false,
+    },
+    Block {
+        id: "underforge:bowed_leaf",
+        item: false,
+    },
+    Block {
+        id: "underforge:brace",
+        item: false,
+    },
+    Block {
+        id: "underforge:folded_band",
+        item: false,
+    },
+    Block {
+        id: "underforge:folded_leaf",
+        item: false,
+    },
+    Block {
+        id: "underforge:footing",
+        item: false,
+    },
+    Block {
+        id: "underforge:heel",
+        item: false,
+    },
+    Block {
+        id: "underforge:light",
+        item: true,
+    },
+    Block {
+        id: "underforge:loose_leaf",
+        item: false,
+    },
+    Block {
+        id: "underforge:reed",
+        item: false,
+    },
+    Block {
+        id: "underforge:rough_screen",
+        item: true,
+    },
+    Block {
+        id: "underforge:screen",
+        item: true,
+    },
+    Block {
+        id: "underforge:seam",
+        item: false,
+    },
+    Block {
+        id: "underforge:treadle",
+        item: true,
+    },
+];
 
-pub static SOURCES: &[Source] = &[];
+/// Items with a file of their own. A block's item is in `BLOCKS`.
+pub static ITEMS: &[&str] = &[
+    "underforge:cord",
+    "underforge:fibre",
+    "underforge:grit",
+    "underforge:nap",
+    "underforge:shoe",
+    "underforge:wedge",
+];
 
-pub static TOOLS: &[Tool] = &[];
+pub static MACHINES: &[Machine] = &[Machine {
+    id: "underforge:heel",
+    in_room: true,
+    slots: None,
+    energy: None,
+    sides: Sides {
+        front: Side::None,
+        back: Side::None,
+        left: Side::None,
+        right: Side::None,
+        top: Side::None,
+        bottom: Side::None,
+    },
+    behaviour: None,
+}];
+
+pub static SOURCES: &[Source] = &[
+    Source {
+        id: "underforge:reed",
+        mount: "underforge:reed",
+        place: Place::Room,
+        gives: Stack {
+            id: "underforge:fibre",
+            count: 1,
+        },
+        work: Work::Stroke,
+        period: 60,
+        hum: Hum::Any,
+        loud_period: Fraction { num: 1, den: 1 },
+        min_distance: 0,
+        needs: &[],
+    },
+    Source {
+        id: "underforge:rough_screen",
+        mount: "underforge:rough_screen",
+        place: Place::Face,
+        gives: Stack {
+            id: "underforge:grit",
+            count: 1,
+        },
+        work: Work::Timed {
+            holds: 8,
+            site: "screen",
+        },
+        period: 1200,
+        hum: Hum::Any,
+        loud_period: Fraction { num: 1, den: 2 },
+        min_distance: 0,
+        needs: &[],
+    },
+    Source {
+        id: "underforge:screen",
+        mount: "underforge:screen",
+        place: Place::Face,
+        gives: Stack {
+            id: "underforge:grit",
+            count: 1,
+        },
+        work: Work::Timed {
+            holds: 16,
+            site: "screen",
+        },
+        period: 600,
+        hum: Hum::Any,
+        loud_period: Fraction { num: 1, den: 2 },
+        min_distance: 0,
+        needs: &[],
+    },
+];
+
+pub static TOOLS: &[Tool] = &[
+    Tool {
+        id: "underforge:cord",
+        cut_ticks: None,
+        bay: Some(BayCut {
+            line: BayLine::Strip,
+            block: None,
+            ticks: 0,
+            beats: 1,
+        }),
+        charge: Some(Charge {
+            ticks: 80,
+            gain: 3,
+            holds: 6,
+        }),
+    },
+    Tool {
+        id: "underforge:shoe",
+        cut_ticks: None,
+        bay: Some(BayCut {
+            line: BayLine::Row,
+            block: Some("underforge:treadle"),
+            ticks: 80,
+            beats: 0,
+        }),
+        charge: None,
+    },
+    Tool {
+        id: "underforge:wedge",
+        cut_ticks: Some(80),
+        bay: None,
+        charge: None,
+    },
+];
 
 /// `None` only while there are no definitions.
-pub static RULES: Option<Rules> = None;
+pub static RULES: Option<Rules> = Some(Rules {
+    cut_bare: 400,
+    site_radius: 4,
+    site_full: 2,
+    hum_radius: 8,
+    hum_time: 2400,
+    bay_reach: 6,
+});

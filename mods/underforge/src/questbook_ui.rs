@@ -308,6 +308,7 @@ pub fn screen_render_post(host: &dyn ClientHost, event: &mut ScreenRenderPostEve
     let status = match &book.snapshot {
         _ if book.waiting => "Waiting for server".into(),
         None => "Unavailable - try R".into(),
+        Some(s) if s.credits == 1 => "1 credit".into(),
         Some(s) => format!("{} credits", s.credits),
     };
     panel.label(
@@ -355,7 +356,11 @@ pub fn screen_render_post(host: &dyn ClientHost, event: &mut ScreenRenderPostEve
         panel.label(
             draw,
             [10., 77., 276., 16.],
-            &format!("Reward: {} credits", q.reward),
+            &format!(
+                "Reward: {} credit{}",
+                q.reward,
+                if q.reward == 1 { "" } else { "s" }
+            ),
             gold,
         );
     } else {
@@ -399,7 +404,14 @@ mod tests {
 
     #[test]
     fn button_hits_follow_scaled_layout() {
-        for size in [[320., 240.], [640., 360.], [256., 144.]] {
+        for size in [
+            [320., 240.],
+            [640., 360.],
+            [256., 144.],
+            [426., 240.],
+            [480., 270.],
+            [854., 480.],
+        ] {
             let layout = Layout::new(size);
             for (action, _, rect) in BUTTONS {
                 let [x, y, w, h] = layout.rect(rect);

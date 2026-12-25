@@ -55,6 +55,8 @@ end it either. Stop that process, or drive it with `horizon-ctl`.
 
 ### On a dedicated server
 
+To check this automatically, use the [game test runner](game-tests.md). By hand:
+
 The same program is the server. Whoever runs it must accept the [Minecraft EULA](https://www.minecraft.net/eula) and write
 `eula=true` in `eula.txt` themselves; an agent does so only after the owner has agreed. In an empty folder with that file
 and a `server.properties` that sets `server-ip=127.0.0.1`, `online-mode=false` and a free `server-port`:
@@ -70,15 +72,73 @@ the test player; build it in the Horizon checkout with `cargo build --profile fa
 
 ## Underforge in the log
 
-The mod prints one line when it registers and one when a server or single-player world has started. On a dedicated server
-on 2026-12-25 (times are seconds since the start; other lines left out):
+### Questbook
+
+Press J in the world to open the questbook. The key can be rebound. Use Left and
+Right to browse, Tab to select a prerequisite or successor and Space to follow it.
+Press Enter to claim, R to refresh and Escape to close. The buttons provide the
+same actions with the mouse. Completion unlocks successors before a reward is
+claimed. The server owns the credit balance and claim receipts.
+
+To check the first reward, start with an empty hand and stroke the reed until
+you have three fibre. Open the book. The reed should show 3/3 and offer one
+credit. Click Claim, save, reopen the same world and try again. Refresh and
+follow the link to the wedge. Expect one credit and an active wedge quest.
+
+On Windows at the pinned build this passed in an offscreen single-player
+test world with a reed placed by command, survival gathering at 960×540
+and a reload at 1280×720. The SDK tests also replay requests across two
+simulated reconnects and check inventory rollback. Dedicated-server UI
+and live multiplayer reconnects remain untested.
+
+### Startup messages
+
+The mod prints one line when it registers. When a server or single-player world has started, it prints which of our blocks
+and items the game knows. On a dedicated server on 2026-12-25 (times are seconds since the start; other lines left out, the
+hash shortened):
 
 ```
-   0.1 Underforge: ModCore registered 1 definition(s)
-   9.7 [02:55:18] [Server thread/INFO]: Done (9.677s)! For help, type "help"
-  10.6 Underforge: server started
-  18.1 [02:55:27] [Server thread/INFO]: System chat: Tester joined the game
+   0.3 Underforge: loaded 3 definition(s), content df090fc3...
+  12.0 Underforge: server started
+  12.0 Underforge: minecraft:block has underforge:light
+  12.0 Underforge: minecraft:item has underforge:light, underforge:nap
 ```
 
-A client prints only the first line, because it runs no server. If neither line appears, check that `native-mods.json`
-beside the game names `mod_underforge.dll`.
+A client prints only the first line, because it runs no server. If no line appears, check that `native-mods.json`
+beside the game names `mod_underforge.dll`. `lacks` instead of `has` means that the game did not load our block and item
+files; its log says why. That case was not provoked.
+
+## The first chain
+
+On a dedicated server on 2026-12-25, in a flat world with `minecraft:stone` as the rock, besides the two [committed scenarios](game-tests.md#committed-scenarios):
+
+| Tried | Result |
+| --- | --- |
+| Cutting stone with the wedge | 81 ticks; the data says 80 |
+| Two players at one heel | Each made their own from their own fibre, one with a shift-click that made two |
+| Two players using one screen with 16 grit | One got 16, the other none |
+| Restart with 5 grit in a screen that shares its site with two others | The next product came at the right tick, and nothing was lost |
+| Removing the wall behind a screen with 16 grit | The screen and 16 grit dropped |
+
+The look of the blocks, the window and the names was checked in pictures from a drawing client. Not tried: single player,
+explosions, unloading and reloading only a chunk, and the ingredient lines under a picture in the window.
+
+## Content from data
+
+The block `light` and the item `nap` exist only as files under `mods/underforge/data/` and `assets/`. On that server, with one
+client without a window, on 2026-12-25:
+
+| Tried | Result |
+| --- | --- |
+| `setblock 0 -60 3 underforge:light`, then `execute if block` | It is `underforge:light` and not `minecraft:stone`, its template; the client sees the same |
+| Block light on the client | 12 at the block, one less for each block away |
+| `give` of both, then the client's inventory | Both arrive. An unknown id is refused as `Unknown item` |
+| Names, from translation keys sent to the client | `Light` and `Nap` |
+| Breaking and placing the light | It drops itself, can be picked up and placed again, and is still there after a restart |
+| Eating a nap at 0 food | Food 4, saturation 2.0, one nap less |
+
+In changed copies of the package, a tool without its item was skipped: `Underforge: content skipped: tool
+underforge:wedge from content (definitions/tool/wedge.json) needs item underforge:wedge, which nothing defines`, with the same text in
+the server's log as a loading warning. A recipe whose serializer is not registered was skipped by Horizon, and its log named the
+file. `mod_api::serde_json` works in a native mod. Not tried: how the textures and model look, the warning on the Mods
+screen, and single player.
