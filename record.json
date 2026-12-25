@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-34-implement-item-transport-and-filters",
   "claim_id": "ca96089a0fa6432584c6007474f950e5",
   "claimed_at": "2026-12-25T10:49:46Z",
-  "expires_at": "2026-12-25T14:49:46Z",
+  "expires_at": "2026-12-25T15:31:54Z",
   "generation": 1,
   "issue": 34,
-  "next_action": "",
-  "nonce": "b2479ea415624c4485d92bee4606f2ac",
+  "next_action": "Finish and open the pull request",
+  "nonce": "fb7ad676c39d47c78ee01df52f5356f4",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-25T10:49:46Z",
+  "progress": "In work in the worktree",
+  "renewed_at": "2026-12-25T11:31:54Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "See the pull request when it opens"
 }
