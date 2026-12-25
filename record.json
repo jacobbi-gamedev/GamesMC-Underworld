@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-26-generate-a-playable-underground-starting",
+  "claim_id": "3ede07df32cd4f8cbff7f6fd5c5ab39f",
+  "claimed_at": "2026-12-25T02:28:14Z",
+  "expires_at": "2026-12-25T06:28:14Z",
+  "generation": 1,
+  "issue": 26,
+  "next_action": "",
+  "nonce": "dbfcdb1ffc3b4242bdd9f900a94ece93",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T02:28:14Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
