@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-35-test-underforge-on-a-dedicated-server",
   "claim_id": "1659f9d558fd4af89f7501b3a2f9ae48",
   "claimed_at": "2026-12-25T10:50:25Z",
-  "expires_at": "2026-12-25T14:50:25Z",
+  "expires_at": "2026-12-25T15:31:59Z",
   "generation": 1,
   "issue": 35,
-  "next_action": "",
-  "nonce": "6b92585e81f24c73adafb417d92ca741",
+  "next_action": "Finish and open the pull request",
+  "nonce": "08a64cf805dc4ae9bff367b9318033de",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-25T10:50:25Z",
+  "progress": "In work in the worktree",
+  "renewed_at": "2026-12-25T11:31:59Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "See the pull request when it opens"
 }
