@@ -12,6 +12,7 @@ import subprocess
 import sys
 import threading
 import time
+import zlib
 
 MODE = os.environ.get("UNDERFORGE_FAKE", "")
 
@@ -126,6 +127,26 @@ def play(argv):
     time.sleep(60)
 
 
+def picture(name):
+    """A picture of 4 x 5 pixels, each row with another PNG filter. Only the first pixel depends on the player."""
+    rows = [[(len(name) if x == y == 0 else x * 70 + y * 9 + c * 5) & 255 for x in range(4) for c in range(3)]
+            for y in range(5)]
+    data = b""
+    for kind, row in enumerate(rows):
+        above = rows[kind - 1] if kind else [0] * 12
+        data += bytes([kind])
+        for i, value in enumerate(row):
+            left, corner = (row[i - 3], above[i - 3]) if i >= 3 else (0, 0)
+            guess = left + above[i] - corner
+            near = min((left, above[i], corner), key=lambda v: abs(guess - v))
+            data += bytes([(value - [0, left, above[i], (left + above[i]) // 2, near][kind]) & 255])
+
+    def chunk(kind, body):
+        return len(body).to_bytes(4, "big") + kind + body + zlib.crc32(kind + body).to_bytes(4, "big")
+    header = (4).to_bytes(4, "big") + (5).to_bytes(4, "big") + bytes([8, 2, 0, 0, 0])
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(data)) + chunk(b"IEND", b"")
+
+
 def control(argv):
     socket_file, command = Path(argv[1]), argv[2]
     if not socket_file.exists():
@@ -139,6 +160,9 @@ def control(argv):
         slots = [(4, "light"), (300, "wedge"), (301, "light")]
         stacks = [{"slot": n, "stack": {"count": 1, "enchantments": [], "item": f"underforge:{item}"}} for n, item in slots]
         print(json.dumps({"slots": stacks}, separators=(",", ":")))
+        return
+    if command == "screenshot":
+        Path(argv[3]).write_bytes(picture(socket_file.stem))
         return
     if command == "click-slot":
         print("clicked", *argv[3:])
