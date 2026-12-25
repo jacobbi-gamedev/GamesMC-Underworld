@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-21-validate-mod-packages-in-ci",
+  "claim_id": "9f1402901ca24848bbe88b04956dd5e0",
+  "claimed_at": "2026-12-25T02:02:11Z",
+  "expires_at": "2026-12-25T06:02:11Z",
+  "generation": 1,
+  "issue": 21,
+  "next_action": "",
+  "nonce": "0bab3a62fba24ed2833402e286d2d01b",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T02:02:11Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
