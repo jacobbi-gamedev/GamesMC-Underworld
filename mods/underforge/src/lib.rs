@@ -27,11 +27,13 @@ use gather::Gather;
 use mod_api::{
     BreakBlockEvent, CreateSpawnPositionEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow,
     Hooks, HostSide, LevelTickPreEvent, MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent,
+    PlayerLoadFromFileEvent,
     PlayerLoggedOutEvent, PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, Registrar,
     RegistrationContext, RightClickBlockEvent, RightClickItemEvent, ServerHost, ServerStartedEvent, ServerTickEvent,
     ServerTickPhase,
 };
 use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
+use start::Arrivals;
 use std::sync::{Arc, OnceLock};
 use work::Work;
 
@@ -41,6 +43,7 @@ struct Underforge {
     catalog: OnceLock<Catalog<()>>,
     chain: OnceLock<(Arc<Gather>, Arc<Work>)>,
     bays: OnceLock<Bays>,
+    arrivals: OnceLock<Arrivals>,
 }
 
 // The SDK gives native mods no `log` crate; standard error reaches the game's output.
@@ -48,6 +51,7 @@ struct Underforge {
 impl Hooks for Underforge {
     fn register(&self, r: &mut dyn Registrar, context: &RegistrationContext) {
         start::register(r);
+        let _ = self.arrivals.set(Arrivals::register(r));
         questbook_server::register(r);
         questbook_ui::register(r);
         match load(&[("content", Tables::GENERATED)]) {
@@ -81,9 +85,13 @@ impl Hooks for Underforge {
     }
 
     fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
-        if let Some((gather, work)) = self.chain.get()
-            && let ServerTickPhase::ServerTickStart { .. } = event.phase
-        {
+        let ServerTickPhase::ServerTickStart { .. } = event.phase else {
+            return;
+        };
+        if let Some(arrivals) = self.arrivals.get() {
+            arrivals.tick(host);
+        }
+        if let Some((gather, work)) = self.chain.get() {
             gather.tick(host);
             work.tick(host);
         }
@@ -168,6 +176,16 @@ impl Hooks for Underforge {
         event: &mut CreateSpawnPositionEvent<'_>,
     ) -> Flow {
         start::set_world_spawn(host, event)
+    }
+
+    fn player_load_from_file(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerLoadFromFileEvent<'_>,
+    ) {
+        if let Some(arrivals) = self.arrivals.get() {
+            arrivals.player_joins(host, event.player);
+        }
     }
 
     fn player_spawn_location(

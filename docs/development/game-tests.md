@@ -96,6 +96,7 @@ without a window; the time limit then fails the step. `click-slot` is refused th
 | [`chain-loses-nothing.json`](../../tests/game/scenarios/chain-loses-nothing.json) | Passes: a full pack, a broken screen, a screen of a newer version, a closed window and a shared site |
 | [`underforge-starts.json`](../../tests/game/scenarios/underforge-starts.json) | Passes: the mod registers, sees the server start, and a player joins and leaves |
 | [`underground-start.json`](../../tests/game/scenarios/underground-start.json) | Passes: arrivals and respawns in the [start area](../design/underground-start.md#in-the-game). Needs `--ctl` |
+| [`underground-join.json`](../../tests/game/scenarios/underground-join.json) | Passes: a player joins a new underground world. The mod's part of the wait is a few seconds. See [Slow joins](#slow-joins) |
 | [`bay-by-hand.json`](../../tests/game/scenarios/bay-by-hand.json) | Passes: warning, jam, clearing, two braces for their price, nine cuts |
 | [`bay-by-treadle.json`](../../tests/game/scenarios/bay-by-treadle.json) | Passes: three rows, and a wait for a player's block |
 | [`bay-by-cord.json`](../../tests/game/scenarios/bay-by-cord.json) | Passes: beats from rock, three strips, and a wait for something that hangs |
@@ -106,6 +107,29 @@ without a window; the time limit then fails the step. `click-slot` is refused th
 On 2026-12-25 on Windows 11 with Horizon `ee172b7b26eb`, all of them gave these results; `underforge-starts.json` took about 20 s. Two
 players, `control` steps, `--package` and an interrupted run were also tried with the real game. A copy of the mod that
 panicked when the server started was reported as a crash. Linux and macOS were not tried with the real game.
+
+## Slow joins
+
+Until [#88](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/88) a player could wait minutes to join an
+underground world, or never get in. [Horizon drops chunks that it still needs](../api/horizon-worldgen.md#waiting-for-an-arriving-players-chunks),
+so they were made again and again. The mod now holds them.
+
+To provoke it, make the chunks slower: in a staged copy of the mod, let `build_terrain` in `start.rs` sleep for a random
+time and print the chunk's position. Then compare a copy with and without the call of `player_joins` in `lib.rs`.
+On 2026-12-25, one join for each row, "wait" being the time from the client's loaded resources to the join:
+
+| Sleep for each chunk | Before: wait, chunks made | After: wait, chunks made |
+| --- | --- | --- |
+| none | 12.1, 13.4 and 17.9 s with three games at once; 710 to 971 | 1.1 s; 123 |
+| up to 200 ms | 46.9 s; 2,647 | 5.5 s; 96 |
+| up to 600 ms | 35.6 s; 734 | 5.3 s; 96 |
+| up to 3 s | no join within 540 s; 3,401 | 14.5 s; 88 |
+
+About 90 to 125 different chunks are needed. Before, single ones were made up to 139 times; after, each was made once.
+
+With the fix and no sleep, twenty joins in a row on a busy machine, each in a new world and two at a time, took 29 to
+56 s each. Of that, 1.4 to 5.4 s was the wait and the rest was the client starting. While other programs kept the disk
+busy, a client once needed 171 s to start; that is not this fault, and `--slow` helps.
 
 ## Test the runner
 

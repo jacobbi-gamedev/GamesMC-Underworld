@@ -58,6 +58,18 @@ the generator's rules. Once players dig near y=64 close to the spawn, the search
 ([seen in the trial](#trial-in-the-game)).
 Separate hooks can change the position of each [join][join] and [respawn][respawn].
 
+### Waiting for an arriving player's chunks
+
+A server places a joining player in the Overworld only when [the 7 x 7 chunks around their place][area] are all loaded
+at the same moment. Each tick it asks only for [the chunks still missing][pump], and [unloads][unloaded] what is more
+than three chunks from all of those. So finished chunks on one side are dropped while the other side is made, then asked
+for again. The join ends when the last ones happen to arrive together.
+
+With quick chunks this is hardly noticed. Ours take about 16 ms each, and joins could take minutes or never end
+([#88](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/88)). A returning player waits in the same way. Our
+mod therefore holds the 7 x 7 chunks with a ticket from [`player_load_from_file`][load-hook], which runs just before the
+wait, for five minutes. See [Slow joins](../development/game-tests.md#slow-joins) for the measurements.
+
 ### Editing many blocks
 
 [`edit_blocks`][edit-api] writes vertical runs of blocks:
@@ -153,6 +165,10 @@ a windowed game and Linux. Ten minutes were simulated with `tick sprint`.
 [height]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-world/src/worldgen/overrides.rs#L208
 [spawn-hook]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-client/src/game/world/initial_spawn.rs#L206
 [column]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-client/src/world_spawn.rs#L30
+[area]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-client/src/game/world/initial_spawn.rs#L505
+[pump]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-client/src/game/administration/commands/pregen.rs#L242
+[unloaded]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-client-render/src/streaming.rs#L5427
+[load-hook]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-mod-vocab/src/hooks/player_load_from_file.rs#L21
 [ceiling]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-client/src/game/world/initial_spawn.rs#L145
 [search]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-client/src/game/world/initial_spawn.rs#L400
 [fixup]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-gameplay/src/initial_spawn.rs#L15
