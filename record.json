@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-32-check-progression-automatically",
+  "claim_id": "bb1fc4af2aec43cdb5ee107d967e8caf",
+  "claimed_at": "2026-12-25T04:23:04Z",
+  "expires_at": "2026-12-25T08:23:04Z",
+  "generation": 1,
+  "issue": 32,
+  "next_action": "",
+  "nonce": "8ddb3d4f43fd476ba7c92e5fe7aeee3e",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T04:23:04Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
