@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-30-add-tanks-pipes-and-pumps",
   "claim_id": "3c2bfeed8217436f97612054746af55b",
   "claimed_at": "2026-12-25T07:35:32Z",
-  "expires_at": "2026-12-25T15:46:39Z",
+  "expires_at": "2026-12-25T15:50:46Z",
   "generation": 1,
   "issue": 30,
-  "next_action": "Integrate machine changes and retest",
-  "nonce": "d03912cfa4334adfa3b74a34773171a3",
+  "next_action": "Request review from Claude.",
+  "nonce": "83886e3158d3431ea08e1cbbbebacbbf",
   "pr": null,
   "previous_branch": null,
-  "progress": "Added fluid lines, survival tank pickup and verified in a fresh test world",
-  "renewed_at": "2026-12-25T11:46:39Z",
+  "progress": "Integrate machine power with isolated fluid lines and check progression",
+  "renewed_at": "2026-12-25T11:50:46Z",
   "schema": 1,
   "state": "active",
-  "tests": "60 native, 154 content, 32 game runner passed, staging 12 pass 1 skip. Singleplayer retained 80 dew and 140 brine across restart and moving a tank."
+  "tests": "Repository checks, 39 orchestration tests, workspace fmt, clippy, tests and release build passed. 67 native, 158 content, 32 game runner, 12 staging and 18 mod tests passed, two Windows skips. Rechecked 40 progression tests and progression report after restricting machine power. Built pinned native package. Offscreen singleplayer trials split and rejoined touching lines, picked up and replaced a tank in Survival. Both restarts retained 80 dew and 140 brine, including on the integrated build."
 }
