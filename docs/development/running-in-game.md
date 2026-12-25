@@ -72,6 +72,27 @@ the test player; build it in the Horizon checkout with `cargo build --profile fa
 
 ## Underforge in the log
 
+### Questbook
+
+Press J in the world to open the questbook. The key can be rebound. Use Left and
+Right to browse, Tab to select a prerequisite or successor and Space to follow it.
+Press Enter to claim, R to refresh and Escape to close. The buttons provide the
+same actions with the mouse. Completion unlocks successors before a reward is
+claimed. The server owns the credit balance and claim receipts.
+
+To check the first reward, start with an empty hand and stroke the reed until
+you have three fibre. Open the book. The reed should show 3/3 and offer one
+credit. Click Claim, save, reopen the same world and try again. Refresh and
+follow the link to the wedge. Expect one credit and an active wedge quest.
+
+On Windows at the pinned build this passed in an offscreen single-player
+test world with a reed placed by command, survival gathering at 960×540
+and a reload at 1280×720. The SDK tests also replay requests across two
+simulated reconnects and check inventory rollback. Dedicated-server UI
+and live multiplayer reconnects remain untested.
+
+### Startup messages
+
 The mod prints one line when it registers. When a server or single-player world has started, it prints which of our blocks
 and items the game knows. On a dedicated server on 2026-12-25 (times are seconds since the start; other lines left out, the
 hash shortened):

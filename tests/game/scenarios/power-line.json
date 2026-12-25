@@ -87,6 +87,7 @@
     {"name": "and reads the answer", "control": ["Tester", "messages"], "expect": "\"actionbar\":\"At rest: no coil on this line"},
     {"name": "the catch goes away", "send": "setblock 2 -60 3 minecraft:air", "expect": "Changed the block"},
     {"name": "the player takes the coil in hand", "control": ["Tester", "select", "underforge:coil"]},
+    {"name": "the player steps back from where it lay", "send": "tp Tester 3.5 -60 0.5", "expect": "Teleported"},
     {"name": "and places it elsewhere", "control": ["Tester", "place", "5", "-60", "3"]},
     {"name": "a moment passes", "absent": "could not save the power", "timeout": 1},
     {"name": "the contents are back", "send": "data get block 5 -60 3", "expect": "block data: .*amount: 24000L"},

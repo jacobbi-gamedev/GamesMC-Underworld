@@ -11,8 +11,8 @@ use super::gather::{Clicks, give, item_name, lock, number, player_in, say, secon
 use mod_api::{
     BlockPart, CraftingRecipeCodec, Flow, HostTransaction, Identifier, InteractionResult, ItemKey,
     ItemPlace, ItemResource, ItemStack, MenuClickedEvent, MenuReplace, PlayerRef, RecipeSerializer,
-    Registrar, RightClickItemEvent, ServerHost, Text, Transaction, UseItemOnEvent, UseWithoutItemEvent,
-    serde_json,
+    Registrar, RightClickItemEvent, ServerHost, Text, Transaction, UseItemOnEvent,
+    UseWithoutItemEvent, serde_json,
 };
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -65,6 +65,7 @@ pub enum Refusal {
         has: u32,
     },
     NoRoom,
+    QuestUnavailable,
     /// The game does not know an item.
     Unknown,
 }
@@ -172,10 +173,18 @@ pub fn make(host: &mut dyn ServerHost, player: u128, recipe: &Recipe) -> Result<
     host.transaction(|host, tx| {
         take(host, tx, player, recipe)?;
         let wanted = recipe.result.count;
-        match give(host, tx, player, result, wanted, None) {
-            given if given == wanted => Ok(result),
-            _ => Err(Refusal::NoRoom),
+        if give(host, tx, player, result, wanted, None) != wanted {
+            return Err(Refusal::NoRoom);
         }
+        let event = match recipe.result.id.as_str() {
+            "underforge:wedge" => "craft_wedge",
+            "underforge:bar" => "craft_bar",
+            "underforge:strand" => "weave_strand",
+            _ => return Ok(result),
+        };
+        crate::questbook_server::advance(host, player, event, wanted)
+            .map_err(|_| Refusal::QuestUnavailable)?;
+        Ok(result)
     })
 }
 
@@ -422,6 +431,7 @@ pub fn refuse(host: &mut dyn ServerHost, player: PlayerRef, refusal: Refusal) {
             say(host, player, "underforge.work.missing", arguments);
         }
         Refusal::NoRoom => say(host, player, "underforge.source.no_room", vec![]),
+        Refusal::QuestUnavailable => crate::questbook_server::refused(host, player),
         Refusal::Unknown => {}
     }
 }

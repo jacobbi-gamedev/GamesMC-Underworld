@@ -10,8 +10,9 @@ python -m unittest discover -s tests/staging
 python scripts/stage_native.py ../underforge-stage
 ```
 
-[The staging script](../../scripts/stage_native.py) reads twenty-two allowlisted source and manifest files.
-It copies the two manifests and the adapter's six files from `mods/underforge`. ModCore's
+[The staging script](../../scripts/stage_native.py) reads twenty-six allowlisted source and manifest files.
+The questbook client and server share the quest engine and generated table under `src/quests/`.
+It copies the two manifests and the adapter's eight files from `mods/underforge`. ModCore's
 `lib.rs` becomes `src/modcore/mod.rs` alongside `id.rs` and `registry.rs`.
 The content crate becomes `src/content/mod.rs` with its definitions, generated
 tables, loader, recipe reader and yield rules. The terrain crate becomes `src/terrain/mod.rs` and the networks

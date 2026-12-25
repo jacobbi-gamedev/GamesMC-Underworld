@@ -37,7 +37,7 @@ class StageTests(unittest.TestCase):
         (data / "test.json").write_text("{}")
         other = self.base / "second"
         expected = {target: (self.root / source).read_bytes() for source, target in FILES.items()}
-        self.assertEqual(len(expected), 22)
+        self.assertEqual(len(expected), 26)
         for out in (self.out, other):
             stage(self.root, out)
             self.assertEqual(expected, {
@@ -48,7 +48,7 @@ class StageTests(unittest.TestCase):
             stage(self.root, self.out)
         # Exercise the staged module layout independently of the Horizon SDK.
         probe = self.out / "src/probe.rs"
-        probe.write_text('pub mod content; pub mod expansion; pub mod modcore; pub mod networks; pub mod terrain;\nfn main() { assert!(modcore::Name::new("probe").is_ok()); assert!(networks::Graph::new().component(0).is_err()); }\n')
+        probe.write_text('pub mod content; pub mod expansion; pub mod modcore; pub mod networks; pub mod quests; pub mod terrain;\nfn main() { assert!(modcore::Name::new("probe").is_ok()); assert!(networks::Graph::new().component(0).is_err()); assert!(quests::Catalog::generated().is_ok()); }\n')
         exe = self.base / ("probe.exe" if os.name == "nt" else "probe")
         subprocess.run(["rustc", "--edition=2024", "-Dwarnings", probe, "-o", exe], check=True)
         subprocess.run([exe], check=True)

@@ -8,6 +8,9 @@ pub mod gather;
 pub mod modcore;
 pub mod networks;
 pub mod power;
+pub mod questbook_server;
+pub mod questbook_ui;
+pub mod quests;
 mod start;
 pub mod terrain;
 pub mod work;
@@ -19,12 +22,14 @@ use content::{
 };
 use gather::Gather;
 use mod_api::{
-    BreakBlockEvent, ChunkLoadEvent, ChunkUnloadEvent, CreateSpawnPositionEvent, EntityPlaceEvent,
-    ExplosionDetonateEvent, Flow, Hooks, HostSide, LevelTickPreEvent, LevelUnloadEvent,
-    MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent, PlayerLoggedOutEvent,
-    PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, RegisterCommandsEvent, Registrar,
-    RegistrationContext, RightClickBlockEvent, RightClickItemEvent, RunModCommandEvent, ServerHost,
-    ServerStartedEvent, ServerStoppedEvent, ServerTickEvent, ServerTickPhase,
+    BreakBlockEvent, ChunkLoadEvent, ChunkUnloadEvent, ClientHost, ClientTickPreEvent,
+    CreateSpawnPositionEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow, Hooks, HostSide,
+    LevelTickPreEvent, LevelUnloadEvent, MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent,
+    PlayerLoggedOutEvent, PlayerRespawnPositionEvent, PlayerSpawnLocationEvent,
+    RegisterCommandsEvent, Registrar, RegistrationContext, RightClickBlockEvent,
+    RightClickItemEvent, RunModCommandEvent, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent, ServerHost, ServerStartedEvent,
+    ServerStoppedEvent, ServerTickEvent, ServerTickPhase,
 };
 use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
 use power::Lines;
@@ -45,6 +50,8 @@ struct Underforge {
 impl Hooks for Underforge {
     fn register(&self, r: &mut dyn Registrar, context: &RegistrationContext) {
         start::register(r);
+        questbook_server::register(r);
+        questbook_ui::register(r);
         match load(&[("content", Tables::GENERATED)]) {
             Ok((catalog, problems)) => {
                 for problem in problems {
@@ -258,6 +265,30 @@ impl Hooks for Underforge {
         if let Some(bays) = self.bays.get() {
             bays.keep_from_exploding(host, event);
         }
+    }
+
+    fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
+        questbook_ui::client_tick_pre(host);
+    }
+
+    fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
+        questbook_ui::screen_render_post(host, event);
+    }
+
+    fn screen_mouse_button_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseButtonPressedPreEvent<'_>,
+    ) -> Flow {
+        questbook_ui::screen_mouse_button_pressed_pre(host, event)
+    }
+
+    fn screen_key_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenKeyPressedPreEvent<'_>,
+    ) -> Flow {
+        questbook_ui::screen_key_pressed_pre(host, event)
     }
 }
 
