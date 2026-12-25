@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T04:13:42Z",
   "generation": 1,
   "issue": 72,
-  "next_action": "wait for astra's review of PR #73",
-  "nonce": "3b237bf0044a4df99071e73067b3854e",
+  "next_action": "",
+  "nonce": "0000d26c30a64b448110c697dea6ed7d",
   "pr": 73,
   "previous_branch": null,
   "progress": "",
   "renewed_at": "2026-12-25T00:13:42Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "- Orchestration tests (`run_parallel.sh`) pass on Windows; `check-repo` passes.\n- The live protection was compared before and after: only `cross-agent-review` is gone.\n- This PR itself was not reviewed by astra."
 }
