@@ -92,6 +92,7 @@ without a window; the time limit then fails the step.
 | Scenario | Expected result |
 | --- | --- |
 | [`underforge-starts.json`](../../tests/game/scenarios/underforge-starts.json) | Passes: the mod registers, sees the server start, and a player joins and leaves |
+| [`underground-start.json`](../../tests/game/scenarios/underground-start.json) | Passes: arrivals and respawns in the [start area](../design/underground-start.md#in-the-game). Needs `--ctl` |
 | [`deliberate-failure.json`](../../tests/game/scenarios/deliberate-failure.json) | **Must fail** with exit code 1 at `a line that never comes`. It shows that a broken expectation is reported |
 
 On 2026-12-25 on Windows 11 with Horizon `ee172b7b26eb`, both gave these results; the first took about 20 s. Two

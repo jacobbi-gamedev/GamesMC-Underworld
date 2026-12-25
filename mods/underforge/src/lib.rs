@@ -3,12 +3,18 @@
 
 pub mod content;
 pub mod modcore;
+mod start;
+pub mod terrain;
 
 use content::{
     generated::FINGERPRINT,
     loader::{Kind, Tables},
 };
-use mod_api::{Hooks, Registrar, RegistrationContext, ServerHost, ServerStartedEvent};
+use mod_api::{
+    BreakBlockEvent, CreateSpawnPositionEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow,
+    Hooks, PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, Registrar, RegistrationContext,
+    ServerHost, ServerStartedEvent,
+};
 use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
 use std::sync::OnceLock;
 
@@ -21,7 +27,8 @@ struct Underforge {
 // The SDK gives native mods no `log` crate; standard error reaches the game's output.
 #[mod_api::horizon_mod]
 impl Hooks for Underforge {
-    fn register(&self, _: &mut dyn Registrar, context: &RegistrationContext) {
+    fn register(&self, registrar: &mut dyn Registrar, context: &RegistrationContext) {
+        start::register(registrar);
         match load(&[("content", Tables::GENERATED)]) {
             Ok((catalog, problems)) => {
                 for problem in problems {
@@ -41,6 +48,7 @@ impl Hooks for Underforge {
 
     fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
         eprintln!("Underforge: server started");
+        start::report_world(&*host);
         // The game reads block and item files itself and drops them all if one is bad.
         let Some(catalog) = self.catalog.get() else {
             return;
@@ -57,6 +65,46 @@ impl Hooks for Underforge {
                 eprintln!("Underforge: {registry} lacks {}", missing.join(", "));
             }
         }
+    }
+
+    fn create_spawn_position(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut CreateSpawnPositionEvent<'_>,
+    ) -> Flow {
+        start::set_world_spawn(host, event)
+    }
+
+    fn player_spawn_location(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerSpawnLocationEvent<'_>,
+    ) {
+        start::place_joining_player(host, event);
+    }
+
+    fn player_respawn_position(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerRespawnPositionEvent<'_>,
+    ) {
+        start::place_respawning_player(host, event);
+    }
+
+    fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
+        start::keep_from_breaking(host, event)
+    }
+
+    fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {
+        start::keep_from_placing(host, event)
+    }
+
+    fn explosion_detonate(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut ExplosionDetonateEvent<'_>,
+    ) {
+        start::keep_from_exploding(host, event);
     }
 }
 

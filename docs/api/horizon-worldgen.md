@@ -123,6 +123,7 @@ These times exclude lighting, sending and saving. **Loading or generating chunks
 - With the shaft opened down to the room's roof, respawn went to 8.5, 7, 5.5: on top of the room.
 
 So our mod must set the position itself in the join and respawn hooks when a player has no spawn point of their own.
+It does so since #26, and [the same holes no longer matter](../design/underground-start.md#in-the-game).
 
 **Not tested:** more than two players, a mistyped `level-type`, long play,
 a windowed game and Linux. Ten minutes were simulated with `tick sprint`.
