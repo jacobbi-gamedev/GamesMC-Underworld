@@ -148,6 +148,26 @@ pub struct Tool {
     pub cut_ticks: Option<u32>,
 }
 
+/// A block in a power network. Its id is the block's id.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Power {
+    pub id: &'static str,
+    pub work: PowerWork,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PowerWork {
+    /// 1 to 1,000,000 units in a tick, at a site that is not crowded.
+    Make {
+        per_tick: u32,
+    },
+    Carry,
+    /// 1 to 2,147,483,647 units.
+    Hold {
+        capacity: u32,
+    },
+}
+
 /// Distances are in blocks.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Rules {

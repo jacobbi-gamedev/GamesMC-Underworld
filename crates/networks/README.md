@@ -25,6 +25,20 @@ reachability and check stock per component. Other tests cover large quantities
 and rejected edits. A separate 4,096-step test accounts for stock crossing the
 graph boundary during node removal, reinsertion and local transfers.
 
+## Networks of blocks
+
+[`grid`](src/grid.rs) puts a graph under blocks in one level. The caller reports positions that changed and chunks
+that came or went, and answers two questions: what stands at a position, and what a store holds. `Grid` finds what is
+joined, also across chunks that load later, and shares a network out when it changed. Networks with a maker and
+with room are visited again in each beat. Nothing else is, so `is_idle` is true for a world whose networks are full.
+
+Quantities stay in the caller's `Bank`. They pass through the graph only during one `settle`. A store that cannot be
+read takes no part, and a result that cannot be saved stops only that network. Joining more than one budget of blocks
+takes several ticks; the pieces are correct networks in the meantime.
+
+The tests in `tests/grid.rs` run 12,000 random steps of building, breaking, loading, unloading and restarting around the
+corner of four chunks. After each step the total must match, and regularly the networks must equal a separate search.
+
 ## Reproduce the measurement
 
 From the repository root:

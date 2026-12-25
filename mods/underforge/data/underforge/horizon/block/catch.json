@@ -1,0 +1,4 @@
+{
+  "template": "minecraft:ladder",
+  "properties": { "hardness": 0.8, "requires_tool": false, "occludes": false }
+}

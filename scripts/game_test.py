@@ -25,8 +25,8 @@ import time
 READY = re.compile(r"\bDone \([\d.]+s\)!")
 CRASH = re.compile(r"\bpanicked at |crash report (?:has been )?saved to", re.IGNORECASE)
 PLAYER = re.compile(r"[A-Za-z0-9_]{3,16}")
-ACTIONS = ("expect", "absent", "send", "join", "leave", "control")
-DEFAULT_TIMEOUT = {"join": 180.0, "absent": 5.0}
+ACTIONS = ("expect", "absent", "send", "join", "leave", "control", "restart")
+DEFAULT_TIMEOUT = {"join": 180.0, "restart": 180.0, "absent": 5.0}
 CONTROL_CALL_LIMIT = 10.0  # horizon-ctl can hang, so a query that is repeated never waits longer than this
 PROPERTIES = {
     "difficulty": "normal", "gamemode": "survival", "level-name": "world", "level-seed": "42", "level-type":
@@ -226,6 +226,10 @@ def load_scenario(path: Path) -> dict:
                 bad(f"{where}: control must be a list: the player, then the horizon-ctl command and its arguments")
             if value[0] not in online:
                 bad(f"{where}: {value[0]} is not in the game at that point")
+        elif action == "restart":
+            if value is not True:
+                bad(f"{where}: restart must be true")
+            online.clear()
         else:
             if not isinstance(value, str) or not PLAYER.fullmatch(value):
                 bad(f"{where}: {action} needs a player name of 3 to 16 letters, digits or underscores")
@@ -273,7 +277,7 @@ class Session:
 
     def __init__(self, args, scenario: dict, work: Path):
         self.args, self.scenario, self.work = args, scenario, work
-        self.port = free_port()
+        self.port = 0
         self.server: Process | None = None
         self.players: dict[str, Process] = {}
         self.started: list[Process] = []
@@ -319,8 +323,13 @@ class Session:
             time.sleep(0.05)
 
     def start_server(self) -> None:
+        self.run_server(180 * self.args.slow)
+
+    def run_server(self, timeout: float) -> None:
+        """Start the server in its folder. A world that is there already is loaded again."""
         folder = self.work / "server"
-        folder.mkdir()
+        folder.mkdir(exist_ok=True)
+        self.port = free_port()  # the last one can stay blocked for a while
         # The text is the caller's own accepted file, or stands for their --accept-eula.
         (folder / "eula.txt").write_text(self.args.eula_text, encoding="latin-1")
         properties = {**PROPERTIES, **self.scenario["properties"], **FIXED, "server-port": str(self.port)}
@@ -328,7 +337,7 @@ class Session:
             "".join(f"{k}={escape(v)}\n" for k, v in properties.items()), encoding="ascii")
         self.server = self.start([*game_command(self.args.run), "--resources", self.args.resources, "--dedicated",
                                   "--nogui"], folder, "server.log")
-        self.wait_line(READY, 180 * self.args.slow)
+        self.wait_line(READY, timeout)
 
     def step(self, step: dict) -> None:
         action, value, timeout = step["action"], step[step["action"]], step["timeout"]
@@ -360,6 +369,9 @@ class Session:
         elif action == "leave":
             self.players.pop(value).kill()
             self.wait_line(rf"\b{value} left the game", timeout, before)
+        elif action == "restart":
+            self.stop_server()
+            self.run_server(timeout)
         else:
             self.control(value, step.get("expect"), timeout)
 

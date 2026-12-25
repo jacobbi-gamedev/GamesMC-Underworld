@@ -11,6 +11,7 @@ const NONE: Tables = Tables {
     machines: &[],
     sources: &[],
     tools: &[],
+    power: &[],
 };
 
 const REED: Source = Source {
@@ -116,6 +117,10 @@ fn valid_tables_of_every_kind() {
         }],
         sources: &[REED],
         tools: &[WEDGE],
+        power: &[Power {
+            id: "underforge:reed",
+            work: PowerWork::Hold { capacity: 1 },
+        }],
     });
     assert_eq!(texts(&problems), [""; 0]);
     let expected = [
@@ -126,6 +131,7 @@ fn valid_tables_of_every_kind() {
         "item underforge:glove",
         "item underforge:wedge",
         "machine underforge:bench",
+        "power underforge:reed",
         "source underforge:reed",
         "tool underforge:wedge",
     ];

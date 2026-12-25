@@ -2,12 +2,20 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "2e8c97b0440e85ac4fdf386785b25defb054f90ae7090998736f57ac494538a0";
+pub static FINGERPRINT: &str = "9981c427f8b64a74ffac53a94f57d3fde66d3d89cd1f71bceadb51e816320bc8";
 
 pub static BLOCKS: &[Block] = &[
     Block {
         id: "underforge:bowed_leaf",
         item: false,
+    },
+    Block {
+        id: "underforge:catch",
+        item: true,
+    },
+    Block {
+        id: "underforge:coil",
+        item: true,
     },
     Block {
         id: "underforge:folded_band",
@@ -29,6 +37,10 @@ pub static BLOCKS: &[Block] = &[
         id: "underforge:loose_leaf",
         item: false,
     },
+    Block {
+        id: "underforge:tie",
+        item: true,
+    },
 ];
 
 /// Items with a file of their own. A block's item is in `BLOCKS`.
@@ -40,5 +52,26 @@ pub static SOURCES: &[Source] = &[];
 
 pub static TOOLS: &[Tool] = &[];
 
+pub static POWER: &[Power] = &[
+    Power {
+        id: "underforge:catch",
+        work: PowerWork::Make { per_tick: 2 },
+    },
+    Power {
+        id: "underforge:coil",
+        work: PowerWork::Hold { capacity: 24000 },
+    },
+    Power {
+        id: "underforge:tie",
+        work: PowerWork::Carry,
+    },
+];
+
 /// `None` only while there are no definitions.
-pub static RULES: Option<Rules> = None;
+pub static RULES: Option<Rules> = Some(Rules {
+    cut_bare: 400,
+    site_radius: 4,
+    site_full: 2,
+    hum_radius: 8,
+    hum_time: 2400,
+});

@@ -1,11 +1,20 @@
 {
   "block.underforge.bowed_leaf": "Bowed Leaf",
+  "block.underforge.catch": "Catch",
+  "block.underforge.coil": "Coil",
   "block.underforge.folded_band": "Folded Band",
   "block.underforge.folded_leaf": "Folded Leaf",
   "block.underforge.footing": "Footing",
   "block.underforge.light": "Light",
   "block.underforge.loose_leaf": "Loose Leaf",
+  "block.underforge.tie": "Tie",
   "generator.underforge.underground": "Underforge",
   "item.underforge.nap": "Nap",
+  "underforge.power.full": "At rest: nothing on this line has room",
+  "underforge.power.line": "%s of %s beats on this line",
+  "underforge.power.newer": "Made by a newer version of Underforge. Left as it is",
+  "underforge.power.no_store": "At rest: no coil on this line",
+  "underforge.power.runs": "Catching %s beats a second",
+  "underforge.power.store": "Holds %s of %s beats",
   "underforge.warn.skipped": "Content skipped: %s"
 }

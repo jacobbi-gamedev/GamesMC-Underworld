@@ -10,11 +10,12 @@ python -m unittest discover -s tests/staging
 python scripts/stage_native.py ../underforge-stage
 ```
 
-[The staging script](../../scripts/stage_native.py) reads twelve allowlisted source and manifest files.
-It copies the two manifests and the adapter, `lib.rs` and `start.rs`, from `mods/underforge`. ModCore's
+[The staging script](../../scripts/stage_native.py) reads sixteen allowlisted source and manifest files.
+It copies the two manifests and the adapter, `lib.rs`, `start.rs`, `gather.rs` and `power.rs`, from `mods/underforge`. ModCore's
 `lib.rs` becomes `src/modcore/mod.rs` alongside `id.rs` and `registry.rs`.
 The content crate becomes `src/content/mod.rs` with its definitions, generated
-tables and loader. The terrain crate becomes `src/terrain/mod.rs`. Under `data/underforge/` include JSON, and under `assets/underforge/`
+tables and loader. The terrain crate becomes `src/terrain/mod.rs` and the networks
+crate `src/networks/mod.rs` alongside `grid.rs`. Under `data/underforge/` include JSON, and under `assets/underforge/`
 include JSON and PNG. The only file from another namespace is the `world_preset/normal` tag,
 which adds our world type to the game's list. Preserve their paths and bytes. Use only reviewed project
 resources with [recorded origins](../design/provenance.md).
@@ -35,7 +36,7 @@ Never package the workspace lockfile, generated SDK directory, binaries or game 
 Use the [pinned Horizon tools](horizon-toolchain.md) inside a disposable staged copy
 for `cargo horizon-mod check`. It can populate `.horizon/`. Use another fresh
 destination for release inputs. The offline test compiles a probe with the staged
-ModCore module and checks two clean runs for identical files.
+engine-independent modules and checks two clean runs for identical files.
 
 For this package alone the [launcher decision](https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/launcher/src/native_mods/prebuilt.rs#L747-L772)
 selects `api`. The only dependency is `horizon-mod-api` at its SDK path, there

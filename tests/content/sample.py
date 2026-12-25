@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 BLOCK, ITEM, MENU = (f"data/underforge/horizon/{kind}" for kind in ("block", "item", "menu"))
 RECIPE, LOOT = "data/underforge/recipe", "data/underforge/loot_table/blocks"
 MACHINE, SOURCE, TOOL, RULES = "definitions/machine", "definitions/source", "definitions/tool", "definitions/rules.json"
+POWER = "definitions/power"
 ASSETS = "assets/underforge"
 LANG = f"{ASSETS}/lang/en_us.json"
 
@@ -65,7 +66,7 @@ def sample() -> dict:
     for name in ("fibre", "grit", "tang", "lull"):
         add_item(files, name)
     add_item(files, "wedge", max_stack_size=1)
-    for name in ("screen", "close_mesh", "treadle"):
+    for name in ("screen", "close_mesh", "treadle", "catch", "tie", "coil"):
         add_block(files, name)
     for name in ("reed", "heel", "brace"):
         add_block(files, name, item=False)

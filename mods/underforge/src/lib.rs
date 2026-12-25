@@ -2,26 +2,33 @@
 #![deny(unsafe_code)]
 
 pub mod content;
+pub mod gather;
 pub mod modcore;
+pub mod networks;
+pub mod power;
 mod start;
 pub mod terrain;
 
 use content::{
-    generated::FINGERPRINT,
+    generated::{FINGERPRINT, RULES},
     loader::{Kind, Tables},
 };
 use mod_api::{
-    BreakBlockEvent, CreateSpawnPositionEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow,
-    Hooks, PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, Registrar, RegistrationContext,
-    ServerHost, ServerStartedEvent,
+    BreakBlockEvent, ChunkLoadEvent, ChunkUnloadEvent, CreateSpawnPositionEvent, EntityPlaceEvent,
+    ExplosionDetonateEvent, Flow, Hooks, LevelUnloadEvent, PlayerRespawnPositionEvent,
+    PlayerSpawnLocationEvent, RegisterCommandsEvent, Registrar, RegistrationContext,
+    RunModCommandEvent, ServerHost, ServerStartedEvent, ServerStoppedEvent, ServerTickEvent,
+    ServerTickPhase,
 };
 use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
-use std::sync::OnceLock;
+use power::Lines;
+use std::sync::{Arc, OnceLock};
 
 /// Everything that `mods/underforge/` defines and that can be used.
 #[derive(Default)]
 struct Underforge {
     catalog: OnceLock<Catalog<()>>,
+    lines: OnceLock<Arc<Lines>>,
 }
 
 // The SDK gives native mods no `log` crate; standard error reaches the game's output.
@@ -40,9 +47,60 @@ impl Hooks for Underforge {
                     "Underforge: loaded {} definition(s), content {FINGERPRINT}",
                     catalog.len()
                 );
+                if let Some(rules) = RULES {
+                    match Lines::register(registrar, rules, Tables::GENERATED.power) {
+                        Ok(lines) => {
+                            let _ = self.lines.set(lines);
+                        }
+                        Err(error) => context.refuse(&format!("Underforge power: {error}")),
+                    }
+                }
                 let _ = self.catalog.set(catalog);
             }
             Err(error) => context.refuse(&format!("Underforge content failed: {error}")),
+        }
+    }
+
+    fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
+        if let Some(lines) = self.lines.get()
+            && let ServerTickPhase::ServerTickStart { .. } = event.phase
+        {
+            lines.tick(host);
+        }
+    }
+
+    fn chunk_load(&self, _: &mut dyn ServerHost, event: &mut ChunkLoadEvent<'_>) {
+        if let Some(lines) = self.lines.get() {
+            lines.chunk_load(event);
+        }
+    }
+
+    fn chunk_unload(&self, _: &mut dyn ServerHost, event: &mut ChunkUnloadEvent<'_>) {
+        if let Some(lines) = self.lines.get() {
+            lines.chunk_unload(event);
+        }
+    }
+
+    fn level_unload(&self, _: &mut dyn ServerHost, event: &mut LevelUnloadEvent<'_>) {
+        if let Some(lines) = self.lines.get() {
+            lines.level_unload(event);
+        }
+    }
+
+    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+        if let Some(lines) = self.lines.get() {
+            lines.server_stopped();
+        }
+    }
+
+    fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
+        event.commands.push(Lines::command());
+    }
+
+    fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flow {
+        match self.lines.get() {
+            Some(lines) => lines.run_command(host, event),
+            None => Flow::Continue,
         }
     }
 
@@ -149,6 +207,7 @@ mod tests {
             machines: &[],
             sources: &[],
             tools: &[],
+            power: &[],
         }
     }
 

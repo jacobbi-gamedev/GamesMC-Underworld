@@ -58,6 +58,69 @@ NAP = """
 """
 
 
+# An iron plate that hugs the rock, and in its middle the square end of the bar that the beat strikes. The top two rows
+# are the bar's long side.
+CATCH = """
+kttlkttlkaaokkkk
+kllmkllmkaaakkkk
+..kkkkkkkkkkkk..
+..kllllllllllk..
+..klcmmmmmmcsk..
+..klmkkkkkkmsk..
+..klmktttlkmsk..
+..klmktoolkmsk..
+..klmktoalkmsk..
+..klmklllskmsk..
+..klmkkkkkkmsk..
+..klcmmmmmmcsk..
+..kssssssssssk..
+..kkkkkkkkkkkk..
+................
+................
+"""
+
+# A square bar in short lengths, each held to the next by a clay band.
+TIE = """
+ttkcckttttkccktt
+llkcrklaalkcrkll
+mmkcrkmaamkcrkmm
+sskrrksssskrrkss
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+ttkcckttttkccktt
+llkcrklaalkcrkll
+mmkcrkmaamkcrkmm
+sskrrksssskrrkss
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+ttkcckttttkccktt
+llkcrklaalkcrkll
+mmkcrkmaamkcrkmm
+sskrrksssskrrkss
+"""
+
+# A flat spring wound in right angles inside a frame. Its inner end is the only lit part.
+COIL = """
+kkkkkkkkkkkkkkkk
+kccccccccccccrrk
+kckkkkkkkkkkkkrk
+kcktttttttttlkrk
+kcktkkkkkkkklkrk
+kcktktttttlklkrk
+kcktktkkkklklkrk
+kcktktkoyklklkrk
+kcktktkooklklkrk
+kcktktklkklklkrk
+kcktktkllllklkrk
+kcktklkkkkkklkrk
+kcktklllllllmkrk
+kckkkkkkkkkkkkrk
+krrrrrrrrrrrrrrk
+kkkkkkkkkkkkkkkk
+"""
+
+POWER = {"block/catch": CATCH, "block/tie": TIE, "block/coil": COIL}
+
 # Rock: for each column how far its slabs are pushed up, the rows of the gaps between slabs, and the colours of a
 # slab's lit upper edge, body and shaded lower edge. The deeper the layer, the tighter the bend and the darker the rock.
 ROCK = {
@@ -98,7 +161,12 @@ def render() -> dict[str, bytes]:
         light.sprite(x, 8, LIGHT_TOP)
         light.sprite(x, 12, LIGHT_BASE)
     nap.sprite(0, 0, NAP)
-    return {"block/light.png": light.png(), "item/nap.png": nap.png(),
+    power = {}
+    for name, sprite in POWER.items():
+        canvas = Canvas(16, 16)
+        canvas.sprite(0, 0, sprite)
+        power[f"{name}.png"] = canvas.png()
+    return {**power, "block/light.png": light.png(), "item/nap.png": nap.png(),
             **{f"block/{name}.png": rock(name).png() for name in ROCK}}
 
 

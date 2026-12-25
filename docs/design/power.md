@@ -1,0 +1,76 @@
+# The first power line
+
+Design for #28. The [resource loop](resources.md) left the powered tier open. This page fills in the first step: one block
+that makes power, one that carries it, one that keeps it. **Names and numbers are untested starting values.** Power is
+counted in whole **beats**, after the reed's beat that runs through all rock.
+
+| Block | What it does | Number |
+| --- | --- | --- |
+| **Catch** | Hangs on a wall and catches the beat | 2 beats a tick, 40 a second |
+| **Tie** | Joins its six neighbours. Holds nothing | |
+| **Coil** | Keeps beats | 24,000, which one catch fills in ten minutes |
+
+The numbers live in `definitions/power/`; the [content format](../api/content-format.md#power) describes the fields. No
+code names these blocks.
+
+## Rules
+
+- **Touching is joining.** Catches, ties and coils join every neighbour on all six sides. What is joined is a *line*.
+- **Coils on a line share evenly**, in proportion to what they can hold. When a line is cut, each coil keeps what it has.
+- **A catch keeps nothing.** It works only while its line has a coil with room, and makes only what fits. Time that it
+  spends at rest or unloaded is not made up for later, unlike a [source](resources.md#machines-may-be-idle).
+- **A site carries two.** The rule for sources holds here too, with `site_radius` and `site_full` from the world rules:
+  more than two catches close together share what two would make, rounded down for each. Catches without a coil on their
+  line do not count.
+- **A broken coil keeps its contents.** They go with the item and come back when it is placed, as placed things
+  [return their contents](resources.md#recipes). This also holds for explosions. Empty coils stack; filled ones only
+  with equal ones.
+- **An empty hand reads a block.** A coil shows its own contents, a tie those of the line, a catch its rate or why it
+  rests. There is no screen yet.
+- Nothing uses power yet. Machines come with #31.
+
+A catch needs a wall, like a screen, but the game does not check that the wall is rock.
+
+## No recipes yet
+
+The resource design makes `bar` the metal of industry, and `bar` does not exist as content yet. So the three
+blocks have **no recipe** and come from creative mode or commands. A recipe from fibre and grit would let players skip the
+second layer. The task that adds `bar` should add these as first values:
+
+| Output | Tier | Inputs | Where | Hand |
+| --- | --- | --- | --- | --- |
+| `tie 4` | 3 | `bar 1`, `grit 2` | bench | 4 |
+| `catch 1` | 3 | `bar 2`, `fibre 4`, `grit 4` | bench | 10 |
+| `coil 1` | 3 | `bar 4`, `fibre 8`, `grit 8` | bench | 16 |
+
+## How it works
+
+[`networks::grid`](../../crates/networks/README.md#networks-of-blocks) finds lines and decides when they need work. It
+knows nothing about the game. `mods/underforge/src/power.rs` tells it what changed and reads and writes the coils.
+
+- **The blocks are the truth.** Only a coil saves anything: a version and its amount. Lines are worked out again from the
+  blocks after every load, so a saved copy can never disagree with the world.
+- **Only loaded blocks count.** A chunk that unloads takes its coils out of the line with what they hold. The rest goes
+  on. When the chunk returns, the line joins and shares again.
+- **Work only on change.** A line shares once when something in it changes. Only a line with a catch and with room is
+  visited again, every 20 ticks. A full line, or one without a catch, costs nothing.
+- **All or nothing.** The amounts of one line are saved in one transaction. If that fails, the line keeps what it had, the
+  log says so once, and the line rests until one of its blocks changes.
+- **Unknown data stays.** A coil whose data has another version is left out of its line and never written. Its item
+  carries the data along unchanged.
+
+`/underforge power`, for operators, shows for each level how many lines have a coil, how many run, and how much work was
+done since the server started.
+
+## In the game
+
+[`power-line.json`](../../tests/game/scenarios/power-line.json) checks all of this on a real server except crowded sites and
+explosions. The pure tests cover crowding, and random building, breaking, unloading and restarting.
+
+## Known limits
+
+- After a crash, chunks can be as old as their last save, each on its own. A line across chunks can then have gained or
+  lost what moved between two saves. A normal stop saves everything. The base game's containers behave the same.
+- `/setblock ... destroy` gives a coil without its contents, because the game does not ask for them there.
+- Changing a coil's data by command does not wake a line that rests.
+- The item does not show how full it is.
