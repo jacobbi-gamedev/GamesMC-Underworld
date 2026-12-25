@@ -1,0 +1,10 @@
+{
+  "name": "Deliberate failure",
+  "description": "Proves that a broken expectation is reported. This scenario must fail at the step 'a line that never comes'.",
+  "properties": {"level-type": "minecraft:flat"},
+  "steps": [
+    {"name": "Underforge sees the server start", "expect": "^Underforge: server started"},
+    {"name": "a line that never comes", "expect": "^Underforge: this line does not exist", "timeout": 3},
+    {"name": "a step after the failure", "send": "list"}
+  ]
+}

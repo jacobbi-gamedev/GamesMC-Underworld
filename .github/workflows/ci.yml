@@ -56,6 +56,19 @@ jobs:
       - name: Content is valid and its Rust tables are up to date
         run: python scripts/content.py generate --check
 
+  # Only the runner, with a stand-in for the game: the real game needs private files (docs/development/game-tests.md).
+  game-runner:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Game test runner tests
+        run: python -m unittest discover -s tests/game
+
   rust:
     strategy:
       fail-fast: false
@@ -101,7 +114,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [consistency, orchestration, content, rust]
+    needs: [consistency, orchestration, content, game-runner, rust]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
