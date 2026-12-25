@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T05:37:33Z",
   "generation": 1,
   "issue": 54,
-  "next_action": "complete the task after PR #75 merges",
-  "nonce": "bd6251cb6cb5423ea6f59d023d2ee7b4",
+  "next_action": "",
+  "nonce": "1aa8218b72fa4a8f9fcbe3eceb2e626e",
   "pr": 75,
   "previous_branch": null,
   "progress": "Pushed SDK-only native staging with content at 798d5d4.",
   "renewed_at": "2026-12-25T01:37:33Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "Pinned ee172b7 cargo-horizon-mod check passed (27 API items). Compiled the staged adapter against source-built mod_api. Verified api selection against Route::of with a probe using the pinned SDK source validator and changes_game. Staging 11 passed, Windows symlink creation skipped. Rust fmt, clippy -D warnings, 50 workspace tests, release build, check-repo, 39 orchestration, 102 content and 7 quest tests passed. Both generators current."
 }
