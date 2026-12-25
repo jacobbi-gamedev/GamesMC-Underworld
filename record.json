@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T17:46:35Z",
   "generation": 1,
   "issue": 35,
-  "next_action": "complete the task after PR #98 merges",
-  "nonce": "6fb46c3be26d4733b00c4861f2b1a23f",
+  "next_action": "",
+  "nonce": "06b8dc49788942ffa74d92d8b5a96679",
   "pr": 98,
   "previous_branch": null,
   "progress": "In work in the worktree",
   "renewed_at": "2026-12-25T13:46:35Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "On main with #30 and #93, Windows 11:\n\n- Real game, on a package identical to this code: 21 scenarios that must pass do, and `deliberate-failure` fails as intended. New: `two-clients`, `client-input`, `frozen-time`\n- Before the fixes `client-input` failed at \"a spectator makes nothing\", and `frozen-time` counted 280 beats instead of 40\n- Rust fmt, clippy and workspace tests; adapter, content, staging, quests, mods and game runner tests; `content.py generate --check`; progression; `check-repo`: pass\n- Not run on this version: `second-machine`, which needs its own package"
 }
