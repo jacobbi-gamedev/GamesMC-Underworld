@@ -79,9 +79,7 @@ entity spawning, fluid behavior, WASM callbacks and durable transfers.
 
 | Question | Backlog task that answers it |
 | --- | --- |
-| Do custom dimensions and terrain work in the game? Source says yes, with terrain code in native mods only ([evidence](docs/api/horizon-worldgen.md)) | "Try the underground world generator in the game and on a server" |
 | Does the staged adapter load with the matching SDK? | #54 and #16 |
-| How many ticking block entities can Horizon sustain? | "Measure the cost of ticking many block entities" |
 | Which licence covers original work? | Owner decision under [ADR 0005](docs/decisions/0005-licensing.md) |
 
 ## Risks
@@ -89,7 +87,6 @@ entity spawning, fluid behavior, WASM callbacks and durable transfers.
 | Risk | Effect | Response |
 | --- | --- | --- |
 | Native API changes with any Horizon build | Mods stop compiling | Pin one build; keep bindings thin; check packages with `fits` on a schedule |
-| Our world generator fails in the game or on a server | The underground world needs another approach | Run the trial, then use the fallback in [ADR 0008](docs/decisions/0008-underground-world-generation.md) |
 | World fluids use water-based simulation | Custom movement may require engine work | Keep reactions in machines and test placement and flow separately |
 | Engine patches | Lasting maintenance and licence duties | Prefer upstream; record the cost of each patch in an ADR |
 | Native mods are unsandboxed code | Players must trust us fully | Keep source public and builds traceable; compare with WASM in the ADR |

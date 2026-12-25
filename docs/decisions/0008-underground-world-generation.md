@@ -1,8 +1,8 @@
 # 0008: Generate the underground as the Overworld of our own world preset
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-24
-- Task: #8
+- Task: #8, trial in #50
 
 ## Context
 
@@ -10,8 +10,8 @@ The game starts in a small space deep underground, surrounded by rock. We need f
 the same result for the same seed, and support for dedicated servers.
 
 [Horizon's world generation](../api/horizon-worldgen.md) allows this in several ways at revision `ee172b7`. Only native
-mods can generate terrain from code. That page is based on reading source; a probe mod with this design compiles but
-**has not been run in the game**. This record stays Proposed until the trial in [#50](https://github.com/jacobbi-gamedev/gamesmc-underworld/issues/50) is done.
+mods can generate terrain from code. A probe mod with this design ran in the game on 2026-12-25, on a dedicated server and
+in single player ([results](../api/horizon-worldgen.md#trial-in-the-game)). The trial confirmed the design and added point 7.
 
 ## Decision
 
@@ -26,10 +26,13 @@ mods can generate terrain from code. That page is based on reading source; a pro
    The generator never depends on progress.
 6. ModCore warns clearly when a world's Overworld does not use our generator, because a mistyped `level-type` silently
    gives a normal world.
+7. The mod sets the position itself in the join and respawn hooks for a player without a spawn point of their own. The
+   ceiling and world spawn are enough only until somebody digs near y=64 above the room.
 
-## What the trial decides
+## What the trial decided
 
-Each check runs in single player and on a dedicated server.
+The first row happened, and part of the third once a hole was dug above the room, so the decision stands with point 7.
+The page above lists what was not tested. The table was written before the trial.
 
 | Result | Consequence |
 | --- | --- |
@@ -58,6 +61,7 @@ hooks send players there. Point 2 keeps this change small.
 
 - Normal worlds are not affected, and spawn and respawn stay in one main level.
 - World generation depends on native code pinned to one Horizon build.
+- The game shows its warning about experimental settings when a player creates this world.
 - Players must choose the world type, and server owners must set `level-type` before the first start.
 - Worlds depend on the mod: the docs say they do not open without it. Changing the generator later leaves seams between
   old and new chunks.

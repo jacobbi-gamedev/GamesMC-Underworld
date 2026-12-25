@@ -11,7 +11,7 @@ transactions, menus and typed payloads at [the SDK pin](../development/horizon-t
 `ee172b7b26ebc080a62d0914363e5e3c4de68c84`. The [world generation audit](../api/horizon-worldgen.md)
 found that WASM can select an existing generator but cannot register the terrain
 callback proposed in [ADR 0008](0008-underground-world-generation.md). Its game trial
-is still pending. The [storage planner](../../storage/src/lib.rs) already runs without
+succeeded in #50. The [storage planner](../../storage/src/lib.rs) already runs without
 Horizon. The rest of the layout below is a target.
 
 ## Decision
