@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T14:43:12Z",
   "generation": 1,
   "issue": 31,
-  "next_action": "complete the task after PR #95 merges",
-  "nonce": "f3344b75d3654020848b1f1b1c0fe392",
+  "next_action": "",
+  "nonce": "628fcc0ed4194fdbbdcc9192cc2fcd90",
   "pr": 95,
   "previous_branch": null,
   "progress": "Machine framework in work in the worktree",
   "renewed_at": "2026-12-25T10:43:12Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "- Real game, Windows 11, on a package identical to this code: all 14 scenarios that must pass do, and `deliberate-failure` fails as intended\n- `machine-at-work`: chunks unloaded and server restarted in the middle of the work; exactly six lights for exactly 2400 beats; running dry, a full output, hoppers, sides, data of a newer version\n- `machine-and-players`: making and placing a beater, two players who click the same product, breaking a machine at work\n- `second-machine`: a machine made of files alone\n- Rust fmt, clippy and workspace tests; adapter, content, staging, quests, mods and game runner tests; `content.py generate --check`; progression; `check-repo`: pass. Two symlink tests are skipped on this Windows computer"
 }
