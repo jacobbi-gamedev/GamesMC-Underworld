@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T09:51:59Z",
   "generation": 1,
   "issue": 53,
-  "next_action": "complete the task after PR #85 merges",
-  "nonce": "ac9cf4706cec4f74a7a8db379d6010e8",
+  "next_action": "",
+  "nonce": "c5c8d66546d74fbcbf9291934168508b",
   "pr": 85,
   "previous_branch": null,
   "progress": "Subagent at work",
   "renewed_at": "2026-12-25T05:51:59Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "Windows, real game on a dedicated server, final build: `bay-by-hand`, `bay-by-treadle`, `bay-by-cord`, `bay-race` (two clients), `bay-safety`, `first-chain`, `chain-loses-nothing`, `underground-start`, `underforge-starts` pass. One screenshot of a bay.\n\nCode: workspace tests, clippy, fmt, content, quests, staging and mods (1 skipped each), `content.py generate --check`, `progression.py`, `check-repo`: pass.\n\nBy the author, not repeated: restarts and kills at each step, mixed old and new save files, a refund that waits while the bay is unloaded, a save of a newer version; FakeHost adapter tests, game runner and orchestration tests, `horizon-mod check`."
 }
