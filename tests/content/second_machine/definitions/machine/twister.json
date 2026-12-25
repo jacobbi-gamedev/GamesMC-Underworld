@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "slots": { "input": 1, "output": 2 },
+  "energy": { "capacity": 60, "per_tick": 3 },
+  "sides": { "front": "output", "left": "input", "bottom": "energy" }
+}

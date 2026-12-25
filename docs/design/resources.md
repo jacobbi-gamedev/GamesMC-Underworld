@@ -82,6 +82,8 @@ Time is in seconds of game time. "Hand" is the assumed length of one action, use
 | `bar 1` | 2 | `tang 4`, `grit 2` | treadle | 6 |
 | `strand 1` | 2 | `lull 4`, `fibre 2` | cord | 6 |
 
+The [beater](machines.md#the-first-machine) also makes `light 1`, for the same price and with power.
+
 Reasons for the main choices:
 
 - **Rough screen and bed cost only fibre**, so grit and food can always be started again from nothing.
@@ -100,7 +102,7 @@ Reasons for the main choices:
 | 0 Hand | Reed and heel | Wedge, first grit, food |
 | 1 Fittings | Fibre and grit | Light, return routes, braced bays, treadle or cord |
 | 2 Fine work | A bench and close mesh in the second layer | Bars for industry, strands for magic |
-| 3 Powered | Fibre and grit for the [first power line](power.md#recipes); the rest is not designed here | See [Interfaces](#interfaces) |
+| 3 Powered | Fibre and grit for the [first power line](power.md#recipes) and the [first machine](machines.md); the rest is not designed here | See [Interfaces](#interfaces) |
 
 ## No dead ends
 
@@ -214,7 +216,7 @@ These fix only what other designs can rely on.
 
 | For | Can rely on | Must keep |
 | --- | --- | --- |
-| Industry (#28, #31) | `bar` as its metal; machines may make hum; the [first power line](power.md) | First tier needs no lull. The first bar takes 4 minutes of one mesh in loud rock, kept loud by two strokes |
+| Industry (#28, #31) | `bar` as its metal; machines may make hum; the [first power line](power.md) and the [machine framework](machines.md) | First tier needs no lull. The first bar takes 4 minutes of one mesh in loud rock, kept loud by two strokes |
 | Magic (#19) | `strand` and still rock | First tier needs no tang. The first strand takes 4 minutes of one mesh in still rock |
 | [Creatures](creatures.md) (#18) | Nap as feed; loud and still rock as conditions | May add a source of any resource, with a limit and a period, but never the only one |
 | Fluids (#30) | Nothing yet | A first liquid needs a renewable source hung on rock, from tier 1 or 2 items |

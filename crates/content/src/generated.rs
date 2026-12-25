@@ -2,12 +2,16 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "42d68185fa6983bbabed0d0e8e060e73d3f4eed1f63fbbff8730cc867ae8ef98";
+pub static FINGERPRINT: &str = "67a0b8db9a35a6ab474fcac5932cdc29bf645e0796e8facdbdd3f80ac476e0b3";
 
 pub static BLOCKS: &[Block] = &[
     Block {
         id: "underforge:anchor",
         item: false,
+    },
+    Block {
+        id: "underforge:beater",
+        item: true,
     },
     Block {
         id: "underforge:bowed_leaf",
@@ -85,21 +89,44 @@ pub static ITEMS: &[&str] = &[
     "underforge:wedge",
 ];
 
-pub static MACHINES: &[Machine] = &[Machine {
-    id: "underforge:heel",
-    in_room: true,
-    slots: None,
-    energy: None,
-    sides: Sides {
-        front: Side::None,
-        back: Side::None,
-        left: Side::None,
-        right: Side::None,
-        top: Side::None,
-        bottom: Side::None,
+pub static MACHINES: &[Machine] = &[
+    Machine {
+        id: "underforge:beater",
+        in_room: false,
+        slots: Some(Slots {
+            input: 2,
+            output: 1,
+        }),
+        energy: Some(Energy {
+            capacity: 400,
+            per_tick: 2,
+        }),
+        sides: Sides {
+            front: Side::None,
+            back: Side::Energy,
+            left: Side::Energy,
+            right: Side::Energy,
+            top: Side::Input,
+            bottom: Side::Output,
+        },
+        behaviour: None,
     },
-    behaviour: None,
-}];
+    Machine {
+        id: "underforge:heel",
+        in_room: true,
+        slots: None,
+        energy: None,
+        sides: Sides {
+            front: Side::None,
+            back: Side::None,
+            left: Side::None,
+            right: Side::None,
+            top: Side::None,
+            bottom: Side::None,
+        },
+        behaviour: None,
+    },
+];
 
 pub static SOURCES: &[Source] = &[
     Source {

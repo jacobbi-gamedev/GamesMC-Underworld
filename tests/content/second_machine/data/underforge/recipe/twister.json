@@ -1,0 +1,17 @@
+{
+  "type": "underforge:work",
+  "format": 1,
+  "station": "hand",
+  "tier": 3,
+  "inputs": [
+    {
+      "id": "underforge:fibre",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "underforge:twister",
+    "count": 1
+  },
+  "time": 20
+}

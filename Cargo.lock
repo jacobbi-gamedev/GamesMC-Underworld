@@ -14,6 +14,10 @@ name = "underforge-expansion"
 version = "0.1.0"
 
 [[package]]
+name = "underforge-machines"
+version = "0.1.0"
+
+[[package]]
 name = "underforge-modcore"
 version = "0.1.0"
 
