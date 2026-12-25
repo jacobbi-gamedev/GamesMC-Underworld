@@ -22,6 +22,7 @@ does not skip the second layer. Nothing in the game gives tang yet, so such a ma
 costs the whole set of industry tools of tier 1 instead, and it gives nothing that hands cannot make, at the same
 price. It saves attention, not material, so nobody gets ahead with it. Machines that make something new must wait for
 `bar`, and once `bar` exists, the beater should ask for one too. Forging `bar` at the beater then takes one recipe file.
+The [second machines](second-machines.md) plan both.
 
 ## Rules
 

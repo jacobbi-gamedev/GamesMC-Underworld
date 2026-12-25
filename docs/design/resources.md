@@ -102,7 +102,7 @@ Reasons for the main choices:
 | 0 Hand | Reed and heel | Wedge, first grit, food |
 | 1 Fittings | Fibre and grit | Light, return routes, braced bays, treadle or cord |
 | 2 Fine work | A bench and close mesh in the second layer | Bars for industry, strands for magic |
-| 3 Powered | Fibre and grit for the [first power line](power.md#recipes) and the [first machine](machines.md); the rest is not designed here | See [Interfaces](#interfaces) |
+| 3 Powered | Fibre and grit for the [first power line](power.md#recipes) and the [first machine](machines.md); bars for the [second machines](second-machines.md) | See [Interfaces](#interfaces) |
 
 ## No dead ends
 
@@ -232,7 +232,7 @@ These fix only what other designs can rely on.
 | Magic (#19) | `strand` and still rock | First tier needs no tang. The first strand takes 4 minutes of one mesh in still rock |
 | [Creatures](creatures.md) (#18) | Nap as feed; loud and still rock as conditions | May add a source of any resource, with a limit and a period, but never the only one |
 | Fluids (#30) | [Dew and brine](power.md#fluid-lines) | Wall pumps use fibre and grit. Each fluid has its own pipes and tanks |
-| Powered tier | `bar` and `strand` | Raise speed or reach, never yield from a circle of recipes; keep `Holds` and `site_full` or replace them openly |
+| [Powered tier](second-machines.md) | `bar` and `strand` | Raise speed or reach, never yield from a circle of recipes; keep `Holds` and `site_full` or replace them openly |
 | Data (#14, #22, #27) | The tables under Numbers | #27 needs only tiers 0 and 1: reed, screen, grit, brace |
 | Checks (#32) | The same tables | Tests should read the data, not copy the numbers |
 
@@ -240,6 +240,7 @@ These fix only what other designs can rely on.
 
 - Is stroking the reed about 115 times pleasant? If not, let one held action give several strokes before changing costs.
 - Should fibre have a faster source once machines run? Nap gives only 30 fibre an hour for each bed.
+  The [comb](second-machines.md) is the proposed answer.
 - Can players tell loud from still rock at a glance, and by sound and text as well?
 - Does cutting with an empty hand weaken the first wedge too much? #26 and #53 must allow it for this design to hold.
 - Does the host apply the usual hunger rules in our world, and can creatures appear in dark cuttings? Test with #50.
