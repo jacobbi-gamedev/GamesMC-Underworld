@@ -2,10 +2,13 @@
 //! Every hook leaves a world alone unless its Overworld uses our generator.
 use super::terrain::{self, Cell, Terrain};
 use mod_api::{
-    BlockKey, BlockPos, BreakBlockEvent, ChunkAccess, ChunkGenerator, CreateSpawnPositionEvent,
-    EntityPlaceEvent, ExplosionDetonateEvent, Flow, Host, LevelDimension, Placement,
-    PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, Registrar, ServerHost,
+    BlockKey, BlockPos, BreakBlockEvent, ChunkAccess, ChunkGenerator, Compound,
+    CreateSpawnPositionEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow, Host, LevelDimension,
+    Placement, PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, Registrar, ServerHost, Tag,
+    TicketController,
 };
+use std::collections::BTreeMap;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 pub const OVERWORLD: &str = "minecraft:overworld";
 const GENERATOR: &str = "underforge:underground";
@@ -121,7 +124,96 @@ pub fn place_joining_player(host: &dyn ServerHost, event: &mut PlayerSpawnLocati
     }
 }
 
-/// The same for a respawn, unless the player has a bed, an anchor or a set spawn point that still works.
+/// Keeps the chunks around an arriving player loaded until they are in the world.
+///
+/// Horizon places the player once all of these chunks are loaded in the same tick, but keeps only
+/// those near the ones still missing. The others are unloaded and made or read again, which can go
+/// on for minutes when chunks take as long as ours.
+pub struct Arrivals {
+    tickets: TicketController,
+    /// The middle chunk of each square and the ticks that it is still held.
+    held: Mutex<BTreeMap<[i32; 2], u32>>,
+}
+
+/// Horizon waits for the chunks up to this far from the one the player arrives in.
+const ARRIVAL_REACH: i32 = 3;
+/// Five minutes. A join takes seconds, but no event tells of a player who gives up during one.
+const ARRIVAL_TICKS: u32 = 5 * 60 * 20;
+
+impl Arrivals {
+    pub fn register(registrar: &mut dyn Registrar) -> Self {
+        Self {
+            tickets: registrar.register_ticket_controller("arrivals", false),
+            held: Mutex::default(),
+        }
+    }
+
+    pub fn player_joins(&self, host: &mut dyn ServerHost, player: u128) {
+        let Some(level) = host.level(OVERWORLD).filter(|_| is_ours(host)) else {
+            return;
+        };
+        let middle = match host.offline_player_data(player) {
+            Some(data) => saved_chunk(&data),
+            None => {
+                let spawn = level.respawn_data(host);
+                let [x, _, z] = spawn.map_or(terrain::LANDING, |spawn| spawn.pos);
+                Some([x >> 4, z >> 4])
+            }
+        };
+        if let Some(middle) = middle {
+            // Again even if it is held: another world may have been opened since.
+            self.set(host, middle, true);
+            self.held().insert(middle, ARRIVAL_TICKS);
+        }
+    }
+
+    pub fn tick(&self, host: &mut dyn ServerHost) {
+        self.held().retain(|&middle, ticks| {
+            *ticks -= 1;
+            if *ticks == 0 {
+                self.set(host, middle, false);
+            }
+            *ticks > 0
+        });
+    }
+
+    fn held(&self) -> MutexGuard<'_, BTreeMap<[i32; 2], u32>> {
+        self.held.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn set(&self, host: &mut dyn ServerHost, [x, z]: [i32; 2], loaded: bool) {
+        let Some(level) = host.level(OVERWORLD) else {
+            return;
+        };
+        // Squares can overlap, so each has tickets of its own.
+        let square = u128::from(x as u32) << 32 | u128::from(z as u32);
+        for dz in -ARRIVAL_REACH..=ARRIVAL_REACH {
+            for dx in -ARRIVAL_REACH..=ARRIVAL_REACH {
+                if let Some(chunk) = level.chunk_ref(host, [x + dx, z + dz]) {
+                    chunk.set_transient_forced(host, self.tickets, square, loaded, false);
+                }
+            }
+        }
+    }
+}
+
+/// The chunk in which a returning player left the Overworld, from their saved file.
+fn saved_chunk(data: &Compound) -> Option<[i32; 2]> {
+    match data.get(&"Dimension".into())? {
+        Tag::String(dimension) if *dimension == OVERWORLD.into() => {}
+        _ => return None,
+    }
+    let Tag::List(pos) = data.get(&"Pos".into())? else {
+        return None;
+    };
+    let chunk = |axis: usize| match pos.get(axis)? {
+        Tag::Double(bits) => Some(f64::from_bits(*bits).floor() as i32 >> 4),
+        _ => None,
+    };
+    Some([chunk(0)?, chunk(2)?])
+}
+
+/// The landing for a respawn too, unless the player has a bed, an anchor or a set spawn point that still works.
 pub fn place_respawning_player(host: &dyn Host, event: &mut PlayerRespawnPositionEvent<'_>) {
     let homeless =
         event.missing_respawn_block || matches!(event.player.respawn_config(host), Some(None));
@@ -159,5 +251,24 @@ pub fn keep_from_placing(host: &dyn Host, event: &EntityPlaceEvent) -> Flow {
 pub fn keep_from_exploding(host: &dyn Host, event: &mut ExplosionDetonateEvent<'_>) {
     if event.dimension == OVERWORLD && is_ours(host) {
         event.blocks.retain(|&pos| !terrain::is_protected(pos));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_place_in_the_overworld_is_a_saved_chunk() {
+        let saved = |dimension: &str| {
+            let pos = [-0.5, 32.0, 3000.0].map(|v: f64| Tag::Double(v.to_bits()));
+            Compound::from([
+                ("Dimension".into(), Tag::String(dimension.into())),
+                ("Pos".into(), Tag::List(pos.into())),
+            ])
+        };
+        assert_eq!(saved_chunk(&saved(OVERWORLD)), Some([-1, 187]));
+        assert_eq!(saved_chunk(&saved("minecraft:the_nether")), None);
+        assert_eq!(saved_chunk(&Compound::new()), None);
     }
 }

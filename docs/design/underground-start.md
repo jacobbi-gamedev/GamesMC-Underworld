@@ -137,6 +137,8 @@ Where this page was silent, the simplest choice was taken:
   [content format](../api/content-format.md#in-the-game).
 - Four of our lights sit in the ceiling at x and z 2 or -2. The darkest block of the room has light 4.
   Unlit rock keeps a [faint rest of light](visual-identity.md#light), only in the picture.
+- While a player joins, the mod keeps the chunks around their place loaded,
+  [or the join could stall](../api/horizon-worldgen.md#waiting-for-an-arriving-players-chunks).
 - A pocket is a diamond of 75 blocks, three high. Its middle is 16 to 21 blocks out in both x and z and up to 12 above
   the ceiling or below the floor, so one straight stair reaches it. Only the pockets depend on the seed.
 - The biome is `minecraft:the_void`, which spawns no mobs. Their drops would be items from outside the resource loop.

@@ -1,0 +1,10 @@
+{
+  "name": "A player joins a new underground world",
+  "description": "Run it many times in a row: a join that has to wait for its chunks to be made again fails only now and then.",
+  "properties": {"level-type": "underforge:underground"},
+  "steps": [
+    {"name": "the world is ours", "expect": "^Underforge: the Overworld is underground"},
+    {"name": "the player joins", "join": "Tester"},
+    {"name": "on the landing", "send": "data get entity Tester Pos", "expect": "\\[0\\.5d, 32\\.0d, 0\\.5d\\]"}
+  ]
+}
