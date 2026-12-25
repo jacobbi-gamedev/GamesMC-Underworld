@@ -1,6 +1,8 @@
 {
   "agent": "astra",
-  "blockers": [],
+  "blockers": [
+    "Awaiting project direction after port trials."
+  ],
   "branch": "agent/astra/issue-114-audit-horizon-ports-for-three-original-u",
   "claim_id": "bd88ef516e5e46e7a9e1410539d71148",
   "claimed_at": "2026-12-25T16:01:06Z",
@@ -8,12 +10,13 @@
   "generation": 1,
   "issue": 114,
   "next_action": "",
-  "nonce": "4747d5888972424c86a46f3f48b2e0ee",
+  "nonce": "6b46bfc0a19f4aa4acd54058950a5c25",
   "pr": null,
   "previous_branch": null,
   "progress": "",
+  "reason": "Paused pending owner trials of Horizon ports",
   "renewed_at": "2026-12-25T16:01:06Z",
   "schema": 1,
-  "state": "active",
+  "state": "released",
   "tests": ""
 }
