@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-110-let-machines-drink-from-a-fluid-line",
+  "claim_id": "a5a450dd1e6e4fddb5dc833c527bada3",
+  "claimed_at": "2026-12-25T14:22:35Z",
+  "expires_at": "2026-12-25T18:22:35Z",
+  "generation": 1,
+  "issue": 110,
+  "next_action": "",
+  "nonce": "d98fe57401fd42a98186ecde0742a8bd",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T14:22:35Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
