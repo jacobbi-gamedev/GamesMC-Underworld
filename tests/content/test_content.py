@@ -12,6 +12,7 @@ from sample import (ASSETS, BLOCK, ITEM, LANG, LOOT, MACHINE, MENU, RECIPE, RULE
                     encode, page_examples, recipe, sample, write)
 
 import content
+import content_art
 
 SCREEN, MESH, REED, BENCH = f"{SOURCE}/screen.json", f"{RECIPE}/close_mesh.json", f"{SOURCE}/reed.json", f"{MACHINE}/bench.json"
 
@@ -228,6 +229,15 @@ class V03Fields(Case):
         self.files[nap]["components"] = {"food": {}, "!minecraft:food": 1, "minecraft:max_stack_size": 5}
         self.broken(("V3", nap, "components.food"), ("V3", nap, 'components["!minecraft:food"]'),
                     ("V3", nap, 'components["minecraft:max_stack_size"]'))
+
+    def test_old_loot_condition(self):
+        pool = self.files[f"{LOOT}/light.json"]["pools"][0]
+        survives = {"type": "minecraft:survives_explosion"}
+        pool["condition"] = pool["entries"][0]["condition"] = survives
+        self.valid()
+        pool["conditions"] = pool["entries"][0]["conditions"] = [survives]
+        self.broken(("V3", f"{LOOT}/light.json", "pools[0].conditions", "since 26.4 it is condition"),
+                    ("V3", f"{LOOT}/light.json", "pools[0].entries[0].conditions"))
 
     def test_menu(self):
         menu = f"{MENU}/bench.json"
@@ -735,7 +745,7 @@ class Generate(Case):
         add_item(self.files, "a_tool")
         self.files[f"{TOOL}/a_tool.json"] = {"format": 1}
         text = self.text()
-        for table, count in (("MACHINES", 2), ("SOURCES", 4), ("TOOLS", 2)):
+        for table, count in (("BLOCKS", 8), ("MACHINES", 2), ("SOURCES", 4), ("TOOLS", 2)):
             rows = re.findall(r'^        id: "(.*)"', text.split(f"static {table}")[1].split("\n];")[0], re.M)
             self.assertEqual(len(rows), count)
             self.assertEqual(rows, sorted(rows))
@@ -759,6 +769,30 @@ class Generate(Case):
         self.files[SCREEN]["period"] = 0
         with self.assertRaises(ValueError):
             self.text()
+
+
+class Shipped(unittest.TestCase):
+    """The content in mods/underforge."""
+
+    def setUp(self):
+        self.content = content.Content(content.read_files(content.CONTENT))
+
+    def test_valid(self):
+        self.assertEqual([str(p) for p in self.content.problems], [])
+        self.assertIn("underforge:light", self.content.block)
+        self.assertIn("underforge:nap", self.content.item)
+
+    def test_page_shows_the_files_that_ship(self):
+        for path, example in page_examples().items():
+            if path in self.content.json:
+                self.assertEqual(self.content.json[path], example, path)
+
+    def test_textures_come_from_their_script(self):
+        textures = content.CONTENT / ASSETS / "textures"
+        drawn = content_art.render()
+        self.assertEqual(sorted(drawn), sorted(p.relative_to(textures).as_posix() for p in textures.rglob("*.png")))
+        for name, data in drawn.items():
+            self.assertEqual((textures / name).read_bytes(), data, name)
 
 
 class CommandLine(Case):
@@ -803,6 +837,18 @@ class CommandLine(Case):
             self.assertIn(f"{SCREEN}: not JSON at line 1", text)
             self.assertIn(f"{MESH}: not a JSON object", text)
         self.assertFalse(self.output.exists())
+
+    def test_each_kind_of_mistake_names_its_file_and_field(self):
+        """Unknown field, missing reference and duplicate id, as they appear on the console."""
+        (self.root / SCREEN).write_text(json.dumps(self.files[SCREEN] | {
+            "perod": 600, "gives": {"id": "underforge:grti"}}))
+        write(self.root, {f"{ITEM}/light.json": {"template": "minecraft:stick", "max_stack_size": 64}})
+        code, text = self.run_tool("check")
+        self.assertEqual(code, 1)
+        self.assertEqual(sorted(line for line in text.splitlines() if line.startswith((ITEM, SCREEN))), [
+            f"{ITEM}/light.json: file name: underforge:light is already the item of {BLOCK}/light.json",
+            f"{SCREEN}: gives.id: no item underforge:grti",
+            f"{SCREEN}: perod: unknown field"])
 
     def test_safe_arguments(self):
         self.assertEqual(self.run_tool("generate")[0], 2)

@@ -5,6 +5,9 @@ version = 4
 [[package]]
 name = "underforge-content"
 version = "0.1.0"
+dependencies = [
+ "underforge-modcore",
+]
 
 [[package]]
 name = "underforge-modcore"

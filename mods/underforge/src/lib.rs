@@ -1,48 +1,151 @@
-//! Underforge's native entry point. Staging supplies the ModCore sources.
+//! Underforge's native entry point. Staging supplies the ModCore and content sources.
 #![deny(unsafe_code)]
 
 pub mod content;
 pub mod modcore;
 
+use content::{
+    generated::FINGERPRINT,
+    loader::{Kind, Tables},
+};
 use mod_api::{Hooks, Registrar, RegistrationContext, ServerHost, ServerStartedEvent};
-use modcore::{Catalog, Definition, Id, Key, Name, Origin, Registry};
+use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
+use std::sync::OnceLock;
 
+/// Everything that `mods/underforge/` defines and that can be used.
 #[derive(Default)]
-struct Underforge;
+struct Underforge {
+    catalog: OnceLock<Catalog<()>>,
+}
 
+// The SDK gives native mods no `log` crate; standard error reaches the game's output.
 #[mod_api::horizon_mod]
 impl Hooks for Underforge {
     fn register(&self, _: &mut dyn Registrar, context: &RegistrationContext) {
-        match smoke_catalog() {
-            // The SDK gives native mods no `log` crate; standard error reaches the game's output.
-            Ok(catalog) => eprintln!(
-                "Underforge: ModCore registered {} definition(s)",
-                catalog.len()
-            ),
-            Err(error) => context.refuse(&format!("Underforge registry failed: {error}")),
+        match load(&[("content", Tables::GENERATED)]) {
+            Ok((catalog, problems)) => {
+                for problem in problems {
+                    let text = problem.to_string();
+                    eprintln!("Underforge: content skipped: {text}");
+                    context.warn("underforge.warn.skipped", &[&text]);
+                }
+                eprintln!(
+                    "Underforge: loaded {} definition(s), content {FINGERPRINT}",
+                    catalog.len()
+                );
+                let _ = self.catalog.set(catalog);
+            }
+            Err(error) => context.refuse(&format!("Underforge content failed: {error}")),
         }
     }
 
-    fn server_started(&self, _: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
+    fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
         eprintln!("Underforge: server started");
+        // The game reads block and item files itself and drops them all if one is bad.
+        let Some(catalog) = self.catalog.get() else {
+            return;
+        };
+        for kind in [Kind::Block, Kind::Item] {
+            let registry = format!("minecraft:{}", kind.name());
+            let (found, missing): (Vec<_>, Vec<_>) = catalog
+                .iter()
+                .filter(|definition| definition.key.kind.as_str() == kind.name())
+                .map(|definition| definition.key.id.to_string())
+                .partition(|id| host.registry_entry(&registry, id).is_some());
+            eprintln!("Underforge: {registry} has {}", found.join(", "));
+            if !missing.is_empty() {
+                eprintln!("Underforge: {registry} lacks {}", missing.join(", "));
+            }
+        }
     }
 }
 
-// Exercise the shared registry without installing placeholder items in a world.
-fn smoke_catalog() -> Result<Catalog<()>, Box<dyn std::error::Error>> {
-    let namespace = Name::new("underforge")?;
-    let mut registry = Registry::new(namespace.clone());
-    registry.declare(Definition {
-        key: Key {
-            kind: Name::new("feature")?,
-            id: Id::new(namespace.as_str(), "modcore")?,
-        },
-        origin: Origin {
-            feature: Name::new("modcore")?,
-            source: "src/lib.rs".into(),
-        },
-        references: Vec::new(),
-        value: (),
-    });
-    Ok(registry.freeze()?)
+/// Registers what every feature declares in one pass, so that they are checked against each other.
+fn load(features: &[(&str, Tables)]) -> Result<(Catalog<()>, Vec<Problem>), IdError> {
+    let key = |kind: Kind, id: &str| -> Result<Key, IdError> {
+        Ok(Key {
+            kind: Name::new(kind.name())?,
+            id: id.parse::<Id>()?,
+        })
+    };
+    let mut registry = Registry::new(Name::new("underforge")?);
+    for (feature, tables) in features {
+        let feature = Name::new(*feature)?;
+        for declaration in tables.declarations() {
+            registry.declare(Definition {
+                key: key(declaration.kind, declaration.id)?,
+                origin: Origin {
+                    feature: feature.clone(),
+                    source: declaration.file,
+                },
+                references: declaration
+                    .needs
+                    .iter()
+                    .map(|(kind, id)| key(*kind, id))
+                    .collect::<Result<_, _>>()?,
+                value: (),
+            });
+        }
+    }
+    Ok(registry.freeze_usable())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const fn items(items: &'static [&'static str]) -> Tables {
+        Tables {
+            blocks: &[],
+            items,
+            machines: &[],
+            sources: &[],
+            tools: &[],
+        }
+    }
+
+    const INDUSTRY: (&str, Tables) = ("industry", items(&["underforge:press"]));
+    const MAGIC: (&str, Tables) = ("magic", items(&["underforge:focus"]));
+
+    #[test]
+    fn modules_share_one_catalog_in_key_order() {
+        let (forward, problems) = load(&[INDUSTRY, MAGIC]).unwrap();
+        let (reverse, _) = load(&[MAGIC, INDUSTRY]).unwrap();
+        assert!(problems.is_empty());
+        assert!(forward.iter().eq(reverse.iter()));
+        let entries: Vec<_> = forward
+            .iter()
+            .map(|entry| (entry.key.id.to_string(), entry.origin.feature.as_str()))
+            .collect();
+        assert_eq!(
+            entries,
+            [
+                ("underforge:focus".to_string(), "magic"),
+                ("underforge:press".to_string(), "industry"),
+            ]
+        );
+    }
+
+    #[test]
+    fn duplicate_across_modules_reports_both_origins_in_either_order() {
+        let conflict = ("magic", INDUSTRY.1);
+        for features in [[INDUSTRY, conflict], [conflict, INDUSTRY]] {
+            let (catalog, problems) = load(&features).unwrap();
+            assert!(catalog.is_empty());
+            let problems: Vec<_> = problems.iter().map(ToString::to_string).collect();
+            assert_eq!(
+                problems,
+                [
+                    "item underforge:press is defined by both industry (data/underforge/horizon/item/press.json) and magic (data/underforge/horizon/item/press.json)"
+                ]
+            );
+        }
+    }
+
+    #[test]
+    fn the_shipped_content_has_no_problems() {
+        let (catalog, problems) = load(&[("content", Tables::GENERATED)]).unwrap();
+        assert!(problems.is_empty(), "{problems:?}");
+        assert!(!catalog.is_empty());
+    }
 }

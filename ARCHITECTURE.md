@@ -10,7 +10,7 @@ playable mod or engine patch.
 | Part | Purpose |
 | --- | --- |
 | `crates/modcore/` | Validated identifiers and the registry that freezes feature declarations into one catalog |
-| `crates/content/` | Static tables of machines, sources, tools and world rules, generated from [content files](docs/api/content-format.md). Empty until there is content |
+| `crates/content/` | Static tables of machines, sources, tools and world rules, generated from [content files](docs/api/content-format.md), and the list of everything they define for the registry |
 | [Resource networks](crates/networks/README.md) | Connected components and conservative distribution of one resource per graph |
 | `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)) |
 | `scripts/` | Task tool `uf.py` and its PowerShell wrappers ([ADR 0004](docs/decisions/0004-python-orchestration.md)) |

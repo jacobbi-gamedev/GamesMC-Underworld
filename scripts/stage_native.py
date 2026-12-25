@@ -20,6 +20,7 @@ FILES = {
     "crates/content/src/lib.rs": "src/content/mod.rs",
     "crates/content/src/definitions.rs": "src/content/definitions.rs",
     "crates/content/src/generated.rs": "src/content/generated.rs",
+    "crates/content/src/loader.rs": "src/content/loader.rs",
 }
 RESOURCES = {"data": {".json"}, "assets": {".json", ".png"}}
 
@@ -78,7 +79,7 @@ def _validate(target: str, data: bytes) -> None:
         expected = {
             "src/lib.rs": ["content", "modcore"],
             "src/modcore/mod.rs": ["id", "registry"],
-            "src/content/mod.rs": ["definitions", "generated"],
+            "src/content/mod.rs": ["definitions", "generated", "loader"],
         }
         modules = re.findall(r"\bmod\s+(\w+)\s*;", text)
         if sorted(modules) != expected.get(target, []):

@@ -1,0 +1,31 @@
+name: Install the pinned Horizon checker
+description: Compile the CLI from the same commit as the mod SDK
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: rustup toolchain install && rustup target add wasm32-unknown-unknown
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: cli
+      with:
+        path: .horizon/bin/cargo-horizon-mod
+        key: horizon-cli-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/actions/horizon/action.yml', 'rust-toolchain.toml') }}
+    - if: steps.cli.outputs.cache-hit != 'true'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        repository: horizon-rust/horizon
+        ref: ee172b7b26ebc080a62d0914363e5e3c4de68c84
+        path: .horizon/source
+        persist-credentials: false
+    - if: steps.cli.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        CARGO_PROFILE_DEV_DEBUG: 0
+      run: |
+        cargo build --manifest-path .horizon/source/Cargo.toml --locked -p cargo-horizon-mod
+        mkdir -p .horizon/bin
+        cp .horizon/source/target/debug/cargo-horizon-mod .horizon/bin/
+    - shell: bash
+      run: |
+        echo "$GITHUB_WORKSPACE/.horizon/bin" >> "$GITHUB_PATH"
+        echo "RUSTUP_TOOLCHAIN=$(rustup show active-toolchain | cut -d' ' -f1)" >> "$GITHUB_ENV"
