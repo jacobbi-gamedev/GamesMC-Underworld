@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "mount": "underforge:reed",
+  "place": "room",
+  "gives": {
+    "id": "underforge:fibre",
+    "count": 1
+  },
+  "work": "stroke",
+  "period": 60
+}

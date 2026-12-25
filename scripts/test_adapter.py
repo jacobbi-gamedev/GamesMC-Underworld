@@ -35,7 +35,9 @@ def main():
                  + ', features = ["testing"] }\n')
         manifest.write_text(text, encoding="utf-8")
         (project / "tests").mkdir()
-        shutil.copyfile(root / "tests/native/authority.rs", project / "tests/authority.rs")
+        for test in ("authority.rs", "chain.rs"):
+            shutil.copyfile(root / "tests/native" / test, project / "tests" / test)
+        shutil.copytree(root / "tests/content/recipes", project / "tests/recipes")
         subprocess.run(["cargo", "test", "--lib", "--tests"], cwd=project, check=True)
 
 

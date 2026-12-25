@@ -2,26 +2,35 @@
 #![deny(unsafe_code)]
 
 pub mod content;
+pub mod gather;
 pub mod modcore;
+pub mod work;
 
 use content::{
-    generated::FINGERPRINT,
+    generated::{FINGERPRINT, RULES},
     loader::{Kind, Tables},
 };
-use mod_api::{Hooks, Registrar, RegistrationContext, ServerHost, ServerStartedEvent};
+use gather::Gather;
+use mod_api::{
+    BreakBlockEvent, Flow, Hooks, HostSide, MenuClickedEvent, MenuClosedEvent,
+    PlayerBreakSpeedEvent, PlayerLoggedOutEvent, Registrar, RegistrationContext,
+    RightClickItemEvent, ServerHost, ServerStartedEvent, ServerTickEvent, ServerTickPhase,
+};
 use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
+use work::Work;
 
 /// Everything that `mods/underforge/` defines and that can be used.
 #[derive(Default)]
 struct Underforge {
     catalog: OnceLock<Catalog<()>>,
+    chain: OnceLock<(Arc<Gather>, Arc<Work>)>,
 }
 
 // The SDK gives native mods no `log` crate; standard error reaches the game's output.
 #[mod_api::horizon_mod]
 impl Hooks for Underforge {
-    fn register(&self, _: &mut dyn Registrar, context: &RegistrationContext) {
+    fn register(&self, r: &mut dyn Registrar, context: &RegistrationContext) {
         match load(&[("content", Tables::GENERATED)]) {
             Ok((catalog, problems)) => {
                 for problem in problems {
@@ -33,10 +42,70 @@ impl Hooks for Underforge {
                     "Underforge: loaded {} definition(s), content {FINGERPRINT}",
                     catalog.len()
                 );
+                if let Some(rules) = RULES {
+                    let tables = Tables::GENERATED;
+                    let clicks = Arc::default();
+                    let work = Work::register(r, tables, Arc::clone(&clicks));
+                    match Gather::register(r, rules, tables.sources, tables.tools, clicks) {
+                        Ok(gather) => {
+                            let _ = self.chain.set((gather, work));
+                        }
+                        Err(error) => context.refuse(&format!("Underforge sources: {error}")),
+                    }
+                }
                 let _ = self.catalog.set(catalog);
             }
             Err(error) => context.refuse(&format!("Underforge content failed: {error}")),
         }
+    }
+
+    fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
+        if let Some((gather, work)) = self.chain.get()
+            && let ServerTickPhase::ServerTickStart { .. } = event.phase
+        {
+            gather.tick(host);
+            work.tick(host);
+        }
+    }
+
+    fn right_click_item(&self, host: HostSide<'_>, event: &mut RightClickItemEvent<'_>) -> Flow {
+        match (self.chain.get(), host) {
+            (Some((_, work)), HostSide::Server(host)) => work.use_item(host, event),
+            _ => Flow::Continue,
+        }
+    }
+
+    fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent) {
+        if let Some((_, work)) = self.chain.get() {
+            work.click(host, event);
+        }
+    }
+
+    fn menu_closed(&self, _: &mut dyn ServerHost, event: &mut MenuClosedEvent) {
+        if let Some((_, work)) = self.chain.get() {
+            work.close(event.uuid, event.window);
+        }
+    }
+
+    fn player_logged_out(&self, _: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+        if let Some((gather, work)) = self.chain.get() {
+            gather.forget(event.player);
+            work.forget(event.player);
+        }
+    }
+
+    fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
+        match self.chain.get() {
+            Some((gather, _)) => gather.break_block(host, event),
+            None => Flow::Continue,
+        }
+    }
+
+    fn player_break_speed(&self, host: HostSide<'_>, event: &mut PlayerBreakSpeedEvent) -> Flow {
+        if let Some((gather, _)) = self.chain.get() {
+            gather.break_speed(host, event);
+        }
+        Flow::Continue
     }
 
     fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {

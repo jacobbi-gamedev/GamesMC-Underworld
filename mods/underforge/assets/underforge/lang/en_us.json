@@ -1,5 +1,27 @@
 {
+  "block.underforge.heel": "Heel",
   "block.underforge.light": "Light",
+  "block.underforge.reed": "Reed",
+  "block.underforge.rough_screen": "Rough Screen",
+  "block.underforge.screen": "Screen",
+  "item.underforge.fibre": "Fibre",
+  "item.underforge.grit": "Grit",
   "item.underforge.nap": "Nap",
-  "underforge.warn.skipped": "Content skipped: %s"
+  "item.underforge.wedge": "Wedge",
+  "tier.underforge.0": "Hand",
+  "tier.underforge.1": "Fittings",
+  "underforge.source.empty": "Nothing yet. Next in %s s",
+  "underforge.source.full": "Full: took %s \u00d7 %s",
+  "underforge.source.newer": "Made by a newer version of Underforge. Left as it is",
+  "underforge.source.no_room": "No room in your pack",
+  "underforge.source.took": "Took %s \u00d7 %s",
+  "underforge.stroke.empty_hand": "Stroke it with an empty hand",
+  "underforge.stroke.progress": "Keep stroking: %s of %s s",
+  "underforge.warn.skipped": "Content skipped: %s",
+  "underforge.work.done": "Made %s",
+  "underforge.work.hand": "Make by hand",
+  "underforge.work.input": "%s \u00d7 %s",
+  "underforge.work.missing": "You need %s \u00d7 %s and have %s",
+  "underforge.work.progress": "Making %s: %s of %s s",
+  "underforge.work.time": "%s s"
 }

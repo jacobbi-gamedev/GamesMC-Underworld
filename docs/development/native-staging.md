@@ -10,11 +10,11 @@ python -m unittest discover -s tests/staging
 python scripts/stage_native.py ../underforge-stage
 ```
 
-[The staging script](../../scripts/stage_native.py) reads ten allowlisted source and manifest files.
-It copies the two manifests and the adapter from `mods/underforge`. ModCore's
+[The staging script](../../scripts/stage_native.py) reads fourteen allowlisted source and manifest files.
+It copies the two manifests and the adapter's three files from `mods/underforge`. ModCore's
 `lib.rs` becomes `src/modcore/mod.rs` alongside `id.rs` and `registry.rs`.
 The content crate becomes `src/content/mod.rs` with its definitions, generated
-tables and loader. Under `data/underforge/` include JSON, and under `assets/underforge/`
+tables, loader, recipe reader and yield rules. Under `data/underforge/` include JSON, and under `assets/underforge/`
 include JSON and PNG. Preserve their paths and bytes. Use only reviewed project
 resources with [recorded origins](../design/provenance.md).
 All bytes come from the same checkout as the workspace tests. The adapter
@@ -57,6 +57,10 @@ The [server fixture](../../tests/native/authority.rs) uses Horizon FakeHost.
 Only the next sequence from the owner may advance a saved counter. Restoring
 version 1 preserves replay protection. An unknown version must survive
 unchanged and produce no notification.
+
+The [chain fixture](../../tests/native/chain.rs) checks that making and giving items
+never loses or doubles any, that saved sources of another version are not read, and
+that the shared recipe files are judged as in the repository.
 
 The fixture starts after dispatch and uses a single level holder. It does not
 test packet delivery, isolation between holders or crash recovery on a live server.

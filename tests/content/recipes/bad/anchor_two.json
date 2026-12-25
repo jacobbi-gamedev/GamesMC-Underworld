@@ -1,0 +1,17 @@
+{
+  "type": "underforge:work",
+  "format": 1,
+  "station": "anchor",
+  "tier": 1,
+  "inputs": [
+    {
+      "id": "underforge:grit",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "underforge:reed",
+    "count": 2
+  },
+  "time": 80
+}
