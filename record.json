@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-16-load-a-minimal-modcore-mod-in-horizon",
   "claim_id": "dd8eced04b5a425c9a4c389078df545a",
   "claimed_at": "2026-12-24T20:37:42Z",
-  "expires_at": "2026-12-25T04:20:17Z",
+  "expires_at": "2026-12-25T04:51:06Z",
   "generation": 1,
   "issue": 16,
-  "next_action": "After #54 lands, commit the log lines, run horizon-mod check, then the game on Minecraft 26.4.1.",
-  "nonce": "c405ad252f904072b0fce17e59db511b",
+  "next_action": "After #54 lands, commit the log lines and the run guide, and run horizon-mod check.",
+  "nonce": "9f5e0aebe797407cb38f9ec340265aa0",
   "pr": null,
   "previous_branch": null,
-  "progress": "A local draft (astra's unfinished #54 adapter plus two log lines) builds into a native library with the pinned SDK. Nothing is committed yet.",
-  "renewed_at": "2026-12-25T00:20:17Z",
+  "progress": "The draft mod (astra's unfinished #54 adapter plus two log lines) loads in Horizon on Minecraft 26.4.1 in a headless single-player world. The log shows 'Underforge: ModCore registered 1 definition(s)' and 'Underforge: server started'.",
+  "renewed_at": "2026-12-25T00:51:06Z",
   "schema": 1,
   "state": "active",
-  "tests": "cargo horizon-mod build passes on the staged draft. Not run: horizon-mod check, the game."
+  "tests": "cargo horizon-mod build and a headless game run pass. Not run: horizon-mod check, a windowed client, a dedicated server."
 }
