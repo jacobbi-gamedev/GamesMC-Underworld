@@ -5,6 +5,8 @@ from pathlib import Path
 import sample  # noqa: F401, puts scripts/ on the path
 
 import content
+import generate_quests
+import progression
 
 RECIPES = Path(__file__).resolve().parent / "recipes"
 PROBE = "data/underforge/recipe/probe.json"
@@ -15,30 +17,12 @@ class Chain(unittest.TestCase):
         self.content = content.Content(content.read_files(content.CONTENT))
         self.assertEqual([str(p) for p in self.content.problems], [])
 
-    def reach(self):
-        """What a player can have who starts with nothing in a room with its fixtures."""
-        have, changed = set(), True
-        stations = {id for id, m in self.content.machine.items() if m["place"] == "room"} | {"hand"}
-        while changed:
-            changed = False
-            made = [s["gives"].id for s in self.content.source.values()
-                    if (s["place"] == "room" or s["mount"] in have) and all(id in have for _, id in s["needs"])]
-            made += [r["result"].id for r in self.content.recipe.values()
-                     if r["station"] in stations | have and all(s.id in have for s in r["inputs"])]
-            for id in made:
-                if id not in have:
-                    have.add(id)
-                    changed = True
-        return have
-
     def test_everything_in_the_chain_comes_from_an_empty_inventory(self):
-        have = self.reach()
+        quests = generate_quests.load(generate_quests.SOURCE)
+        made = progression.Progression(self.content, progression.DATA.read_bytes(), quests)
+        self.assertEqual([str(p) for p in made.problems], [])
         for id in ("fibre", "wedge", "rough_screen", "grit", "light", "screen"):
-            self.assertIn(f"underforge:{id}", have)
-        for id, recipe in self.content.recipe.items():
-            self.assertIn(recipe["result"].id, have, id)
-        for id, source in self.content.source.items():
-            self.assertIn(source["gives"].id, have, id)
+            self.assertIn(f"underforge:{id}", made.reached)
 
     def test_nothing_but_fibre_is_needed_to_start_again(self):
         """Losing everything must not end the game, so the first tool and screen need only what the reed gives."""

@@ -11,6 +11,7 @@
 | `crates/modcore/` | ModCore: validated identifiers and the shared definition registry |
 | `crates/content/` | Content tables, with the generated file `src/generated.rs` |
 | `scripts/content.py`, `tests/content/` | [Content](../api/content-format.md) check and generator, and its tests |
+| `scripts/progression.py` | [Reachability check](progression.md) and the shortest path to each tier |
 | `scripts/game_test.py`, `tests/game/` | [Runner for tests in the real game](game-tests.md), its scenarios and its own tests |
 | `scripts/content_art.py` | Draws the textures of our blocks and items |
 | `crates/terrain/` | The [start area](../design/underground-start.md) as a function from seed and position to a block |
@@ -48,7 +49,8 @@ python scripts/content.py generate
 It checks [every rule](../api/content-format.md#validation-rules), lists all errors, and writes
 `crates/content/src/generated.rs` if there are none. Commit that file. After a merge conflict in it, generate it again.
 `check` only checks; `generate --check` also fails if the file is out of date, as in CI. Quests have their own tool and are
-skipped here. Test the tool with:
+skipped here. Then run `python scripts/progression.py`: it fails if something [cannot be reached from the start](progression.md).
+Test the tools with:
 
 ```sh
 python -m unittest discover -s tests/content
