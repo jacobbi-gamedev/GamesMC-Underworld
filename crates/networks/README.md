@@ -3,8 +3,9 @@
 Use one `Graph` per exact item variant, fluid or energy unit. Assign each physical
 store a unique node and reserve its capacity for that resource before adding it.
 A relay can have zero capacity. Callers must prevent two graphs from claiming the
-same free space. This library models a snapshot in memory. It does not write game
+same free space. `Graph` models a snapshot in memory. It does not write game
 inventories or handle unloads, permissions, throughput limits or persistence.
+[`Grid`](#networks-of-blocks) keeps one in step with a level.
 
 Joining or cutting a link changes only reachability. Quantities stay on their
 nodes. Call `distribute` explicitly to balance each connected component. For

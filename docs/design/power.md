@@ -31,17 +31,18 @@ code names these blocks.
 
 A catch needs a wall, like a screen, but the game does not check that the wall is rock.
 
-## No recipes yet
-
-The resource design makes `bar` the metal of industry, and `bar` does not exist as content yet. So the three
-blocks have **no recipe** and come from creative mode or commands. A recipe from fibre and grit would let players skip the
-second layer. The task that adds `bar` should add these as first values:
+## Recipes
 
 | Output | Tier | Inputs | Where | Hand |
 | --- | --- | --- | --- | --- |
-| `tie 4` | 3 | `bar 1`, `grit 2` | bench | 4 |
-| `catch 1` | 3 | `bar 2`, `fibre 4`, `grit 4` | bench | 10 |
-| `coil 1` | 3 | `bar 4`, `fibre 8`, `grit 8` | bench | 16 |
+| `tie 4` | 3 | `fibre 2`, `grit 2` | in hand | 4 |
+| `catch 1` | 3 | `fibre 8`, `grit 16` | in hand | 10 |
+| `coil 1` | 3 | `fibre 12`, `grit 24` | in hand | 16 |
+
+The resource design lets industry rely on `bar`, but does not demand it, and asks that a first tier needs no lull. `bar`
+is not in the game yet. So the first line is made from fibre and grit. A catch, a coil and four ties take 42 grit,
+which one rough screen gathers in 42 minutes. A line on its own gives no advantage. **The machines of #31 should need `bar`**, so that power
+does not let players skip the second layer. Once `bar` exists, these recipes can ask for it too.
 
 ## How it works
 
@@ -65,8 +66,10 @@ done since the server started.
 
 ## In the game
 
-[`power-line.json`](../../tests/game/scenarios/power-line.json) checks all of this on a real server except crowded sites and
-explosions. The pure tests cover crowding, and random building, breaking, unloading and restarting.
+[`power-line.json`](../../tests/game/scenarios/power-line.json) checks this on a real server: making, sharing, cutting,
+unloading at rest and at work, a restart, moving a full coil, and a coil of a newer version. An explosion was tried by
+hand and the coil kept its contents. Crowded sites, a save that fails, and random building, breaking, unloading and
+restarting are only covered by the tests of the crate.
 
 ## Known limits
 

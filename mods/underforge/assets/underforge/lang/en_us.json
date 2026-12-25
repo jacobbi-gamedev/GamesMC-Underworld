@@ -19,6 +19,7 @@
   "item.underforge.wedge": "Wedge",
   "tier.underforge.0": "Hand",
   "tier.underforge.1": "Fittings",
+  "tier.underforge.3": "Powered",
   "underforge.power.full": "At rest: nothing on this line has room",
   "underforge.power.line": "%s of %s beats on this line",
   "underforge.power.newer": "Made by a newer version of Underforge. Left as it is",

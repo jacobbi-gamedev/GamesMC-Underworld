@@ -1,6 +1,6 @@
 {
   "name": "A power line works, unloads and survives a restart",
-  "description": "A catch fills two coils through ties across eight chunk borders, far enough apart that the far end really leaves memory. The console sets up each case; a player reads and moves a coil.",
+  "description": "A catch fills two coils through ties across eight chunk borders, far enough apart that the far end really leaves memory. The console sets up each case; a player reads the line, moves a coil and makes the parts.",
   "properties": {"level-type": "minecraft:flat"},
   "steps": [
     {"name": "nine chunks stay loaded", "send": "forceload add 992 1000 1135 1000", "expect": "Marked"},
@@ -63,7 +63,7 @@
     {"name": "the first coil kept its amount", "send": "data get block 1002 -60 1000", "expect": "block data: .*amount: 507L"},
     {"name": "and the second", "send": "data get block 1130 -60 1000", "expect": "block data: .*amount: 506L"},
     {"name": "nothing was made or used", "send": "underforge power", "expect": "overworld: 1 with a store, 0 running; .* made 0$"},
-    {"name": "a player joins", "join": "Tester"},
+    {"name": "a player joins", "join": "Tester", "draw": true},
     {"name": "the player stands in front of a line", "send": "tp Tester 3.5 -60 0.5", "expect": "Teleported"},
     {"name": "a wall there", "send": "setblock 1 -60 3 minecraft:stone", "expect": "Changed the block"},
     {"name": "a catch", "send": "setblock 2 -60 3 underforge:catch[facing=east]", "expect": "Changed the block"},
@@ -92,6 +92,23 @@
     {"name": "next to one that is full", "send": "setblock 4 -60 3 underforge:coil{version:1,amount:24000L}", "expect": "Changed the block"},
     {"name": "the player uses the newer one", "control": ["Tester", "interact", "5", "-60", "3"]},
     {"name": "and reads the answer", "control": ["Tester", "messages"], "expect": "\"actionbar\":\"Made by a newer version"},
-    {"name": "nothing in it changed", "send": "data get block 5 -60 3", "expect": "(?=.*amount: 7L)(?=.*later: 3)(?=.*version: 2)"}
+    {"name": "nothing in it changed", "send": "data get block 5 -60 3", "expect": "(?=.*amount: 7L)(?=.*later: 3)(?=.*version: 2)"},
+    {"name": "the player gets what the parts cost", "send": "clear Tester"},
+    {"name": "some fibre", "send": "give Tester underforge:fibre 22", "expect": "Gave 22"},
+    {"name": "and grit", "send": "give Tester underforge:grit 42", "expect": "Gave 42"},
+    {"name": "the player looks up", "control": ["Tester", "look", "0", "-60"]},
+    {"name": "takes the grit in hand", "control": ["Tester", "select", "underforge:grit"]},
+    {"name": "and uses it", "control": ["Tester", "use-item"]},
+    {"name": "the window offers a catch", "control": ["Tester", "menu"], "expect": "\"slot\":303,\"stack\":\\{\"count\":1,[^}]*\"item\":\"underforge:catch\""},
+    {"name": "the player chooses the catch", "control": ["Tester", "click-slot", "303"]},
+    {"name": "the catch is made", "control": ["Tester", "inventory"], "expect": "\"underforge:catch\":1"},
+    {"name": "the window offers a coil", "control": ["Tester", "menu"], "expect": "\"slot\":304,\"stack\":\\{\"count\":1,[^}]*\"item\":\"underforge:coil\""},
+    {"name": "the player chooses the coil", "control": ["Tester", "click-slot", "304"]},
+    {"name": "the coil is made", "control": ["Tester", "inventory"], "expect": "\"underforge:coil\":1"},
+    {"name": "the window offers a tie", "control": ["Tester", "menu"], "expect": "\"slot\":305,\"stack\":\\{\"count\":4,[^}]*\"item\":\"underforge:tie\""},
+    {"name": "the player chooses the tie", "control": ["Tester", "click-slot", "305"]},
+    {"name": "the tie is made", "control": ["Tester", "inventory"], "expect": "\"underforge:tie\":4"},
+    {"name": "everything is used up", "control": ["Tester", "inventory"], "expect": "\"counts\":\\{\"underforge:catch\":1,\"underforge:coil\":1,\"underforge:tie\":4\\}"},
+    {"name": "the player closes the window", "control": ["Tester", "close"]}
   ]
 }
