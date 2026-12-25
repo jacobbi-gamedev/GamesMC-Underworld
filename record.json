@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T15:50:54Z",
   "generation": 1,
   "issue": 30,
-  "next_action": "complete the task after PR #96 merges",
-  "nonce": "d4a37f9f86bd4e28bbb5cbbf39e15349",
+  "next_action": "",
+  "nonce": "367260035a82437b89b9b9c770f6b1a0",
   "pr": 96,
   "previous_branch": null,
   "progress": "Integrate machine power with isolated fluid lines and check progression",
   "renewed_at": "2026-12-25T11:50:54Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "Repository checks, 39 orchestration tests, workspace fmt, clippy, tests and release build passed. 67 native, 158 content, 32 game runner, 12 staging and 18 mod tests passed, two Windows skips. Rechecked 40 progression tests and progression report after restricting machine power. Built pinned native package. Offscreen singleplayer trials split and rejoined touching lines, picked up and replaced a tank in Survival. Both restarts retained 80 dew and 140 brine, including on the integrated build."
 }
