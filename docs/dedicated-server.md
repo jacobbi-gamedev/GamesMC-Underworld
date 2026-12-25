@@ -11,7 +11,9 @@ The game program is also the server. Server and players use the same program and
 1. [Prepare the game files](development/running-in-game.md#once-prepare-the-game-files) from your own copy of Minecraft.
    This page calls that folder `RESOURCES`. Never pass it on.
 2. [Stage the package](development/native-staging.md) and [build it](development/running-in-game.md#build-and-stage-a-mod).
-   The build leaves a folder `target\horizon-mod\native\ee172b7b26eb\run`.
+   Run `build` and then `run -- --help`. That leaves `target\horizon-mod\underforge.hmod`, our mod as source, and the
+   folder `target\horizon-mod\native\ee172b7b26eb\run`. Note the commit (`git rev-parse HEAD`) and the checksum
+   (`Get-FileHash underforge.hmod`) for your players.
 3. Make an empty folder for the server and put a copy of `run` in it as `game`. Beside it make a folder `server` for the
    world and the settings:
 
@@ -63,8 +65,15 @@ under any name.
 
 ## Players
 
-Each player needs Horizon `ee172b7b26eb`, their own prepared game files and **the same package**, best a copy of your
-`game` folder without anything of yours in it. In that copy, with the address and port of your server:
+**Do not pass on your `game` folder.** It holds Horizon's program, which [we do not
+distribute](decisions/0007-pack-distribution.md); keep it on your computer. Each player builds their own instead:
+
+1. Prepare their own game files, get Horizon at `ee172b7b26eb`, and check out **the commit that you name** of this repository.
+2. Stage and build as in [Install](#install), step 2.
+3. Compare the checksum of `underforge.hmod` with yours. If it differs, the mods differ: do not join. A matching checksum
+   shows that the source is the same, not that it is safe; native code runs with the player's own rights.
+
+Then, in their own `run` folder, with the address and port of your server:
 
 ```powershell
 .\horizon-client.exe --resources RESOURCES --game-dir PLAYER --server ADDRESS:25565 --name NAME
@@ -74,12 +83,12 @@ Each player needs Horizon `ee172b7b26eb`, their own prepared game files and **th
 
 | The player has | What happens |
 | --- | --- |
-| The same package | Joins |
+| The same version of Underforge | Joins |
 | Horizon without Underforge | Refused: "This server needs the mod underforge. Install it or turn it on to join." |
 | Another version of Underforge | Refused: "Your mods don't match this server's. underforge (server 0.1.0, yours 0.1.1)" |
 
 The game compares version numbers, not files. Until there are releases every build is called 0.1.0, so two different builds
-may be let in together and disagree. That was read in Horizon's source and not tried: give everybody the same copy.
+may be let in together and disagree. That was read in Horizon's source and not tried. This is why the checksum matters.
 
 After a lost connection a player joins again and sees what the server has. Machines and lines go on while somebody is near
 them. When the last player has been gone for a minute the whole server pauses; `pause-when-empty-seconds` sets that.
@@ -100,7 +109,7 @@ robocopy server backup-1 /E /XJ /XD .horizon-cache
 
 1. Stop the server and back up.
 2. Put `game` aside and put the new `run` in its place, as a whole. Never mix files of two builds.
-3. Start and look for the two lines above. Give the players the same package.
+3. Start and look for the two lines above. Tell the players the new commit and checksum; each builds again.
 
 If it fails, bring back the old `game` **and** the backup together. A world that a newer version has saved may hold data that
 an older one does not understand. Underforge then leaves such a block alone.
@@ -113,6 +122,7 @@ is missing. Bring the mod back.
 
 ## What was not tried
 
+- The checksum on two computers. Two builds of one commit on the same computer gave the same one
 - Players with accounts (`online-mode=true`), the whitelist with them, and a server that others reach over a network.
   All clients were on the same computer. Nothing here opens a firewall or a router
 - Playing in a normal window: the test clients drew to hidden ones
