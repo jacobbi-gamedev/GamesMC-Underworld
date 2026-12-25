@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-94-add-close-mesh-tang-lull-bars-and-strand",
+  "claim_id": "c59003a702ac4b58860bc1e62968cba1",
+  "claimed_at": "2026-12-25T12:35:22Z",
+  "expires_at": "2026-12-25T16:35:22Z",
+  "generation": 1,
+  "issue": 94,
+  "next_action": "",
+  "nonce": "e15ee648a6a842888a10952edc314c1e",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T12:35:22Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
