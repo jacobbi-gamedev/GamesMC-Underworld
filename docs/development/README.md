@@ -14,6 +14,7 @@
 | `crates/networks/` | [Resource graphs, balancing and conservation](../../crates/networks/README.md) |
 | `storage/` | [Storage index and crafting previews](../../storage/README.md) |
 | `crates/quests/` | [Quest definitions, validation and player saves](../../crates/quests/README.md) |
+| `mods/bench-block-entities/` | [Benchmark mod for block entities](../api/block-entity-cost.md), development only |
 | `docs/orchestration/` | [Protocol](../orchestration/PROTOCOL.md), [recovery](../orchestration/RECOVERY.md), [automation](../orchestration/AUTOMATION.md) |
 | `assets/` | Art and sound, with their [recorded origin](../design/provenance.md) |
 | `docs/design/` | [Visual identity](../design/visual-identity.md), asset records |
@@ -76,6 +77,8 @@ Rules, from [ADR 0009](../decisions/0009-modcore-boundaries.md):
   native mod, where `crate` is a different root. Attributes in `lib.rs` must work on a module too.
 - Inherit the edition from the workspace, because the native mod is a single crate.
 - ModCore returns `Result` instead of panicking. Its `lib.rs` denies `unwrap`, indexing and similar outside tests.
+
+See [running a mod in the game](running-in-game.md) for the steps that work today.
 
 ## Planned game integration
 

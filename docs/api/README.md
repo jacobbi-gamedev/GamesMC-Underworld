@@ -18,7 +18,7 @@ Reference documentation for individual Rust items belongs in doc comments, not h
 ## What comes first
 
 - [Native mod capabilities](horizon-capabilities.md) records the source evidence, tests and remaining gaps.
-- "Measure the cost of ticking many block entities" gives the limits for machines and networks.
+- [Cost of ticking block entities](block-entity-cost.md) gives measured limits for machines and networks.
 
 Track follow-up work in [GitHub Issues](https://github.com/jacobbi-gamedev/gamesmc-underworld/issues).
 
