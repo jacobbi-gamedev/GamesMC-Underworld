@@ -82,6 +82,7 @@ A scenario is a JSON file:
 | `send` | The console command was sent. With `expect`, a line printed after it must match |
 | `join` | The server says that the player joined. The player is a headless client. With `"draw": true` it draws to a hidden window instead, which `click-slot`, `screen` and `screenshot` need; this takes a graphics card |
 | `leave` | The server says that the player left. The client is stopped by force, as in a lost connection |
+| `same` | A list of two or more views shows the same, asked again until it does. A view is `{"control": [PLAYER, ...], "find": REGEX}`, `{"send": COMMAND, "find": REGEX}` or `{"picture": PLAYER, "box": [X, Y, WIDTH, HEIGHT]}`. All `find` need the same named groups; the values of all matches are compared, and the report shows them. A picture needs `"draw": true` and compares every pixel of the box, so stop what moves first, for example with `tick freeze` |
 | `restart` | Always `true`. The server stops as at the end of a run and starts again with the same world. Players are gone and must join again; `expect` and `absent` then see only the new output |
 | `control` | `horizon-ctl` answers without an error. With `expect` it is repeated until the answer matches, so use that for questions only and not for actions. `click-slot` also takes an item id: the runner waits until the open window shows that item and clicks its slot. The client shows the clicked picture as carried until the server corrects it, so ask `inventory` for `"carried":null` too |
 
@@ -110,6 +111,9 @@ the direction before you click; `chain-loses-nothing.json` shows how.
 | [`bay-by-cord.json`](../../tests/game/scenarios/bay-by-cord.json) | Passes: beats from rock, three strips, and a wait for something that hangs |
 | [`bay-race.json`](../../tests/game/scenarios/bay-race.json) | Passes: two players cut, brace and trace the same bay at once |
 | [`bay-safety.json`](../../tests/game/scenarios/bay-safety.json) | Passes: all eight bays are there; anchors stay, TNT opens nothing, a newer cord is refused, a bay without both anchors is plain rock |
+| [`two-clients.json`](../../tests/game/scenarios/two-clients.json) | Passes: two players see the same beater, window and power line as the server has, also after one took something out and the other lost the connection. Takes about four minutes. Needs `--ctl` and a graphics card |
+| [`client-input.json`](../../tests/game/scenarios/client-input.json) | Passes: too far, repeated, late and spectating [input](../design/client-input.md) gains nothing. Takes about four minutes. Needs `--ctl` and a graphics card |
+| [`frozen-time.json`](../../tests/game/scenarios/frozen-time.json) | Passes: a stopped game time makes no power |
 | [`deliberate-failure.json`](../../tests/game/scenarios/deliberate-failure.json) | **Must fail** with exit code 1 at `a line that never comes`. It shows that a broken expectation is reported |
 
 The Windows 11 run on 2026-12-25 with Horizon `ee172b7b26eb` predates the fluid scenario. The other scenarios gave

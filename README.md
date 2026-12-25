@@ -28,6 +28,8 @@ Horizon is an unofficial Rust reimplementation of Minecraft: Java Edition. It ne
 | Instructions for coding agents | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) |
 | Decisions and their reasons | [docs/decisions](docs/decisions/README.md) |
 | Visual identity and asset rules | [docs/design](docs/design/visual-identity.md) |
+| Running a server | [Dedicated server](docs/dedicated-server.md) |
+| What the server checks | [Client input](docs/design/client-input.md) |
 | Development setup | [docs/development](docs/development/README.md) |
 | API documentation | [docs/api](docs/api/README.md) |
 
