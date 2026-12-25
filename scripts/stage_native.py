@@ -14,6 +14,10 @@ FILES = {
     "mods/underforge/Cargo.toml": "Cargo.toml",
     "mods/underforge/horizon-mod.toml": "horizon-mod.toml",
     "mods/underforge/src/lib.rs": "src/lib.rs",
+    "mods/underforge/src/questbook_ui.rs": "src/questbook_ui.rs",
+    "mods/underforge/src/questbook_server.rs": "src/questbook_server.rs",
+    "crates/quests/src/lib.rs": "src/quests/mod.rs",
+    "crates/quests/src/generated.rs": "src/quests/generated.rs",
     "crates/modcore/src/lib.rs": "src/modcore/mod.rs",
     "crates/modcore/src/id.rs": "src/modcore/id.rs",
     "crates/modcore/src/registry.rs": "src/modcore/registry.rs",
@@ -76,7 +80,8 @@ def _validate(target: str, data: bytes) -> None:
         if re.search(r"\binclude(?:_bytes|_str)?\s*!|\bpath\s*=", text):
             raise ValueError(f"external source paths are not allowed in {target}")
         expected = {
-            "src/lib.rs": ["content", "modcore"],
+            "src/lib.rs": ["content", "modcore", "questbook_server", "questbook_ui", "quests"],
+            "src/quests/mod.rs": ["generated"],
             "src/modcore/mod.rs": ["id", "registry"],
             "src/content/mod.rs": ["definitions", "generated"],
         }
