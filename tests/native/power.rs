@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 
 use mod_api::{Compound, Tag};
-use mod_underforge::power::{Saved, carried, read, write};
+use mod_underforge::power::{Beats, Saved, carried, read, write};
 
 #[test]
 fn an_amount_comes_back_and_foreign_fields_stay() {
@@ -59,4 +59,18 @@ fn an_item_carries_the_contents_and_an_empty_store_is_a_plain_item() {
     let mut kept = inside(&newer);
     kept.remove(&"id".into());
     assert_eq!(kept, newer);
+}
+
+#[test]
+fn a_beat_counts_once_for_each_level_even_when_the_time_stands_still() {
+    let mut beats = Beats::default();
+    let mut level = |level, now| beats.is_new(level, now);
+    assert!(!level("a", 39));
+    assert!(level("a", 40));
+    assert!(level("b", 40));
+    assert!(!level("a", 40));
+    assert!(!level("a", 41));
+    assert!(level("a", 60));
+    // An operator may set the time back.
+    assert!(level("a", 40));
 }
