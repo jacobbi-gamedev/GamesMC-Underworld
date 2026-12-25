@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T06:29:33Z",
   "generation": 1,
   "issue": 25,
-  "next_action": "complete the task after PR #81 merges",
-  "nonce": "4135385ff6314f3987fba47d38780981",
+  "next_action": "",
+  "nonce": "c9f4c6bc3e6647c0ac57dcc4e6ffa605",
   "pr": 81,
   "previous_branch": null,
   "progress": "",
   "renewed_at": "2026-12-25T02:29:33Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "Windows, merged with main:\n- Real game: `underforge-starts` passes all 10 steps (exit 0).\n- `tests/game` (30 tests), mods and staging tests (1 skipped each), `content.py generate --check`, `check-repo`: pass.\n\nReal game before the last merge, on a package with the same mod source and data: `deliberate-failure` stops at the intended step (exit 1).\n\nOn the first version of the runner: 30 runner tests on Ubuntu in WSL (1 skipped); building from `--package`; two players; rejoin; Ctrl+Break and a killed runner leave no game process; a panicking mod is reported; orchestration tests pass."
 }
