@@ -94,7 +94,8 @@ Building mods does not depend on this: Horizon compiles native mods against the 
 
 ## Not done
 
-- **The game was not started.** That needs prepared resources, which Horizon makes from a legally owned copy of Minecraft
+- **This source build of the game was not started.** The SDK's prebuilt game was: see
+  [running a mod in the game](running-in-game.md). Starting it needs prepared resources, which Horizon makes from a legally owned copy of Minecraft
   26.4.1, the matching server jar and JDK 25. See
   [Run from a checkout](https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/docs/native-client.md#run-from-a-checkout).
 - The `release` profile, Horizon's own tests, Linux and macOS.
