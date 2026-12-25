@@ -88,8 +88,8 @@ class Rust(unittest.TestCase):
         module = self.folder / "content"
         module.mkdir()
         source = ROOT / "crates/content/src"
-        (module / "mod.rs").write_bytes((source / "lib.rs").read_bytes())
-        (module / "definitions.rs").write_bytes((source / "definitions.rs").read_bytes())
+        for name, target in (("lib", "mod"), ("definitions", "definitions"), ("loader", "loader")):
+            (module / f"{target}.rs").write_bytes((source / f"{name}.rs").read_bytes())
         (module / "generated.rs").write_text(text, encoding="utf-8")
         (self.folder / "main.rs").write_text(
             "#![allow(dead_code, unused_imports)]\nmod content;\nuse content::{definitions::*, generated::*};\nfn main() {\n" + main + "}\n")
@@ -101,6 +101,11 @@ class Rust(unittest.TestCase):
 
     def test_values_and_keyword_ids(self):
         self.build(generated(with_type()), """
+            assert_eq!(ITEMS, ["underforge:fibre", "underforge:grit", "underforge:lull", "underforge:match", "underforge:nap",
+                "underforge:tang", "underforge:wedge"]);
+            assert_eq!(BLOCKS[0], Block { id: "underforge:bench", item: true });
+            assert_eq!(BLOCKS[1], Block { id: "underforge:brace", item: false });
+            assert_eq!(BLOCKS.len(), 9);
             let ids: Vec<_> = MACHINES.iter().map(|m| m.id).collect();
             assert_eq!(ids, ["underforge:bench", "underforge:heel", "underforge:type"]);
             assert_eq!(MACHINES[0].slots, Some(Slots { input: 3, output: 1 }));
@@ -140,7 +145,7 @@ class Rust(unittest.TestCase):
         """)
 
     def test_empty(self):
-        self.build(generated({}), "assert!(MACHINES.is_empty() && SOURCES.is_empty() && TOOLS.is_empty() && RULES.is_none());")
+        self.build(generated({}), "assert!(BLOCKS.is_empty() && ITEMS.is_empty() && MACHINES.is_empty() && SOURCES.is_empty() && TOOLS.is_empty() && RULES.is_none());")
 
     def test_rustfmt_changes_nothing(self):
         for name, files in shapes():

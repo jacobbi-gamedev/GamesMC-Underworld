@@ -1,6 +1,14 @@
 //! The types of the generated tables. Ids are full, such as `underforge:bench`. Time is in ticks,
 //! 20 to a second. The generator has already checked every limit named here.
 
+/// A block that a Horizon file defines. The game reads the rest of that file itself.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Block {
+    pub id: &'static str,
+    /// Whether it has an item, which then has the same id.
+    pub item: bool,
+}
+
 /// A block where recipes are worked. Its id is the block's id.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Machine {
@@ -68,6 +76,29 @@ pub struct Source {
     pub min_distance: u16,
     /// Items a player must also have to use it. Only the reachability check reads this.
     pub needs: &'static [&'static str],
+}
+
+impl Source {
+    /// Ticks for one product when the site holds `mounts` mounts. `site_full` comes from [`Rules`].
+    /// `None` if `site_full` is 0 or the result does not fit.
+    pub fn period_at(&self, mounts: u32, loud: bool, site_full: u32) -> Option<u64> {
+        let (num, den) = match loud {
+            true => (self.loud_period.num, self.loud_period.den),
+            false => (1, 1),
+        };
+        let long = u128::from(self.period) * u128::from(mounts.max(site_full)) * u128::from(num);
+        let ticks = long.checked_div(u128::from(den) * u128::from(site_full))?;
+        ticks.try_into().ok()
+    }
+}
+
+/// Progress towards a product after its period changes, rounded down. Count finished products
+/// first, so that `elapsed` is below `old_period`. `None` if `old_period` is 0 or the result does
+/// not fit.
+pub fn carry_progress(elapsed: u64, old_period: u64, new_period: u64) -> Option<u64> {
+    // In `u64` this product can overflow at a large site.
+    let long = u128::from(elapsed) * u128::from(new_period);
+    long.checked_div(old_period.into())?.try_into().ok()
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

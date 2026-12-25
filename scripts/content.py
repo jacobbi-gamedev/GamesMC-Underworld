@@ -642,13 +642,17 @@ class Content:
             self.check_count(file, result)
 
     def check_data_references(self):
-        """V6 for our ids in loot tables and in block and item tags, which Horizon does not check for a code mod"""
+        """V6 for our ids in loot tables and in block and item tags, which Horizon does not check for a code mod.
+        Also V3 for the old name of a loot condition, about which the game says nothing."""
         for file, value in self.json.items():
             parts = file.split("/")
             if value is BAD or parts[0] != "data" or len(parts) < 4:
                 continue
             if parts[2] == "loot_table":
                 for path, v in walk(value):
+                    if isinstance(v, dict) and "conditions" in v and re.fullmatch(r"pools\[\d+\](\.entries\[\d+\])?", path):
+                        self.bad("V3", file, join(path, "conditions"),
+                                 "unknown field; since 26.4 it is condition, and the game drops nothing from this table")
                     if isinstance(v, dict) and v.get("type") in ("minecraft:item", "item"):
                         self.refer_ours(file, join(path, "name"), "item", v.get("name"))
             elif parts[2] == "tags" and parts[3] in ("block", "item") and isinstance(value.get("values"), list):
@@ -902,6 +906,9 @@ def generate(content: Content) -> str:
     def rows(table, make):
         return array([make(id, table[id]) for id in sorted(table)])
 
+    def block(id, b):
+        return struct("Block", {"id": quote(id), "item": "true" if b["item"] else "false"})
+
     def machine(id, m):
         slots, energy, behaviour = m["slots"], m["energy"], m["behaviour"]
         sides = ("front", "back", "left", "right", "top", "bottom")
@@ -938,6 +945,11 @@ use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
 pub static FINGERPRINT: &str = "{content.fingerprint()}";
+
+pub static BLOCKS: &[Block] = {rows(content.block, block)};
+
+/// Items with a file of their own. A block's item is in `BLOCKS`.
+pub static ITEMS: &[&str] = {rows(content.item, lambda id, _: quote(id))};
 
 pub static MACHINES: &[Machine] = {rows(content.machine, machine)};
 

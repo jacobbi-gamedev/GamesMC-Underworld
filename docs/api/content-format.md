@@ -7,7 +7,12 @@ two disagree, that page wins.
 **Status.** [`scripts/content.py`](../../scripts/content.py) checks V1 to V17 and generates the Rust tables, but not for
 quests, which have their own tool. It cannot check what only the game knows: whether a vanilla id, component, model or
 texture exists, or, for V7, what the adapter registers. For a Horizon file it checks all field names, but only the values
-described here. No loader exists yet; #22 builds it. Horizon behaviour below was read from source at
+described here.
+
+One block and one item ship so far, `light` and `nap`. Both exist only as data and
+[work on a dedicated server](../development/running-in-game.md#content-from-data). At startup the mod puts the ids of all
+blocks, items, machines, sources and tools into one registry, and names and leaves out what it cannot use. Recipes,
+machines, sources and tools have no effect yet. Other Horizon behaviour below was read from source at
 [the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
 
 ## Where files live
@@ -81,7 +86,9 @@ These are the fields we expect to use. The [guide][blocks] lists them all.
 | `components` | object | known components | template | Changes to the block's item, such as its stack size |
 
 A block also needs `assets/underforge/blockstates/<name>.json` and its models and textures, a name in `lang/en_us.json`,
-and, if it has an item, `items/<name>.json` and a loot table that returns the block. We add no fields: Horizon
+and, if it has an item, `items/<name>.json` and a loot table that returns the block. In a loot table, 26.4 calls a condition
+`"condition": { "type": ... }`. With the older `conditions` list the block dropped nothing and the log said nothing, so the
+check refuses it. We add no fields: Horizon
 [refuses unknown ones][deny], and one bad block or item file stops [all of the mod's content][refused] from loading.
 
 ## Item
@@ -317,13 +324,13 @@ highest tier among its mount and `needs`; fixtures of the start room have tier 0
   **Multiply in `u128`**, divide, then convert back to `u64` with a checked conversion. In `u64` the product can overflow:
   a site may hold up to 129³ = 2,146,689 mounts at `site_radius` 64, so with `loud_period` 100 one period can reach about
   3.7 × 10¹⁴ ticks. Periods themselves fit in `u64`; the product of two such periods, about 1.4 × 10²⁹, fits in `u128`.
-- #22 must test this with a large site: `period` 1,728,000, `site_full` 1 and 10,000 mounts give 17,280,000,000 ticks.
+- `crates/content/tests/loader.rs` tests this with a large site: `period` 1,728,000, `site_full` 1 and 10,000 mounts give 17,280,000,000 ticks.
   With 17,279,999,999 of them elapsed, one more mount makes the period 17,281,728,000 and the progress 17,281,727,998. The
   product is about 2.99 × 10²⁰, above the `u64` limit of 1.84 × 10¹⁹.
 
 ## Validation rules
 
-#22 turns each rule into at least one passing and one failing test. "CI" is the check on the repository. "Game" is what can
+`tests/content` has at least one passing and one failing test for each rule. "CI" is the check on the repository. "Game" is what can
 still happen at run time, for example through a server's data pack.
 
 | Rule | Error when | CI | Game |

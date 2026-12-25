@@ -11,6 +11,7 @@
 | `crates/modcore/` | ModCore: validated identifiers and the shared definition registry |
 | `crates/content/` | Content tables, with the generated file `src/generated.rs` |
 | `scripts/content.py`, `tests/content/` | [Content](../api/content-format.md) check and generator, and its tests |
+| `scripts/content_art.py` | Draws the textures of our blocks and items |
 | `crates/networks/` | [Resource graphs, balancing and conservation](../../crates/networks/README.md) |
 | `storage/` | [Storage index and crafting previews](../../storage/README.md) |
 | `crates/quests/` | [Quest definitions, validation and player saves](../../crates/quests/README.md) |

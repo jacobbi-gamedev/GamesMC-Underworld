@@ -37,7 +37,7 @@ class StageTests(unittest.TestCase):
         (data / "test.json").write_text("{}")
         other = self.base / "second"
         expected = {target: (self.root / source).read_bytes() for source, target in FILES.items()}
-        self.assertEqual(len(expected), 9)
+        self.assertEqual(len(expected), 10)
         for out in (self.out, other):
             stage(self.root, out)
             self.assertEqual(expected, {
