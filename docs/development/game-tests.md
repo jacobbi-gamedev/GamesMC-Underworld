@@ -109,6 +109,7 @@ For long periods use `tick sprint TICKS`. The console does not print when it end
 | [`underground-start.json`](../../tests/game/scenarios/underground-start.json) | Passes: arrivals and respawns in the [start area](../design/underground-start.md#in-the-game). Needs `--ctl` |
 | [`underground-join.json`](../../tests/game/scenarios/underground-join.json) | Passes: a player joins a new underground world. The mod's part of the wait is a few seconds. See [Slow joins](#slow-joins) |
 | [`power-line.json`](../../tests/game/scenarios/power-line.json) | Passes: a [power line](../design/power.md) makes, shares, unloads and survives a restart, and a player makes the parts, reads a line and moves a coil. Takes about four minutes. Needs `--ctl` |
+| [`fluid-line.json`](../../tests/game/scenarios/fluid-line.json) | Adjacent dew and brine lines keep separate totals through pipe breaks, repairs and a restart. A player breaks and replaces a filled tank. Needs `--ctl` and a graphics card |
 | [`machine-at-work.json`](../../tests/game/scenarios/machine-at-work.json) | Passes: a [beater](../design/machines.md) runs dry, unloads and restarts at work, fills up and stands between hoppers. Takes about six minutes |
 | [`machine-and-players.json`](../../tests/game/scenarios/machine-and-players.json) | Passes: players make, place, share and break a beater. Takes about two minutes. Needs `--ctl` and a graphics card |
 | [`second-machine.json`](../../tests/game/scenarios/second-machine.json) | Passes with a package from `python tests/content/second_machine.py FOLDER` only: a machine made of files alone works. Needs `--ctl` and a graphics card |
@@ -119,9 +120,21 @@ For long periods use `tick sprint TICKS`. The console does not print when it end
 | [`bay-safety.json`](../../tests/game/scenarios/bay-safety.json) | Passes: all eight bays are there; anchors stay, TNT opens nothing, a newer cord is refused, a bay without both anchors is plain rock |
 | [`deliberate-failure.json`](../../tests/game/scenarios/deliberate-failure.json) | **Must fail** with exit code 1 at `a line that never comes`. It shows that a broken expectation is reported |
 
-On 2026-12-25 on Windows 11 with Horizon `ee172b7b26eb`, all of them gave these results; `underforge-starts.json` took about 20 s. Two
+The Windows 11 run on 2026-12-25 with Horizon `ee172b7b26eb` predates the fluid scenario. The other scenarios gave
+the results above. `underforge-starts.json` took about 20 s. Two
 players, `control` steps, `--package` and an interrupted run were also tried with the real game. A copy of the mod that
 panicked when the server started was reported as a crash. Linux and macOS were not tried with the real game.
+
+### Fluid conservation
+
+The two lines touch along their length. Initially the tanks share 1,920 dew and 1,640 brine. A brine pipe
+in the dew line must leave the far tank isolated. The dew pump fills only the near tank, adding 40.
+After the repair, the dew tanks hold 980 each. With its own pipe broken, the brine line gains 180 in
+the near tank. Repairing it gives 910 each. Both pumps are removed before the restart so that production
+cannot hide a loss. The scenario reads all four tanks before and after the restart.
+
+Finally the player moves a separate tank holding 317 dew next to a tank holding 99 brine. The scenario
+checks the dropped item's data, both placed amounts and the absence of a spare tank in the inventory.
 
 ## Slow joins
 

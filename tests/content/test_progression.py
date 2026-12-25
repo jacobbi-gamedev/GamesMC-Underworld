@@ -222,6 +222,11 @@ class Reach(Case):
         self.make("spark", {"fibre": 1})
         steps = [step.way.do for step in self.valid().shortest(ours("flour"))[1]]
         self.assertIn("join underforge:wheel and underforge:cell", steps)
+        for source, storage in (("dew", "power"), ("power", "brine"), ("dew", "dew")):
+            self.files[f"{POWER}/wheel.json"]["medium"] = source
+            self.files[f"{POWER}/cell.json"]["medium"] = storage
+            self.broken((f"{ITEM}/flour.json: underforge:flour cannot", "needs power"),
+                        (f"{RECIPE}/flour.json: power cannot", "nothing makes and holds power"))
 
 
 class Quests(Case):

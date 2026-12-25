@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "all": "underforge:block/dew_pump", "particle": "underforge:block/dew_pump" },
+  "elements": [{
+    "from": [1, 1, 8],
+    "to": [15, 15, 16],
+    "faces": {
+      "north": { "uv": [0, 0, 16, 16], "texture": "#all" },
+      "south": { "texture": "#all", "cullface": "south" },
+      "west": { "texture": "#all" },
+      "east": { "texture": "#all" },
+      "up": { "texture": "#all" },
+      "down": { "texture": "#all" }
+    }
+  }]
+}

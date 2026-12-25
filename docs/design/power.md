@@ -31,6 +31,28 @@ code names these blocks.
 
 A catch needs a wall, like a screen, but the game does not check that the wall is rock.
 
+## Fluid lines
+
+Craft a pump, pipe and tank by hand from fibre and grit. Choose the blue drop for dew or the
+amber bars for brine. Mount the pump on a wall and connect a tank directly or through matching
+pipes. Use an empty hand to read the pump rate, pipe total or tank contents. The wall is a
+renewable source. There is no intake from a tank or a world liquid block.
+
+Each pump makes up to 20 drops per second. Each tank holds 1,000 drops. The same site limit as
+for catches applies separately to each fluid. Full lines stop. Time offline adds nothing.
+Each medium has a separate grid per dimension. Pipes and pumps hold nothing. A wrong pipe
+splits a line even when full tanks touch it. Repairing the line redistributes only its own stock.
+
+Tank data records version 1, the amount and a fluid marker matching the tank entity type
+(`underforge:dew_tank` or `underforge:brine_tank`). A new empty tank needs no fields.
+Filled tanks carry these fields on their dropped item. Missing or mismatched markers on
+saved amounts exclude the tank from transfers. Existing power stores keep their original format.
+
+In an offscreen single-player trial on the pinned SDK, two adjacent lines held 40 + 40 dew
+and 140 + 0 brine with a dew pipe in the brine line. Replacing it with a brine pipe gave
+70 + 70 brine. Both totals survived a full restart and breaking and placing a filled dew
+tank in Survival. The dedicated server [scenario](../development/game-tests.md) is a separate check.
+
 ## Recipes
 
 | Output | Tier | Inputs | Where | Hand |

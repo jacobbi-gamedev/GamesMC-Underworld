@@ -2,7 +2,7 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "d7063ce20139c8cdbdc6a7cfbbbe97b0084a7b65ea8c57b125398aeaa5b5f705";
+pub static FINGERPRINT: &str = "7755a370901a3b0d3dc710328e5ba153d4b806aaf285a996bc0d343968c8d434";
 
 pub static BLOCKS: &[Block] = &[
     Block {
@@ -30,11 +30,35 @@ pub static BLOCKS: &[Block] = &[
         item: false,
     },
     Block {
+        id: "underforge:brine_pipe",
+        item: true,
+    },
+    Block {
+        id: "underforge:brine_pump",
+        item: true,
+    },
+    Block {
+        id: "underforge:brine_tank",
+        item: true,
+    },
+    Block {
         id: "underforge:catch",
         item: true,
     },
     Block {
         id: "underforge:coil",
+        item: true,
+    },
+    Block {
+        id: "underforge:dew_pipe",
+        item: true,
+    },
+    Block {
+        id: "underforge:dew_pump",
+        item: true,
+    },
+    Block {
+        id: "underforge:dew_tank",
         item: true,
     },
     Block {
@@ -260,15 +284,48 @@ pub static TOOLS: &[Tool] = &[
 
 pub static POWER: &[Power] = &[
     Power {
+        id: "underforge:brine_pipe",
+        medium: Medium::Brine,
+        work: PowerWork::Carry,
+    },
+    Power {
+        id: "underforge:brine_pump",
+        medium: Medium::Brine,
+        work: PowerWork::Make { per_tick: 1 },
+    },
+    Power {
+        id: "underforge:brine_tank",
+        medium: Medium::Brine,
+        work: PowerWork::Hold { capacity: 1000 },
+    },
+    Power {
         id: "underforge:catch",
+        medium: Medium::Power,
         work: PowerWork::Make { per_tick: 2 },
     },
     Power {
         id: "underforge:coil",
+        medium: Medium::Power,
         work: PowerWork::Hold { capacity: 24000 },
     },
     Power {
+        id: "underforge:dew_pipe",
+        medium: Medium::Dew,
+        work: PowerWork::Carry,
+    },
+    Power {
+        id: "underforge:dew_pump",
+        medium: Medium::Dew,
+        work: PowerWork::Make { per_tick: 1 },
+    },
+    Power {
+        id: "underforge:dew_tank",
+        medium: Medium::Dew,
+        work: PowerWork::Hold { capacity: 1000 },
+    },
+    Power {
         id: "underforge:tie",
+        medium: Medium::Power,
         work: PowerWork::Carry,
     },
 ];

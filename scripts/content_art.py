@@ -475,6 +475,53 @@ def brace() -> Canvas:
     return canvas
 
 
+def fluid_face(kind: str, fluid: str) -> Canvas:
+    """A stamped drop for dew or twin salt bars for brine, visible on every face."""
+    face = Canvas(16, 16, "k")
+    if kind == "pipe":
+        # A six-pixel bore. The middle six columns also form the open ends.
+        for y, colour in enumerate("ltmdss", 5):
+            face.rect(0, y, 16, 1, colour)
+        for x in (1, 12):
+            face.rect(x, 5, 3, 6, "k")
+            face.rect(x + 1, 5, 1, 6, "c")
+            face.rect(x + 1, 9, 1, 2, "r")
+        face.rect(5, 5, 6, 6, "k")
+        face.sprite(6, 6, ".ww.\nwuui\nwuui\n.ii." if fluid == "dew" else "yyyy\noooo\nkkkk\noooo")
+        # Repeat above and below so that breaking a pipe gives coloured dust.
+        face.rows[:5] = [row[:] for row in face.rows[6:11]]
+        face.rows[11:] = [row[:] for row in face.rows[5:10]]
+        return face
+    face.plate(0, 0, 16, 16)
+    if kind == "tank":
+        # The dark inset is a stamp, not a fill indicator.
+        face.rect(3, 2, 10, 12, "k")
+        face.rect(4, 3, 8, 10, "d")
+        for y in (2, 12):
+            face.rect(1, y, 14, 2, "r")
+            face.rect(1, y, 14, 1, "c")
+            for x in (2, 12):
+                face.rect(x, y, 2, 1, "t")
+        for y in (5, 7, 9):
+            face.rect(4, y, 1, 1, "l")
+    else:
+        # Paired piston rods under a broad pressure head with a bolted foot.
+        for x in (2, 11):
+            face.rect(x, 2, 3, 12, "k")
+            face.rect(x + 1, 3, 1, 9, "t")
+            face.rect(x, 9, 3, 4, "r")
+            face.rect(x, 9, 2, 3, "c")
+        face.rect(1, 2, 14, 3, "k")
+        face.rect(2, 2, 12, 1, "t")
+        face.rect(2, 3, 12, 1, "m")
+        face.rect(5, 5, 6, 7, "k")
+        face.rect(3, 12, 10, 1, "l")
+        face.rect(3, 13, 10, 1, "m")
+    face.sprite(6, 5, ".ww.\n.uu.\nwuui\nwuui\nuuui\n.ii." if fluid == "dew"
+                else "yyyy\noooo\naaaa\n....\nyyyy\noooo")
+    return face
+
+
 def beater(face: str) -> Canvas:
     """A clay frame around stone. Square lamps mark the sides that take beats."""
     canvas = Canvas(16, 16, "k")
@@ -512,6 +559,9 @@ def render() -> dict[str, bytes]:
         light.sprite(x, 8, LIGHT_TOP)
         light.sprite(x, 12, LIGHT_BASE)
     drawn = {"block/light.png": light.png()}
+    for fluid in ("dew", "brine"):
+        for kind in ("tank", "pipe", "pump"):
+            drawn[f"block/{fluid}_{kind}.png"] = fluid_face(kind, fluid).png()
     for name, sprite in SPRITES.items():
         canvas = Canvas(16, 16)
         canvas.sprite(0, 0, sprite)

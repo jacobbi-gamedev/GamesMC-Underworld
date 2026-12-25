@@ -125,8 +125,10 @@ class Progression:
             yield Way(source["file"], gives.id, do, gives.count, source["period"], needs=needs)
         for id, maker in content.power.items():
             # A maker keeps nothing, so it works only for a block that holds power. Touching is enough to join them.
-            for store, held in content.power.items() if maker["work"] == "make" else ():
-                if held["work"] == "hold":
+            if maker["medium"] != "power" or maker["work"] != "make":
+                continue
+            for store, held in content.power.items():
+                if held["medium"] == "power" and held["work"] == "hold":
                     yield Way(maker["file"], POWER, f"join {id} and {store}", needs=(standing(id), standing(store)))
         for recipe in content.recipe.values():
             station, result = recipe["station"], recipe["result"]
