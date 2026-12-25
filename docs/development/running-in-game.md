@@ -55,7 +55,8 @@ end it either. Stop that process, or drive it with `horizon-ctl`.
 
 ### On a dedicated server
 
-To check this automatically, use the [game test runner](game-tests.md). By hand:
+To host a world, see [Running a server](../dedicated-server.md). To check a mod automatically, use the
+[game test runner](game-tests.md). By hand:
 
 The same program is the server. Whoever runs it must accept the [Minecraft EULA](https://www.minecraft.net/eula) and write
 `eula=true` in `eula.txt` themselves; an agent does so only after the owner has agreed. In an empty folder with that file
@@ -88,8 +89,9 @@ follow the link to the wedge. Expect one credit and an active wedge quest.
 On Windows at the pinned build this passed in an offscreen single-player
 test world with a reed placed by command, survival gathering at 960×540
 and a reload at 1280×720. The SDK tests also replay requests across two
-simulated reconnects and check inventory rollback. Dedicated-server UI
-and live multiplayer reconnects remain untested.
+simulated reconnects and check inventory rollback. On a dedicated server
+the book opened, showed 3/3, and three claims in a row paid one credit.
+A live reconnect after a claim remains untested.
 
 ### Startup messages
 

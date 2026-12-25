@@ -98,12 +98,24 @@ pub fn carried_for(medium: Medium, data: &Compound) -> Option<Compound> {
     Some(components)
 }
 
+/// When each level last had a beat. `/tick freeze` stops the game time but not our ticks, and a
+/// beat that stands still must count once.
+#[derive(Default)]
+pub struct Beats(BTreeMap<String, i64>);
+
+impl Beats {
+    pub fn is_new(&mut self, dimension: &str, now: i64) -> bool {
+        now % BEAT == 0 && self.0.insert(dimension.to_string(), now) != Some(now)
+    }
+}
+
 pub struct Lines {
     medium: Medium,
     site: Site,
     parts: HashMap<BlockKey, Part>,
     /// By the name of the level.
     grids: Mutex<BTreeMap<String, Grid>>,
+    beats: Mutex<Beats>,
     /// What happened since the last tick. Hooks only add to it, because some of them run while
     /// the world is being changed.
     events: Mutex<Vec<Event>>,
@@ -191,6 +203,7 @@ impl Lines {
             },
             parts: blocks.iter().map(|&(key, _, part)| (key, part)).collect(),
             grids: Mutex::default(),
+            beats: Mutex::default(),
             events: Mutex::default(),
         });
         let mut stores = Vec::new();
@@ -231,6 +244,7 @@ impl Lines {
     pub fn server_stopped(&self) {
         lock(&self.events).clear();
         lock(&self.grids).clear();
+        *lock(&self.beats) = Beats::default();
     }
 
     /// Start of the tick of one level. Only then does the game accept changes to its block entities.
@@ -271,7 +285,8 @@ impl Lines {
                     None => Seen::Other,
                 },
             });
-            let beat = level.game_time(host).is_some_and(|now| now % BEAT == 0);
+            let now = level.game_time(host);
+            let beat = now.is_some_and(|now| lock(&self.beats).is_new(dimension, now));
             let parts = &self.parts;
             for pos in grid.settle(
                 beat,

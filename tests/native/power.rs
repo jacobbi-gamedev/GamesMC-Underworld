@@ -6,7 +6,7 @@ use mod_api::{Compound, Tag};
 use mod_underforge::content::{definitions::Medium, generated::POWER};
 use mod_underforge::networks::grid::{Bank, Grid, Pos, Seen, Site};
 use mod_underforge::power::{
-    Saved, carried, carried_for, parts_for, read, read_for, write, write_for,
+    Beats, Saved, carried, carried_for, parts_for, read, read_for, write, write_for,
 };
 use std::collections::BTreeMap;
 
@@ -64,6 +64,20 @@ fn an_item_carries_the_contents_and_an_empty_store_is_a_plain_item() {
     let mut kept = inside(&newer);
     kept.remove(&"id".into());
     assert_eq!(kept, newer);
+}
+
+#[test]
+fn a_beat_counts_once_for_each_level_even_when_the_time_stands_still() {
+    let mut beats = Beats::default();
+    let mut level = |level, now| beats.is_new(level, now);
+    assert!(!level("a", 39));
+    assert!(level("a", 40));
+    assert!(level("b", 40));
+    assert!(!level("a", 40));
+    assert!(!level("a", 41));
+    assert!(level("a", 60));
+    // An operator may set the time back.
+    assert!(level("a", 40));
 }
 
 #[test]

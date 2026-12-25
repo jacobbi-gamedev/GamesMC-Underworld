@@ -347,6 +347,13 @@ impl Work {
 
     /// A click on a picture starts that work. With shift it repeats until something runs out.
     pub fn click(&self, host: &mut dyn ServerHost, event: &MenuClickedEvent) {
+        if !looks_on(host, event.uuid) && self.choose(host, event) {
+            self.redraw(host, event.uuid);
+        }
+    }
+
+    /// Whether it starts something.
+    fn choose(&self, host: &mut dyn ServerHost, event: &MenuClickedEvent) -> bool {
         let chosen = {
             let sessions = lock(&self.sessions);
             let session = sessions.get(&event.uuid);
@@ -359,13 +366,14 @@ impl Work {
             })
         };
         let (Some((index, recipe, same)), 0 | 1) = (chosen, event.mode) else {
-            return;
+            return false;
         };
         let Some(player) = host.player(event.uuid) else {
-            return;
+            return false;
         };
         if let Err(refusal) = check(host, event.uuid, &recipe) {
-            return refuse(host, player, refusal);
+            refuse(host, player, refusal);
+            return false;
         }
         if let Some(session) = lock(&self.sessions).get_mut(&event.uuid) {
             let done = session.task.filter(|_| same).map_or(0, |task| task.done);
@@ -375,11 +383,20 @@ impl Work {
                 again: event.mode == 1,
             });
         }
-        self.redraw(host, event.uuid);
+        true
     }
 
     /// One tick of everybody's work.
     pub fn tick(&self, host: &mut dyn ServerHost) {
+        for (player, session) in lock(&self.sessions).iter_mut() {
+            if session.task.is_some() && looks_on(host, *player) {
+                session.task = None;
+            }
+        }
+        self.advance(host);
+    }
+
+    fn advance(&self, host: &mut dyn ServerHost) {
         let working: Vec<_> = {
             let mut sessions = lock(&self.sessions);
             let working = sessions.iter_mut().filter_map(|(player, session)| {
@@ -439,6 +456,12 @@ pub fn refuse(host: &mut dyn ServerHost, player: PlayerRef, refusal: Refusal) {
     }
 }
 
+/// Somebody who became a spectator keeps the open window, and the game lets them click in it.
+fn looks_on(host: &dyn ServerHost, player: u128) -> bool {
+    let player = host.player(player);
+    player.is_some_and(|player| player.is_spectator(host) == Some(true))
+}
+
 /// Whether the station is still there and close enough.
 fn within(host: &dyn ServerHost, player: PlayerRef, at: At) -> bool {
     let At::Block { id, dimension, pos } = at else {
@@ -491,5 +514,111 @@ impl BlockPart for WorkBlock {
     ) -> Option<InteractionResult> {
         self.work(host, event.click);
         Some(InteractionResult::Consume)
+    }
+}
+
+/// The game itself checks the reach of a click and whose window it is for. These tests send what
+/// passes there, or what a later change of the game might let through. FakeHost cannot draw a window or
+/// tell a spectator, so finished work and spectators are tried in `client-input.json`.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mod_api::Tag;
+    use mod_api::testing::FakeHost;
+
+    const PLAYER: u128 = 7;
+    const WINDOW: i32 = 5;
+    const ITEMS: [&str; 3] = ["underforge:fibre", "underforge:grit", "underforge:light"];
+
+    /// A player with three times the ingredients of a light, and a window that offers it.
+    fn working() -> (FakeHost, Work) {
+        let mut host = FakeHost::new();
+        let ids = ITEMS.map(|id| Identifier::parse(id).unwrap());
+        host.registries.resolve_items(ids).unwrap();
+        for id in ITEMS {
+            let size = Tag::Int(64);
+            host.registries
+                .item_component(id, "minecraft:max_stack_size", size);
+        }
+        host.join(PLAYER, 1);
+        for (slot, id) in [(0, ITEMS[0]), (1, ITEMS[1])] {
+            let stack = ItemStack::new(item(&host, id).unwrap(), 3).unwrap();
+            let player = host.players.get_mut(PLAYER).unwrap();
+            player.slots.insert(slot, stack);
+        }
+        let light = r#"{"type": "underforge:work", "format": 1, "station": "hand", "tier": 1,
+            "inputs": [{"id": "underforge:fibre"}, {"id": "underforge:grit"}],
+            "result": {"id": "underforge:light"}, "time": 40}"#;
+        let work = Work {
+            tables: Tables::GENERATED,
+            sessions: Mutex::default(),
+            clicks: Arc::default(),
+        };
+        let session = Session {
+            window: WINDOW,
+            at: At::Hand,
+            recipes: vec![parse(light, &Tables::GENERATED).unwrap()].into(),
+            task: None,
+        };
+        lock(&work.sessions).insert(PLAYER, session);
+        (host, work)
+    }
+
+    fn click(host: &mut FakeHost, work: &Work, change: impl FnOnce(&mut MenuClickedEvent)) -> bool {
+        let mut event = MenuClickedEvent {
+            uuid: PLAYER,
+            window: WINDOW,
+            slot: 0,
+            button: 0,
+            mode: 0,
+        };
+        change(&mut event);
+        work.choose(host, &event)
+    }
+
+    fn ticks(host: &mut FakeHost, work: &Work, count: usize) {
+        for _ in 0..count {
+            work.advance(host);
+        }
+    }
+
+    fn pack(host: &mut FakeHost) -> [u32; 3] {
+        ITEMS.map(|id| {
+            let item = item(host, id).unwrap();
+            count(host, PLAYER, item)
+        })
+    }
+
+    #[test]
+    fn a_click_that_fits_no_picture_starts_nothing() {
+        let (mut host, work) = working();
+        host.join(8, 2);
+        for slot in [-999, -1, 1, 36, 53, i32::MIN, i32::MAX] {
+            assert!(!click(&mut host, &work, |event| event.slot = slot));
+        }
+        for mode in [-1, 2, 3, 4, 5, 6, i32::MAX] {
+            assert!(!click(&mut host, &work, |event| event.mode = mode));
+        }
+        // An older window, one that is not open yet, another player's and a stranger's.
+        for window in [0, WINDOW - 1, WINDOW + 1] {
+            assert!(!click(&mut host, &work, |event| event.window = window));
+        }
+        for uuid in [8, 9] {
+            assert!(!click(&mut host, &work, |event| event.uuid = uuid));
+        }
+        ticks(&mut host, &work, 50);
+        assert_eq!(pack(&mut host), [3, 3, 0]);
+    }
+
+    #[test]
+    fn a_closed_window_takes_no_late_click_and_a_late_close_does_not_end_the_next() {
+        let (mut host, work) = working();
+        work.close(PLAYER, WINDOW - 1);
+        assert!(click(&mut host, &work, |_| {}));
+        ticks(&mut host, &work, 20);
+        work.close(PLAYER, WINDOW);
+        assert!(!click(&mut host, &work, |_| {}));
+        ticks(&mut host, &work, 50);
+        assert_eq!(pack(&mut host), [3, 3, 0]);
     }
 }

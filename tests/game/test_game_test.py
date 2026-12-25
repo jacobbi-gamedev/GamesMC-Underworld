@@ -13,6 +13,8 @@ import unittest
 HERE = Path(__file__).resolve().parent
 SCENARIOS = HERE / "scenarios"
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
+sys.path.insert(0, str(HERE))
+import fake_game  # noqa: E402
 import game_test  # noqa: E402
 
 
@@ -223,6 +225,38 @@ class Players(RunnerCase):
         self.assertEqual(code, 0, output)
         self.assert_failed(self.play([{"join": "Tester"}, click("underforge:ligh")]), "x", "horizon-ctl menu", "wedge")
 
+    def test_same(self):
+        def slots(find):
+            return {"control": ["Tester", "menu"], "find": find}
+        joined = [{"join": "Tester"}]
+        mine = slots(r'"slot":30(?P<slot>\d).*?underforge:(?P<item>\w+)')
+        code, output = self.play([*joined, {"same": [mine, {
+            "send": "say 0b wedge, 1b light", "find": r"(?P<slot>\d)b (?P<item>\w+)"}]}])
+        self.assertEqual(code, 0, output)
+        self.assertIn("item=wedge slot=0; item=light slot=1", output)
+        self.assert_failed(self.play([*joined, {"name": "x", "same": [mine, {
+            "send": "say 0b wedge", "find": r"(?P<slot>\d)b (?P<item>\w+)"}], "timeout": 0.5}]), "x",
+            "the views still differ", "item=light slot=1", "  | item=wedge slot=0\n")
+
+    def test_same_picture(self):
+        def pictures(*names, box):
+            return [{"join": name} for name in names] + [
+                {"name": "x", "same": [{"picture": name, "box": box} for name in names], "timeout": 0.5}]
+        for box in ([0, 0, 4, 5], [1, 0, 3, 5]):
+            with self.subTest(box):
+                code, output = self.play(pictures("Tester", "Second", box=box))
+                self.assertEqual(code, 0, output)
+        code, output = self.play(pictures("Tester", "Another", box=[0, 1, 4, 4]))
+        self.assertEqual(code, 0, output)
+        self.assert_failed(self.play(pictures("Tester", "Another", box=[0, 0, 4, 5])), "x", "still differ")
+        self.assert_failed(self.play(pictures("Tester", "Another", box=[1, 1, 4, 4])), "x", "not inside")
+
+    def test_cut_reads_every_filter(self):
+        picture = game_test.cut(fake_game.picture("a"), [1, 1, 2, 4])
+        self.assertEqual(list(picture), [x * 70 + y * 9 + c * 5 for y in range(1, 5) for x in (1, 2) for c in range(3)])
+        with self.assertRaises(game_test.StepFailed):
+            game_test.cut(b"no picture", [0, 0, 1, 1])
+
     def test_control_that_hangs_or_refuses(self):
         self.assert_failed(self.play([{"join": "Tester"}, {"name": "x", "control": ["Tester", "hang"],
                                                            "timeout": 0.5}]), "x", "no answer within")
@@ -322,13 +356,19 @@ class Setup(RunnerCase):
 
     def test_scenario_mistakes(self):
         good = {"send": "list"}
+        look = {**good, "find": "(?P<a>There)"}
         path = self.base / "s.json"
         for steps in ([], ["list"], [{}], [{"name": "x"}], [{"expect": ""}], [{"expect": "("}], [{"expect": ".*"}],
                       [{"expect": "a", "absent": "b"}], [{"send": "a", "join": "Tester"}], [{"send": "a\nb"}],
                       [{"send": 1}], [{**good, "timeout": 0}], [{**good, "timeout": "5"}], [{**good, "timeout": True}],
                       [{**good, "name": 1}], [{**good, "draw": True}], [{"join": "Tester", "draw": 1}], [{"join": "a b"}], [{"join": "Tester"}] * 2, [{"leave": "Tester"}],
                       [{"join": "Tester", "expect": "a"}], [{"control": ["Tester", "status"]}],
-                      [{"restart": 1}],
+                      [{"restart": 1}], [{"same": []}], [{"same": [look]}], [{"same": [look, 1]}],
+                      [{"same": [look, {**look, "find": "a"}]}], [{"same": [{**look, "find": "a"}] * 2}],
+                      [{"same": [look, {**look, "find": "(?P<b>a)"}]}], [{"same": [look, look], "expect": "a"}],
+                      [{"same": [look, {"control": ["Tester", "menu"], "find": "(?P<a>a)"}]}],
+                      [{"join": "Tester"}, {"same": [look, {"picture": "Tester", "box": [0, 0, 1, 1]}]}],
+                      [{"join": "Tester"}, {"same": [{"picture": "Tester", "box": [0, 0, 1, 0]}] * 2}],
                       [{"join": "Tester"}, {"restart": True}, {"leave": "Tester"}],
                       [{"join": "Tester"}, {"control": "Tester"}], [{"join": "Tester"}, {"control": ["Tester"]}]):
             with self.subTest(steps):

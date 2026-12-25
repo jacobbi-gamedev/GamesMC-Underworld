@@ -8,6 +8,7 @@ Python 3.10+, standard library only.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -21,11 +22,12 @@ import sys
 import tempfile
 import threading
 import time
+import zlib
 
 READY = re.compile(r"\bDone \([\d.]+s\)!")
 CRASH = re.compile(r"\bpanicked at |crash report (?:has been )?saved to", re.IGNORECASE)
 PLAYER = re.compile(r"[A-Za-z0-9_]{3,16}")
-ACTIONS = ("expect", "absent", "send", "join", "leave", "control", "restart")
+ACTIONS = ("expect", "absent", "send", "join", "leave", "control", "restart", "same")
 DEFAULT_TIMEOUT = {"join": 180.0, "restart": 180.0, "absent": 5.0}
 CONTROL_CALL_LIMIT = 10.0  # horizon-ctl can hang, so a query that is repeated never waits longer than this
 PROPERTIES = {
@@ -204,6 +206,43 @@ def load_scenario(path: Path) -> dict:
         data["data_pack"] = path.parent / pack
 
     online: set[str] = set()
+
+    def player_command(value, where: str):
+        if not isinstance(value, list) or len(value) < 2 or not all(isinstance(v, str) and v for v in value):
+            bad(f"{where} must be a list: the player, then the horizon-ctl command and its arguments")
+        if value[0] not in online:
+            bad(f"{where}: {value[0]} is not in the game at that point")
+
+    def console_line(value, where: str):
+        if not isinstance(value, str) or not value or not value.isprintable():
+            bad(f"{where} must be one console line")
+
+    def views(value, where: str):
+        """The views that a `same` step compares."""
+        if not isinstance(value, list) or len(value) < 2:
+            bad(f"{where} must be a list of at least two views")
+        kinds = set()
+        for view in value:
+            keys = frozenset(view) if isinstance(view, dict) else frozenset()
+            if keys == {"picture", "box"}:
+                player_command([view["picture"], "screenshot"], f"{where}: picture")
+                box = view["box"]
+                if not isinstance(box, list) or len(box) != 4 or not all(
+                        type(n) is int and n >= (i > 1) for i, n in enumerate(box)):
+                    bad(f"{where}: box must be x, y, width and height in pixels")
+                kinds.add(tuple(box[2:]))
+            elif keys in ({"control", "find"}, {"send", "find"}):
+                if "control" in view:
+                    player_command(view["control"], f"{where}: control")
+                else:
+                    console_line(view["send"], f"{where}: send")
+                pattern(view["find"], f"{where}: find")
+                kinds.add(frozenset(re.compile(view["find"]).groupindex))
+            else:
+                bad(f"{where}: a view has picture and box, or find with control or send")
+        if len(kinds) != 1 or not kinds.pop():
+            bad(f"{where}: all views must be pictures of one size, or have find with the same named groups")
+
     for number, step in enumerate(data["steps"], 1):
         where = f"step {number}"
         if not isinstance(step, dict) or set(step) - {"name", "timeout", "draw", *ACTIONS}:
@@ -217,7 +256,7 @@ def load_scenario(path: Path) -> dict:
         action = step["action"] = actions[0]
         value = step[action]
         step.setdefault("name", f"{action} {value if isinstance(value, str) else ' '.join(map(str, value))}"
-                        if isinstance(value, (str, list)) else action)
+                        if isinstance(value, (str, list)) and action != "same" else action)
         step.setdefault("timeout", DEFAULT_TIMEOUT.get(action, 30.0))
         if not isinstance(step["name"], str) or type(step["timeout"]) not in (int, float) or not (
                 0 < step["timeout"] <= 3600):
@@ -227,13 +266,11 @@ def load_scenario(path: Path) -> dict:
         if action in ("expect", "absent"):
             pattern(value, f"{where}: {action}")
         elif action == "send":
-            if not isinstance(value, str) or not value or not value.isprintable():
-                bad(f"{where}: send must be one console line")
+            console_line(value, f"{where}: send")
         elif action == "control":
-            if not isinstance(value, list) or len(value) < 2 or not all(isinstance(v, str) and v for v in value):
-                bad(f"{where}: control must be a list: the player, then the horizon-ctl command and its arguments")
-            if value[0] not in online:
-                bad(f"{where}: {value[0]} is not in the game at that point")
+            player_command(value, f"{where}: control")
+        elif action == "same":
+            views(value, f"{where}: same")
         elif action == "restart":
             if value is not True:
                 bad(f"{where}: restart must be true")
@@ -280,6 +317,47 @@ def tail(lines: list[str], count: int = 15) -> str:
     return "\n".join(f"  | {line}" for line in lines[-count:]) or "  | (no output)"
 
 
+def found(find: str, text: str) -> str:
+    """What the named groups of a pattern hold in each of its matches. The order of the groups does not count."""
+    matches = [dict(sorted(match.groupdict().items())) for match in re.finditer(find, text)]
+    return "; ".join(" ".join(f"{name}={value}" for name, value in match.items()) for match in matches)
+
+
+def cut(png: bytes, box: list[int]) -> bytes:
+    """The pixels of a box in a picture, row by row. Only for the kind of PNG that Horizon writes."""
+    chunks, at = {}, 8
+    while at < len(png):
+        size, kind = int.from_bytes(png[at:at + 4], "big"), png[at + 4:at + 8]
+        chunks[kind] = chunks.get(kind, b"") + png[at + 8:at + 8 + size]
+        at += size + 12
+    header = chunks.get(b"IHDR", b"").ljust(13, b"\xff")
+    width, height = int.from_bytes(header[:4], "big"), int.from_bytes(header[4:8], "big")
+    pixel = {2: 3, 6: 4}.get(header[9])
+    if not png.startswith(b"\x89PNG") or header[8] != 8 or not pixel or header[12] != 0:
+        raise StepFailed("the picture is not a PNG with 8 bits for each colour and no interlacing")
+    x, y, wide, high = box
+    if x + wide > width or y + high > height:
+        raise StepFailed(f"the box {box} is not inside the picture of {width} x {height}")
+    data, stride = zlib.decompress(chunks[b"IDAT"]), width * pixel
+    above, rows = bytes(stride), []
+    for number in range(y + high):
+        start = number * (stride + 1)
+        kind, row = data[start], bytearray(data[start + 1:start + 1 + stride])
+        for i in range(stride) if kind else ():
+            left = row[i - pixel] if i >= pixel else 0
+            corner = above[i - pixel] if i >= pixel else 0
+            if kind == 4:
+                guess = left + above[i] - corner
+                near = min((left, above[i], corner), key=lambda value: abs(guess - value))
+            else:
+                near = {1: left, 2: above[i], 3: (left + above[i]) // 2}[kind]
+            row[i] = (row[i] + near) & 255
+        above = row
+        if number >= y:
+            rows.append(bytes(row[x * pixel:(x + wide) * pixel]))
+    return b"".join(rows)
+
+
 class Session:
     """One server in a fresh folder, with the players that join it."""
 
@@ -313,8 +391,8 @@ class Session:
                 raise StepFailed(f"{name} ended early with exit code {code}\n{tail(process.lines)}")
 
     def wait_line(self, pattern: re.Pattern | str, timeout: float, start: int = 0,
-                  explain: Process | None = None) -> None:
-        """Wait for a server output line at index `start` or later."""
+                  explain: Process | None = None) -> str:
+        """Wait for a server output line at index `start` or later, and return it."""
         deadline, at = time.monotonic() + timeout, start
         while True:
             expired = time.monotonic() >= deadline  # taken first, so that the output is always read once more
@@ -322,7 +400,7 @@ class Session:
             while at < len(self.server.lines):
                 at += 1
                 if re.search(pattern, self.server.lines[at - 1]):
-                    return
+                    return self.server.lines[at - 1]
             if expired:
                 text = pattern if isinstance(pattern, str) else pattern.pattern
                 extra = f"\n  the player's last output:\n{tail(explain.lines)}" if explain else ""
@@ -383,6 +461,8 @@ class Session:
         elif action == "restart":
             self.stop_server()
             self.run_server(timeout)
+        elif action == "same":
+            self.same(value, timeout)
         else:
             self.control(value, step.get("expect"), timeout)
 
@@ -396,6 +476,29 @@ class Session:
              self.args.resources, "--game-dir", folder, "--player-dir", folder, "--server",
              f"127.0.0.1:{self.port}", "--name", name], folder, f"player-{name}.log")
         self.wait_line(rf"\b{name} joined the game", timeout, before, client)
+
+    def view(self, view: dict, timeout: float) -> str:
+        if "picture" in view:
+            path = self.work / f"{view['picture']}.png"
+            self.control([view["picture"], "screenshot", str(path)], None, timeout)
+            return "picture " + hashlib.sha256(cut(path.read_bytes(), view["box"])).hexdigest()[:16]
+        if "control" in view:
+            return found(view["find"], self.control(view["control"], view["find"], timeout))
+        before = len(self.server.lines)
+        self.server.send(view["send"])
+        return found(view["find"], self.wait_line(view["find"], timeout, before))
+
+    def same(self, views: list[dict], timeout: float) -> None:
+        """Ask all views again and again, because the game goes on between two questions, until they agree."""
+        deadline = time.monotonic() + timeout
+        while True:
+            seen = [self.view(view, max(deadline - time.monotonic(), 1)) for view in views]
+            if len(set(seen)) == 1:
+                say(f"        {seen[0]}")
+                return
+            if time.monotonic() >= deadline:
+                raise StepFailed(f"the views still differ after {timeout:g} s:\n{tail(seen)}")
+            time.sleep(0.2)
 
     def control_file(self, name: str) -> Path:
         return self.work / f"{name}.json"  # with .json, Horizon uses the same transport on every system
