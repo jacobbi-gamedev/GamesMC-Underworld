@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sample import (BLOCK, ITEM, LANG, MACHINE, MENU, RECIPE, ROOT, RULES, SOURCE, TOOL, add_block, add_item, encode,
+from sample import (BLOCK, ITEM, LANG, MACHINE, MENU, POWER, RECIPE, ROOT, RULES, SOURCE, TOOL, add_block, add_item, encode,
                     recipe, write)
 
 import content
@@ -196,7 +196,7 @@ class Reach(Case):
         self.valid()
 
     def test_power(self):
-        """No kind of file says what makes power yet, so a recipe that needs it must not pass by accident."""
+        """It takes a block that makes power and one that holds it, both within reach."""
         self.block("mill", {"fibre": 1})
         self.files[f"{BLOCK}/mill.json"]["menu"] = ours("mill")
         self.files[f"{MENU}/mill.json"] = {"slots": 2, "inputs": [0], "results": [1]}
@@ -205,7 +205,21 @@ class Reach(Case):
         self.valid()
         machine["energy"] = {"capacity": 10, "per_tick": 1}
         self.broken((f"{ITEM}/flour.json: underforge:flour cannot", "needs power"),
-                    (f"{RECIPE}/flour.json: power cannot", "nothing makes power"))
+                    (f"{RECIPE}/flour.json: power cannot", "nothing makes and holds power"))
+        self.block("wheel", {"fibre": 1})
+        self.files[f"{POWER}/wheel.json"] = {"format": 1, "work": "make", "per_tick": 1}
+        self.block("wire", {"fibre": 1})
+        self.files[f"{POWER}/wire.json"] = {"format": 1, "work": "carry"}
+        self.broken((f"{ITEM}/flour.json: underforge:flour cannot", "needs power"),
+                    (f"{RECIPE}/flour.json: power cannot", "nothing makes and holds power"))
+        self.block("cell", {"spark": 1})
+        self.files[f"{POWER}/cell.json"] = {"format": 1, "work": "hold", "capacity": 5}
+        self.item("spark")
+        problems = [str(p) for p in self.run_check().problems]
+        self.assertTrue(any("power cannot" in p and "needs underforge:cell in place" in p for p in problems), problems)
+        self.make("spark", {"fibre": 1})
+        steps = [step.way.do for step in self.valid().shortest(ours("flour"))[1]]
+        self.assertIn("join underforge:wheel and underforge:cell", steps)
 
 
 class Quests(Case):
