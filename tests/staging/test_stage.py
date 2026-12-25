@@ -37,7 +37,7 @@ class StageTests(unittest.TestCase):
         (data / "test.json").write_text("{}")
         other = self.base / "second"
         expected = {target: (self.root / source).read_bytes() for source, target in FILES.items()}
-        self.assertEqual(len(expected), 6)
+        self.assertEqual(len(expected), 9)
         for out in (self.out, other):
             stage(self.root, out)
             self.assertEqual(expected, {
@@ -48,7 +48,7 @@ class StageTests(unittest.TestCase):
             stage(self.root, self.out)
         # Exercise the staged module layout independently of the Horizon SDK.
         probe = self.out / "src/probe.rs"
-        probe.write_text('pub mod modcore;\nfn main() { assert!(modcore::Name::new("probe").is_ok()); }\n')
+        probe.write_text('pub mod content; pub mod modcore;\nfn main() { assert!(modcore::Name::new("probe").is_ok()); }\n')
         exe = self.base / ("probe.exe" if os.name == "nt" else "probe")
         subprocess.run(["rustc", "--edition=2024", "-Dwarnings", probe, "-o", exe], check=True)
         subprocess.run([exe], check=True)
@@ -56,6 +56,27 @@ class StageTests(unittest.TestCase):
     def test_missing_dependency(self):
         (self.root / "crates/modcore/src/id.rs").unlink()
         self.reject()
+
+    def test_resources_preserve_paths_and_bytes(self):
+        names = ["data/underforge/recipe/a.json", "assets/underforge/textures/block/a.png",
+                 "assets/underforge/lang/en_us.json"]
+        for name in names:
+            path = self.root / "mods/underforge" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"{}\r\n" if name.endswith(".json") else b"\x89PNG\r\n\x1a\n")
+        stage(self.root, self.out)
+        for name in names:
+            self.assertEqual((self.out / name).read_bytes(),
+                             (self.root / "mods/underforge" / name).read_bytes())
+
+    def test_disallowed_resources(self):
+        for name in ["assets/minecraft/a.json", "data/underforge/a.jar", "assets/underforge/.hidden/a.json"]:
+            with self.subTest(name=name):
+                path = self.root / "mods/underforge" / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"{}")
+                self.reject()
+                path.unlink()
 
     def test_workspace_sources(self):
         stage(ROOT, self.out)

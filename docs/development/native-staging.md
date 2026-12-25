@@ -10,9 +10,13 @@ python -m unittest discover -s tests/staging
 python scripts/stage_native.py ../underforge-stage
 ```
 
-[The staging script](../../scripts/stage_native.py) reads six allowlisted files.
+[The staging script](../../scripts/stage_native.py) reads nine allowlisted source and manifest files.
 It copies the two manifests and the adapter from `mods/underforge`. ModCore's
 `lib.rs` becomes `src/modcore/mod.rs` alongside `id.rs` and `registry.rs`.
+The content crate becomes `src/content/mod.rs` with its definitions and generated
+tables. Under `data/underforge/` include JSON, and under `assets/underforge/`
+include JSON and PNG. Preserve their paths and bytes. Use only reviewed project
+resources with [recorded origins](../design/provenance.md).
 All bytes come from the same checkout as the workspace tests. The adapter
 builds a small registry at registration and refuses invalid definitions.
 There are no gameplay items in this package yet.

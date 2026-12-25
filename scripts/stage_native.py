@@ -8,7 +8,7 @@ import re
 import stat
 
 
-# The map is the entire package. Never discover dependencies by following a
+# The map is the entire native source set. Never follow a dependency from a
 # manifest, a Rust path attribute or a recursively copied source directory.
 FILES = {
     "mods/underforge/Cargo.toml": "Cargo.toml",
@@ -17,7 +17,11 @@ FILES = {
     "crates/modcore/src/lib.rs": "src/modcore/mod.rs",
     "crates/modcore/src/id.rs": "src/modcore/id.rs",
     "crates/modcore/src/registry.rs": "src/modcore/registry.rs",
+    "crates/content/src/lib.rs": "src/content/mod.rs",
+    "crates/content/src/definitions.rs": "src/content/definitions.rs",
+    "crates/content/src/generated.rs": "src/content/generated.rs",
 }
+RESOURCES = {"data": {".json"}, "assets": {".json", ".png"}}
 
 # Require the reviewed templates verbatim apart from line endings. This also
 # rejects extra dependency tables, build targets and workspace inheritance
@@ -71,10 +75,48 @@ def _validate(target: str, data: bytes) -> None:
         # A layout check for our sources. The compiler still validates Rust.
         if re.search(r"\binclude(?:_bytes|_str)?\s*!|\bpath\s*=", text):
             raise ValueError(f"external source paths are not allowed in {target}")
-        expected = {"src/lib.rs": ["modcore"], "src/modcore/mod.rs": ["id", "registry"]}
+        expected = {
+            "src/lib.rs": ["content", "modcore"],
+            "src/modcore/mod.rs": ["id", "registry"],
+            "src/content/mod.rs": ["definitions", "generated"],
+        }
         modules = re.findall(r"\bmod\s+(\w+)\s*;", text)
         if sorted(modules) != expected.get(target, []):
             raise ValueError(f"missing, duplicate or unexpected module in {target}")
+
+
+def _resources(directory: Path, package: dict[str, bytes]) -> None:
+    """Keep resource paths relative to the mod. Never descend through links."""
+    extensions = RESOURCES[directory.name]
+    pending = [directory]
+    while pending:
+        entry = pending.pop()
+        path = _checked(entry)
+        info = path.stat()
+        relative = entry.relative_to(directory.parent)
+        if not path.is_relative_to(directory) or (
+            len(relative.parts) > 1 and relative.parts[1] != "underforge"
+        ):
+            raise ValueError(f"resource outside the project namespace: {entry}")
+        if (
+            entry.name.startswith(".")
+            or entry.name.endswith((".", " "))
+            or "\\" in entry.name
+            or ":" in entry.name
+            or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_HIDDEN
+        ):
+            raise ValueError(f"hidden or unsafe resource path: {entry}")
+        if stat.S_ISDIR(info.st_mode):
+            pending.extend(path.iterdir())
+        elif (
+            len(relative.parts) >= 3
+            and stat.S_ISREG(info.st_mode)
+            and info.st_nlink == 1
+            and entry.suffix in extensions
+        ):
+            package[relative.as_posix()] = path.read_bytes()
+        else:
+            raise ValueError(f"unexpected resource file: {entry}")
 
 
 def stage(root: Path, destination: Path) -> None:
@@ -104,18 +146,20 @@ def stage(root: Path, destination: Path) -> None:
         _validate(target, data)
         package[target] = data
         expected.setdefault(path.parent, set()).add(path.name)
-    # ADR 0011 keeps authored definitions alongside the adapter. Only generated
-    # Rust may eventually ship. Never traverse the definitions directory.
-    expected[root / "mods/underforge"].update(("src", "definitions"))
+    # ADR 0011 ships definitions as generated Rust. Only data and assets
+    # are copied verbatim. Never traverse the definitions directory.
+    adapter = root / "mods/underforge"
+    expected[adapter].update(("src", "definitions", *RESOURCES))
     for directory, allowed in expected.items():
         for entry in directory.iterdir():
             if entry.name not in allowed:
                 raise ValueError(f"unexpected native staging input: {entry}")
+            if directory == adapter and entry.name in RESOURCES:
+                _resources(entry, package)
 
     destination.mkdir()
-    (destination / "src").mkdir()
-    (destination / "src/modcore").mkdir()
     for target, data in package.items():
+        (destination / target).parent.mkdir(parents=True, exist_ok=True)
         with (destination / target).open("xb") as output:
             output.write(data)
 

@@ -4,7 +4,10 @@ Format 1, for #14. How blocks, items, machines, recipes, sources and tools are w
 [ADR 0011](../decisions/0011-content-format.md). Values come from [the resource loop](../design/resources.md); if the
 two disagree, that page wins.
 
-**Status.** No loader exists yet; #22 builds it. Horizon behaviour below was read from source at
+**Status.** [`scripts/content.py`](../../scripts/content.py) checks V1 to V17 and generates the Rust tables, but not for
+quests, which have their own tool. It cannot check what only the game knows: whether a vanilla id, component, model or
+texture exists, or, for V7, what the adapter registers. For a Horizon file it checks all field names, but only the values
+described here. No loader exists yet; #22 builds it. Horizon behaviour below was read from source at
 [the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
 
 ## Where files live
@@ -18,7 +21,7 @@ Paths are relative to `mods/underforge/`. The file name is the id: `item/nap.jso
 | `data/underforge/loot_table/blocks/`, `data/*/tags/`, `assets/underforge/` | Drops, tags, models, textures, names | Horizon | Yes, unchanged |
 | `definitions/machine/`, `source/`, `tool/` | [Machines](#machine), [sources](#source), [tools](#tool) | Ours | As generated Rust |
 | `definitions/rules.json` | [World rules](#world-rules) | Ours | As generated Rust |
-| `definitions/quest/` | Reserved. #20 designs quests under the [common rules](#common-rules) | Ours | As generated Rust |
+| `definitions/quest/` | [Quest conditions, prerequisites and rewards](../../crates/quests/README.md) | Ours | As generated Rust |
 
 Our folders are outside `data/` because Horizon [refuses the mod's content][folders] when `data/<id>/horizon/` holds a
 folder it does not know, and because machines must be known [before any file can be read][phases].

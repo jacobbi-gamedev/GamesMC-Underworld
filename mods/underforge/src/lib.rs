@@ -1,6 +1,7 @@
 //! Underforge's native entry point. Staging supplies the ModCore sources.
 #![deny(unsafe_code)]
 
+pub mod content;
 pub mod modcore;
 
 use mod_api::{Hooks, Registrar, RegistrationContext};

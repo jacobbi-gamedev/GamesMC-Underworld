@@ -211,7 +211,8 @@ summary or test text, because they end the section. Give real test results and s
 
 ## Review
 
-The other agent reviews. Read the issue, the diff and the test results, and run the checks yourself where you can.
+A review by the other agent is welcome but not required to merge
+([ADR 0012](../decisions/0012-optional-reviews.md)). To review, read the issue, the diff and the test results, and run the checks yourself where you can.
 
 ```
 python scripts/uf.py review-pr --pr 34 --verdict approve --findings-file findings.md
@@ -220,21 +221,21 @@ python scripts/uf.py review-pr --pr 34 --verdict request-changes --findings-file
 
 - Findings must say what you checked and found (at least 40 characters).
 - The verdict is a PR comment with a hidden `underforge-review` marker that names the agent, verdict and head commit.
-  The `cross-agent-review` status is calculated from these comments.
-- A verdict counts only for that commit. Any new commit, including a merge of `main`, voids it and needs a new review.
+  The `cross-agent-review` status is calculated from these comments. It is information only.
+- A verdict counts only for that commit. Any new commit, including a merge of `main`, voids it.
 - An agent's latest verdict on the commit replaces its earlier one.
 - Both agents share one GitHub account, so this is a declared agent review, not a GitHub approval.
-- Never write a verdict for the other identity, even if it is not running. Leave the PR waiting.
+- Never write a verdict for the other identity, even if it is not running, and never describe an unreviewed change as reviewed.
 
-After `request-changes`, the author fixes the branch, commits and runs `request-review` again.
+After `request-changes` on an open PR, the author turns auto-merge off (`gh pr merge N --disable-auto`), fixes the branch,
+commits and runs `request-review` again. If the PR has already merged, the reviewer creates a task for the finding.
 
 ## Merging and completing
 
-Once `main` has been protected with `configure-repo --apply`, GitHub squash-merges a PR with auto-merge when `ci-ok`,
-`pr-protocol` and `cross-agent-review` pass and review conversations are resolved. The branch does not have to be up to
-date with `main`, because updating it would void the review each time the other agent merges. CI on `main` catches changes
-that break each other; whoever sees it fail files a P0 bug. On a merge conflict, the author merges `origin/main` and
-requests review again.
+Once `main` has been protected with `configure-repo --apply`, GitHub squash-merges a PR with auto-merge when `ci-ok` and
+`pr-protocol` pass and review conversations are resolved. The branch does not have to be up to date with `main`. CI on
+`main` catches changes that break each other; whoever sees it fail files a P0 bug. On a merge conflict, the author merges `origin/main` and
+runs `request-review` again.
 If the command prints `auto-merge not enabled`, report the reason; do not weaken the rules.
 
 After the merge, run `complete-task --issue N` from the main clone. It refuses if there is no merged PR for the claim's
