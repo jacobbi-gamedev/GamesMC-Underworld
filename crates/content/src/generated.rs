@@ -2,7 +2,7 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "c22dc7632328692d98b492e27d2dfe1e952039d856f1e854a581f97161efeb5a";
+pub static FINGERPRINT: &str = "42d68185fa6983bbabed0d0e8e060e73d3f4eed1f63fbbff8730cc867ae8ef98";
 
 pub static BLOCKS: &[Block] = &[
     Block {
