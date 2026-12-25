@@ -136,6 +136,7 @@ Where this page was silent, the simplest choice was taken:
 - The reed (-3, 33, -5) and the heel (-2, 33, -5) work since #27. What they do is in the
   [content format](../api/content-format.md#in-the-game).
 - Four of our lights sit in the ceiling at x and z 2 or -2. The darkest block of the room has light 4.
+  Unlit rock keeps a [faint rest of light](visual-identity.md#light), only in the picture.
 - A pocket is a diamond of 75 blocks, three high. Its middle is 16 to 21 blocks out in both x and z and up to 12 above
   the ceiling or below the floor, so one straight stair reaches it. Only the pockets depend on the seed.
 - The biome is `minecraft:the_void`, which spawns no mobs. Their drops would be items from outside the resource loop.
