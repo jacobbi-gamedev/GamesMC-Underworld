@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-21-validate-mod-packages-in-ci",
   "claim_id": "9f1402901ca24848bbe88b04956dd5e0",
   "claimed_at": "2026-12-25T02:02:11Z",
-  "expires_at": "2026-12-25T06:13:28Z",
+  "expires_at": "2026-12-25T06:13:35Z",
   "generation": 1,
   "issue": 21,
-  "next_action": "Request review.",
-  "nonce": "f32357b0e2d947e1a4eb7e5ce01b70e5",
-  "pr": null,
+  "next_action": "complete the task after PR #78 merges",
+  "nonce": "0b7ea9213171418baa3b5ae81df2ae60",
+  "pr": 78,
   "previous_branch": null,
   "progress": "Restored valid manifest after CI proof 51706810665",
-  "renewed_at": "2026-12-25T02:13:28Z",
+  "renewed_at": "2026-12-25T02:13:35Z",
   "schema": 1,
   "state": "active",
-  "tests": "Both mod checks and Nightly fits passed locally. Draft failure verified."
+  "tests": "Run 51706810665 rejected the deliberately invalid benchmark id on fe7651b and ci-ok failed on mods. Restored the valid manifest. Local pinned check and fits passed for both mods. 12 offline package and reporter tests passed, one symlink case skipped. 39 orchestration tests and check-repo passed."
 }
