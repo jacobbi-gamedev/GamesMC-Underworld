@@ -42,3 +42,21 @@ are no Cargo features, and [changes_game](https://github.com/horizon-rust/horizo
 finds no engine edits or internals. On a new pin verify these conditions again.
 The launcher chooses one route for the entire set of installed mods, so an
 additional mod can change the result. The package also [loads in the game](running-in-game.md).
+
+## Exercising the adapter without a game
+
+Run `python scripts/test_adapter.py` from the root with the pinned CLI and
+Rust toolchain. Pass `--sdk PATH` to reuse a matching `.horizon/sdk/api`
+folder. In this mode verify the revision yourself. Cargo may need registry
+dependencies. The script adds the SDK testing feature and integration tests
+only to a disposable copy. The release manifest stays unchanged.
+
+Two modules exercise the same catalog builder as the registration hook.
+Tests check stable ordering and duplicate diagnostics with both origins.
+The [server fixture](../../tests/native/authority.rs) uses Horizon FakeHost.
+Only the next sequence from the owner may advance a saved counter. Restoring
+version 1 preserves replay protection. An unknown version must survive
+unchanged and produce no notification.
+
+The fixture starts after dispatch and uses a single level holder. It does not
+test packet delivery, isolation between holders or crash recovery on a live server.
