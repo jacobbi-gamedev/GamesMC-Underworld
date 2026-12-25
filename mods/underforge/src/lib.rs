@@ -22,7 +22,7 @@ struct Underforge {
 #[mod_api::horizon_mod]
 impl Hooks for Underforge {
     fn register(&self, _: &mut dyn Registrar, context: &RegistrationContext) {
-        match load(Tables::GENERATED) {
+        match load(&[("content", Tables::GENERATED)]) {
             Ok((catalog, problems)) => {
                 for problem in problems {
                     let text = problem.to_string();
@@ -60,7 +60,8 @@ impl Hooks for Underforge {
     }
 }
 
-fn load(tables: Tables) -> Result<(Catalog<()>, Vec<Problem>), IdError> {
+/// Registers what every feature declares in one pass, so that they are checked against each other.
+fn load(features: &[(&str, Tables)]) -> Result<(Catalog<()>, Vec<Problem>), IdError> {
     let key = |kind: Kind, id: &str| -> Result<Key, IdError> {
         Ok(Key {
             kind: Name::new(kind.name())?,
@@ -68,20 +69,83 @@ fn load(tables: Tables) -> Result<(Catalog<()>, Vec<Problem>), IdError> {
         })
     };
     let mut registry = Registry::new(Name::new("underforge")?);
-    for declaration in tables.declarations() {
-        registry.declare(Definition {
-            key: key(declaration.kind, declaration.id)?,
-            origin: Origin {
-                feature: Name::new("content")?,
-                source: declaration.file,
-            },
-            references: declaration
-                .needs
-                .iter()
-                .map(|(kind, id)| key(*kind, id))
-                .collect::<Result<_, _>>()?,
-            value: (),
-        });
+    for (feature, tables) in features {
+        let feature = Name::new(*feature)?;
+        for declaration in tables.declarations() {
+            registry.declare(Definition {
+                key: key(declaration.kind, declaration.id)?,
+                origin: Origin {
+                    feature: feature.clone(),
+                    source: declaration.file,
+                },
+                references: declaration
+                    .needs
+                    .iter()
+                    .map(|(kind, id)| key(*kind, id))
+                    .collect::<Result<_, _>>()?,
+                value: (),
+            });
+        }
     }
     Ok(registry.freeze_usable())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const fn items(items: &'static [&'static str]) -> Tables {
+        Tables {
+            blocks: &[],
+            items,
+            machines: &[],
+            sources: &[],
+            tools: &[],
+        }
+    }
+
+    const INDUSTRY: (&str, Tables) = ("industry", items(&["underforge:press"]));
+    const MAGIC: (&str, Tables) = ("magic", items(&["underforge:focus"]));
+
+    #[test]
+    fn modules_share_one_catalog_in_key_order() {
+        let (forward, problems) = load(&[INDUSTRY, MAGIC]).unwrap();
+        let (reverse, _) = load(&[MAGIC, INDUSTRY]).unwrap();
+        assert!(problems.is_empty());
+        assert!(forward.iter().eq(reverse.iter()));
+        let entries: Vec<_> = forward
+            .iter()
+            .map(|entry| (entry.key.id.to_string(), entry.origin.feature.as_str()))
+            .collect();
+        assert_eq!(
+            entries,
+            [
+                ("underforge:focus".to_string(), "magic"),
+                ("underforge:press".to_string(), "industry"),
+            ]
+        );
+    }
+
+    #[test]
+    fn duplicate_across_modules_reports_both_origins_in_either_order() {
+        let conflict = ("magic", INDUSTRY.1);
+        for features in [[INDUSTRY, conflict], [conflict, INDUSTRY]] {
+            let (catalog, problems) = load(&features).unwrap();
+            assert!(catalog.is_empty());
+            let problems: Vec<_> = problems.iter().map(ToString::to_string).collect();
+            assert_eq!(
+                problems,
+                [
+                    "item underforge:press is defined by both industry (data/underforge/horizon/item/press.json) and magic (data/underforge/horizon/item/press.json)"
+                ]
+            );
+        }
+    }
+
+    #[test]
+    fn the_shipped_content_has_no_problems() {
+        let (catalog, problems) = load(&[("content", Tables::GENERATED)]).unwrap();
+        assert!(problems.is_empty(), "{problems:?}");
+        assert!(!catalog.is_empty());
+    }
 }
