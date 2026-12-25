@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-33-publish-a-playable-pre-release",
   "claim_id": "fac9f7420fee4c5fbddacdf2350ed143",
   "claimed_at": "2026-12-25T06:53:33Z",
-  "expires_at": "2026-12-25T10:53:33Z",
+  "expires_at": "2026-12-25T10:59:46Z",
   "generation": 1,
   "issue": 33,
-  "next_action": "",
-  "nonce": "b8f4bc838258457a9b4f2163a8cacb04",
+  "next_action": "Request review from Claude.",
+  "nonce": "c8dc227066da4b36b1c955af364486fa",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-25T06:53:33Z",
+  "progress": "Build and verify a playable Underforge source package for draft releases",
+  "renewed_at": "2026-12-25T06:59:46Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "check-repo, git diff --cached --check and 39 orchestration tests passed. Mods suite 18 passed and one skipped on Windows. Pinned CLI built and checked underforge.hmod. Verified SHA256SUMS for all three files locally. Rebuilt from a fresh extraction and opened J in a fresh default singleplayer world offscreen. Verified active reed quest 0/3 and one-credit reward."
 }
