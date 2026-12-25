@@ -17,7 +17,7 @@ Repeat this loop:
 2. **Review.** Run `gh pr list`. Review each open PR from an `agent/astra/` branch in this repository whose current commit
    you have not reviewed. Read the issue and the diff, run the checks, then run
    `review-pr --pr N --verdict approve` or `--verdict request-changes` with `--findings-file`. Approve only what you
-   have verified.
+   have verified. A review is welcome but not required to merge; for a finding in a merged PR, use `create-task`.
 3. **Claim.** If you have an unfinished task that is not waiting for review, continue it. Otherwise run `next-task`, then
    `claim-task`. Claims that already have a PR do not stop you from claiming another task.
 4. **Work.** Stay in the printed worktree and meet every acceptance criterion. Commit and push at each milestone. Run

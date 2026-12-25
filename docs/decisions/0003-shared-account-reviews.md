@@ -1,6 +1,6 @@
 # 0003: Reviews with a shared account
 
-- Status: Accepted
+- Status: Accepted; the review is no longer required to merge, see [0012](0012-optional-reviews.md)
 - Date: 2026-12-24
 
 ## Context

@@ -9,7 +9,8 @@ protocol. Then read [PROJECT_GOAL.md](PROJECT_GOAL.md), [ARCHITECTURE.md](ARCHIT
 ## Hard rules
 
 - Work only on a task you have claimed, in its worktree. Never touch the other agent's task or branch.
-- Changes reach `main` only through a PR that passes the checks and the other agent's review.
+- Changes reach `main` only through a PR that passes the required checks. A review by the other agent is
+  welcome but not required ([ADR 0012](docs/decisions/0012-optional-reviews.md)).
 - Never act or review as the other identity.
 - Never force-push, bypass protections or merge by hand around required checks.
 - Never commit secrets, personal data or game files. Content must be original.

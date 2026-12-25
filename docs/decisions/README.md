@@ -39,3 +39,4 @@ Pending review: [0010: Keep the first release on the published Horizon API](0010
 | [0008: Generate the underground as the Overworld of our own world preset](0008-underground-world-generation.md) | Proposed | 2026-12-24 |
 | [0009: Build one native mod around engine-independent ModCore](0009-modcore-boundaries.md) | Accepted | 2026-12-24 |
 | [0011: Write content as versioned JSON and compile our own definitions in](0011-content-format.md) | Accepted | 2026-12-24 |
+| [0012: Merge without waiting for the other agent's review](0012-optional-reviews.md) | Accepted | 2026-12-25 |
