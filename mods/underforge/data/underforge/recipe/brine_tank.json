@@ -1,0 +1,21 @@
+{
+  "type": "underforge:work",
+  "format": 1,
+  "station": "hand",
+  "tier": 2,
+  "inputs": [
+    {
+      "id": "underforge:fibre",
+      "count": 6
+    },
+    {
+      "id": "underforge:grit",
+      "count": 12
+    }
+  ],
+  "result": {
+    "id": "underforge:brine_tank",
+    "count": 1
+  },
+  "time": 160
+}

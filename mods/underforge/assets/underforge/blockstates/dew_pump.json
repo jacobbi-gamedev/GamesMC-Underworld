@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "underforge:block/dew_pump" },
+    "facing=east": { "model": "underforge:block/dew_pump", "y": 90 },
+    "facing=south": { "model": "underforge:block/dew_pump", "y": 180 },
+    "facing=west": { "model": "underforge:block/dew_pump", "y": 270 }
+  }
+}

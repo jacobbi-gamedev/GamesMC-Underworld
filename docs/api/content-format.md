@@ -321,7 +321,8 @@ it.
 
 ## Power
 
-Ours, for #28. A block in a [power network](../design/power.md); its id is the block's id.
+Ours, for #28 and #30. A block in a [power or fluid network](../design/power.md). Its id is the block's id.
+For example, a dew tank uses `{ "format": 1, "medium": "dew", "work": "hold", "capacity": 1000 }`.
 
 `definitions/power/catch.json`:
 
@@ -344,7 +345,8 @@ Ours, for #28. A block in a [power network](../design/power.md); its id is the b
 | Field | Type | Limits | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `format` | integer | 1 | required | |
-| `work` | word | `"make"`, `"carry"`, `"hold"` | required | What the block does. All three also join their neighbours |
+| `medium` | word | `"power"`, `"dew"`, `"brine"` | `"power"` | Only neighbours with the same medium join |
+| `work` | word | `"make"`, `"carry"`, `"hold"` | required | Producer, relay or store |
 | `per_tick` | integer | 1–1000000 | with `make` | Units made in a tick at a site that is not crowded. Not allowed with other work |
 | `capacity` | integer | 1–2147483647 | with `hold` | Units it can hold. Not allowed with other work |
 

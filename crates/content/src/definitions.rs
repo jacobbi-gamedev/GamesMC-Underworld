@@ -178,10 +178,19 @@ pub struct Charge {
     pub holds: u32,
 }
 
-/// A block in a power network. Its id is the block's id.
+/// Only blocks of the same medium share a network.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Medium {
+    Power,
+    Dew,
+    Brine,
+}
+
+/// A block in a network. Its id is the block's id.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Power {
     pub id: &'static str,
+    pub medium: Medium,
     pub work: PowerWork,
 }
 
