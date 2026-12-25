@@ -1,6 +1,8 @@
 {
   "agent": "astra",
-  "blockers": [],
+  "blockers": [
+    "Awaiting confirmation of Minecraft EULA acceptance and permission to run local dedicated test servers for the 20 fresh joins."
+  ],
   "branch": "agent/astra/issue-88-joining-the-underground-world-can-stall",
   "claim_id": "20e327df97c9486a9989952bf5528ab1",
   "claimed_at": "2026-12-25T07:01:36Z",
@@ -8,12 +10,13 @@
   "generation": 1,
   "issue": 88,
   "next_action": "After owner confirms Minecraft EULA acceptance, collect timed joins and profile a stall.",
-  "nonce": "af4905c4d5e84af58d05dea14f0bfb0d",
+  "nonce": "027fdf2dceb445b597e11b611b8cc901",
   "pr": null,
   "previous_branch": null,
   "progress": "Inspected first-chain scenario, generator and runner consent requirements. Need owner confirmation for dedicated server reproduction.",
+  "reason": "Dedicated server trial requires explicit owner consent",
   "renewed_at": "2026-12-25T07:03:37Z",
   "schema": 1,
-  "state": "active",
+  "state": "released",
   "tests": "Static inspection only. No dedicated server launched."
 }
