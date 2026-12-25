@@ -13,9 +13,11 @@ playable mod or engine patch.
 | `crates/content/` | Static tables of machines, sources, tools and world rules, generated from [content files](docs/api/content-format.md), the list of everything they define for the registry, the recipe reader and the arithmetic of sources |
 | [Resource networks](crates/networks/README.md) | Connected components and conservative distribution of one resource per graph |
 | `crates/terrain/` | The start area: a pure function from seed and position to a block |
+| `crates/expansion/` | [Bays under pressure](docs/design/underground-start.md#bays-in-the-game): what each step may change, and a ledger that pays for it once even across a crash |
 | `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)) |
 | `scripts/` | Task tool `uf.py` and its PowerShell wrappers ([ADR 0004](docs/decisions/0004-python-orchestration.md)) |
 | `scripts/content.py`, `tests/content/` | Checks content files and generates the tables ([ADR 0011](docs/decisions/0011-content-format.md)) |
+| `scripts/progression.py` | Checks that everything [can be reached from the start](docs/development/progression.md) and reports the shortest path to each tier |
 | `scripts/game_test.py`, `tests/game/` | Runs [scenarios against a real server with the mods](docs/development/game-tests.md), on a machine that has the game |
 | `orchestration/` | Configuration and the seed backlog |
 | `tests/orchestration/` | Tests of the task tool |
@@ -34,7 +36,7 @@ mods/underforge (native adapter, outside workspace)
     -> crates/modcore
     -> crates/content
           -> crates/modcore (same dependency)
-          -> storage, crates/networks, crates/quests, crates/terrain
+          -> storage, crates/networks, crates/quests, crates/terrain, crates/expansion
 ```
 
 - **ModCore** validates shared definitions and defines command and state contracts.

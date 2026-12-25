@@ -140,7 +140,7 @@ Where this page was silent, the simplest choice was taken:
   the ceiling or below the floor, so one straight stair reaches it. Only the pockets depend on the seed.
 - The biome is `minecraft:the_void`, which spawns no mobs. Their drops would be items from outside the resource loop.
 - The Nether and the End are the normal ones, as in the trial. Nothing in the rock can build a way there.
-- Pressure seams are not generated yet. Without the braces of #53 they would mean nothing.
+- Pressure seams came with #53; see [bays in the game](#bays-in-the-game).
 
 The mod places a player on the landing when they have no saved file in the world, and after a death when they have no
 bed, anchor or set spawn point that works. Everyone else stays where the game puts them. Players and explosions cannot
@@ -163,6 +163,48 @@ Tried on 2026-12-25 on a dedicated server with clients without a window:
 Not tried: how it looks and sounds, choosing the world type in the menu, and long play.
 [`underground-start.json`](../../tests/game/scenarios/underground-start.json) repeats most of this.
 
+## Bays in the game
+
+[#53](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/53) added eight bays: at distance 5 and 13 on each of
+the four level ways out. They do not depend on the seed. The two anchors are at y=33 in the side walls of the last block
+before the seam. [`crates/expansion`](../../crates/expansion/src/lib.rs) decides every step and `bays.rs` in the native mod
+connects it to the game.
+
+| Action | Result |
+| --- | --- |
+| Break the seam without both braces | The first try raises the lip and warns. The next try of the same player, at least 2 s later, jams the face. No block is added or removed |
+| Break a jammed face | Clears the lip. Everything else is refused until then |
+| Hold "use" on an anchor for 4 s | Builds a brace from 4 fibre and 4 grit |
+| Break a brace | It becomes the anchor again and gives nothing back. When the bay is open, braces and anchors break like other blocks |
+| Break the braced seam | One block at a time, without drops |
+| Hold "use" on a treadle with a cutting shoe for 4 s | Opens the top row that has rock, of the nearest bay within 6 blocks |
+| Touch one brace and then the other with a listening cord | Opens the strip nearest to the first brace, for one beat |
+| Hold the cord against plain rock for 4 s | 3 beats, up to 6 |
+
+The treadle time and the 2 s are starting values without a playtest. A treadle needs somebody to hold "use" and has no
+hum. The cord has only its first ability, Part. The four seconds of holding and the warnings are not saved, so after a
+restart every player is warned again.
+
+**One step a tick.** Steps wait in one queue with one place for each player. Each is checked again when its turn comes: the
+player's reach, the tool in hand, both anchors, every block of the bay. A step changes at most nine blocks, and only a
+warning, a jam or clearing changes more than three. If any part of the bay is not loaded, nothing happens and nothing is
+loaded.
+
+**Players' builds.** A row or strip waits if one of its blocks is not rock, or if a block beside it faces away from it, as
+things that hang on it do. That can also be a chest or a furnace that only stands there. Explosions leave an unfinished bay
+alone.
+
+**Paid once.** The blocks are the whole state of a bay. A price and its block change in the same tick, but the game saves
+players and chunks in different files. Each payment therefore has a number that is saved in both. When a player and a bay
+are next loaded together, the server compares them: a price without its block comes back, and a brace without its price
+becomes an anchor again. A strip without its price stays open and its beat is collected if the player carries a cord;
+if not, it was free, with a line in the log. Data of a newer version is refused and stays as it is.
+
+**Older worlds.** Chunks that were generated before #53 keep their plain rock, so their bays are missing. Nothing needs them:
+the rock there can be cut as before. A bay that is only partly in new chunks lacks an anchor, counts as plain rock and
+asks for no braces.
+
+EVIDENCE
 ## Implementation and playtests
 
 - [#26](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/26) covers

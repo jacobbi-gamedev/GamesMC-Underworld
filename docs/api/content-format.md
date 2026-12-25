@@ -10,7 +10,7 @@ texture exists, or, for V7, what the adapter registers. For a Horizon file it ch
 described here.
 
 At startup the mod puts the ids of all blocks, items, machines, sources and tools into one registry, and names and leaves
-out what it cannot use. [In the game](#in-the-game) says what the files do so far. Five rock blocks without an item make
+out what it cannot use. [In the game](#in-the-game) says what the files do so far. Rock blocks without an item make
 up the [start area](../design/underground-start.md#in-the-game). Other Horizon behaviour below was read
 from source at [the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
 
@@ -340,6 +340,10 @@ except the tag below, so a new source, recipe or tool of these kinds needs only 
 | Recipe at `"hand"` | Use any of the ingredients, unless it can be eaten. A window shows all hand recipes |
 | Recipe at a machine without `slots` | Use the machine. The window shows its recipes |
 | Tool with `cut_ticks` | In the main hand, cuts any block in the tag `underforge:rock` in that time, whatever its hardness. Effects such as haste still count |
+| Recipe at the `"anchor"` for `underforge:brace` | Hold "use" on an anchor of a [bay](../design/underground-start.md#bays-in-the-game), with an empty hand or an ingredient |
+| Tool with `bay` and `block` | Hold "use" on the block with the tool. It cuts the nearest bay within `bay_reach` |
+| Tool with `bay` and no `block` | Use it on one brace of a bay and then on the other |
+| Tool with `charge` | Hold "use" on rock with it. The item keeps its beats in `minecraft:custom_data`, with a version |
 
 A click in the window starts the work, and a shift-click repeats it. Ingredients stay in the pack until the time is up;
 then they are taken and the result is given together, or neither. Closing the window or walking away loses only the time.
@@ -347,7 +351,7 @@ then they are taken and the result is given together, or neither. Closing the wi
 A source drops its contents when it is broken. One saved by a newer version is left as it is: it cannot be used, and a
 player cannot break it. Commands and other causes still can, and then its contents are lost, with a line in the log.
 
-**Not done yet.** Machines with `slots`, `energy` or `sides`; the `anchor`; loud rock, so a source with `"hum": "loud"`
+**Not done yet.** Machines with `slots`, `energy` or `sides`; recipes at the `anchor` for anything but the brace; loud rock, so a source with `"hum": "loud"`
 gives nothing and all rock counts as still; `min_distance`; `cut_bare`; a visible sign on a full source, which only says so
 when used. Screens hang on walls only, because their template is a ladder.
 
@@ -414,7 +418,8 @@ still happen at run time, for example through a server's data pack.
   easy to check, matches the resource design and matches the planner, which disables circular recipes. Sources are not
   part of the graph: a bed pays its fibre back only through time.
 - **V17** has to be ours. Horizon's packaging check [skips completeness for code mods][codecheck].
-- Whether everything can be reached from an empty inventory is #32's check, on the same files.
+- Whether everything can be reached from an empty inventory is a [check of its own](../development/progression.md), on the
+  same files.
 
 An error names the file, the field and the problem. The check lists every error before it fails:
 

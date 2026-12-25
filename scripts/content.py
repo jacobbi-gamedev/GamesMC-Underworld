@@ -473,7 +473,7 @@ class Content:
         result = f.object("result")
         record = {"station": station, "tier": f.integer("tier", 0, 3), "inputs": stacks,
                   "result": self.stack(result) if result is not BAD else Stack("result", BAD, BAD)}
-        f.integer("time", 1, 72000)
+        record["time"] = f.integer("time", 1, 72000)
         f.done()
         return record
 

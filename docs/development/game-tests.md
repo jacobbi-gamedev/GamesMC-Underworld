@@ -96,6 +96,10 @@ without a window; the time limit then fails the step. `click-slot` is refused th
 | [`chain-loses-nothing.json`](../../tests/game/scenarios/chain-loses-nothing.json) | Passes: a full pack, a broken screen, a screen of a newer version, a closed window and a shared site |
 | [`underforge-starts.json`](../../tests/game/scenarios/underforge-starts.json) | Passes: the mod registers, sees the server start, and a player joins and leaves |
 | [`underground-start.json`](../../tests/game/scenarios/underground-start.json) | Passes: arrivals and respawns in the [start area](../design/underground-start.md#in-the-game). Needs `--ctl` |
+| [`bay-by-hand.json`](../../tests/game/scenarios/bay-by-hand.json) | Passes: warning, jam, clearing, two braces for their price, nine cuts |
+| [`bay-by-treadle.json`](../../tests/game/scenarios/bay-by-treadle.json) | Passes: three rows, and a wait for a player's block |
+| [`bay-by-cord.json`](../../tests/game/scenarios/bay-by-cord.json) | Passes: beats from rock, three strips, and a wait for something that hangs |
+| [`bay-race.json`](../../tests/game/scenarios/bay-race.json) | Passes: two players cut, brace and trace the same bay at once |
 | [`deliberate-failure.json`](../../tests/game/scenarios/deliberate-failure.json) | **Must fail** with exit code 1 at `a line that never comes`. It shows that a broken expectation is reported |
 
 On 2026-12-25 on Windows 11 with Horizon `ee172b7b26eb`, all four gave these results; `underforge-starts.json` took about 20 s. Two
