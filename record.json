@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-102-design-the-second-machines-and-what-they",
   "claim_id": "7be556c42e334e6c8812b249637b653e",
   "claimed_at": "2026-12-25T14:15:48Z",
-  "expires_at": "2026-12-25T18:15:48Z",
+  "expires_at": "2026-12-25T18:21:35Z",
   "generation": 1,
   "issue": 102,
-  "next_action": "",
-  "nonce": "70c8d9efb1644fd1a5c0a61d0a2d9ce4",
-  "pr": null,
+  "next_action": "complete the task after PR #109 merges",
+  "nonce": "3354f9f24220479bac94b0f46095cc8d",
+  "pr": 109,
   "previous_branch": null,
   "progress": "",
-  "renewed_at": "2026-12-25T14:15:48Z",
+  "renewed_at": "2026-12-25T14:21:35Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "- A script over the present recipes and the proposed ones finds no circle and no machine recipe whose inputs are among another's; it also gives the prices, power use and rates on the page\n- The recipes were tried as content files on a copy of #94: every item is reachable without exceptions\n- `check-repo`, `content.py check`, `generate --check`, `progression.py` pass\n- Nothing was built or played: this is a design"
 }
