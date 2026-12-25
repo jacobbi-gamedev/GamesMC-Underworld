@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-26-generate-a-playable-underground-starting",
   "claim_id": "3ede07df32cd4f8cbff7f6fd5c5ab39f",
   "claimed_at": "2026-12-25T02:28:14Z",
-  "expires_at": "2026-12-25T06:28:14Z",
+  "expires_at": "2026-12-25T07:16:10Z",
   "generation": 1,
   "issue": 26,
-  "next_action": "",
-  "nonce": "dbfcdb1ffc3b4242bdd9f900a94ece93",
-  "pr": null,
+  "next_action": "complete the task after PR #82 merges",
+  "nonce": "552691b645dc49e491c323e82c254df7",
+  "pr": 82,
   "previous_branch": null,
   "progress": "",
-  "renewed_at": "2026-12-25T02:28:14Z",
+  "renewed_at": "2026-12-25T03:16:10Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "Windows, real game on a dedicated server:\n- `underground-start` scenario: all 30 steps pass, including light, hand digging, the respawn hole, a returning player and a player's own spawn point. `underforge-starts` passes.\n- Two screenshots of the room: textures, lamps and fixtures render.\n- During development: identical hashes of 42,240 positions in two fresh worlds with seed 42 and different chunk order; a build without the placement hooks respawns the player in the hole; digging the first layer in all six directions; position kept over a server restart; a normal world has the same start and blocks with and without the mod; a copy of a server world in single player.\n\nCode: workspace tests, fmt, clippy, content, staging and mods (1 skipped each), quests, game runner, orchestration, FakeHost adapter tests, `horizon-mod check`: pass."
 }
