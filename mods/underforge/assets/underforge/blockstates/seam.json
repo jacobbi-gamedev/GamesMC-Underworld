@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "pressure=quiet": {
+      "model": "underforge:block/seam"
+    },
+    "pressure=raised": {
+      "model": "underforge:block/seam_raised"
+    },
+    "pressure=jammed": {
+      "model": "underforge:block/seam_jammed"
+    }
+  }
+}

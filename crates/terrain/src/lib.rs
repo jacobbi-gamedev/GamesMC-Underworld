@@ -21,6 +21,10 @@ pub const HEEL: Pos = [-2, 33, -5];
 const POCKET_REACH: i32 = 3;
 const POCKET_RISE: i32 = 1;
 
+/// How far from the room the bays lie on each straight way out: where the bowed leaf begins, and
+/// where the folded leaf begins.
+pub const BAY_DISTANCES: [i32; 2] = [5, 13];
+
 /// What fills one block.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cell {
@@ -36,6 +40,73 @@ pub enum Cell {
     FoldedLeaf,
     /// The seeded bonus in the folded layer.
     FoldedBand,
+    /// Rock under pressure: one of the nine blocks of a bay.
+    Seam,
+    /// Where a brace belongs, on the near side of a bay.
+    Anchor,
+}
+
+/// A slice of rock under pressure across a straight way out: three wide, three high, one deep.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Bay(u8);
+
+/// One block of a bay.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Spot {
+    /// `row * 3 + column`. Row 0 is the top one, column 0 the one behind anchor 0.
+    Seam(usize),
+    Anchor(usize),
+}
+
+impl Bay {
+    /// Every bay of a world. They do not depend on the seed.
+    pub fn all() -> impl Iterator<Item = Self> {
+        (0..4 * BAY_DISTANCES.len() as u8).map(Self)
+    }
+
+    /// A small number that names this bay.
+    pub fn index(self) -> usize {
+        self.0.into()
+    }
+
+    /// The block `distance` blocks outside the room, `side` blocks beside the middle of the way.
+    fn at(self, distance: i32, side: i32, y: i32) -> Pos {
+        match self.0 % 4 {
+            0 => [ROOM_MAX[0] + distance, y, side],
+            1 => [ROOM_MIN[0] - distance, y, side],
+            2 => [side, y, ROOM_MAX[2] + distance],
+            _ => [side, y, ROOM_MIN[2] - distance],
+        }
+    }
+
+    pub fn pos(self, spot: Spot) -> Pos {
+        let distance = BAY_DISTANCES[usize::from(self.0 / 4)];
+        match spot {
+            Spot::Seam(i) => {
+                let (row, column) = (i as i32 / 3, i as i32 % 3);
+                self.at(distance, column - 1, ROOM_MIN[1] + 2 - row)
+            }
+            // At eye level, in the side walls of a tunnel that is one block wide.
+            Spot::Anchor(i) => self.at(distance - 1, 2 * i as i32 - 1, ROOM_MIN[1] + 1),
+        }
+    }
+
+    pub fn spots() -> impl Iterator<Item = Spot> {
+        (0..9).map(Spot::Seam).chain((0..2).map(Spot::Anchor))
+    }
+
+    /// The bay that a block belongs to.
+    pub fn find(pos: Pos) -> Option<(Self, Spot)> {
+        // Most blocks are nowhere near a bay.
+        let low = (ROOM_MIN[1]..=ROOM_MIN[1] + 2).contains(&pos[1]);
+        if !low || (pos[0].abs() > 1 && pos[2].abs() > 1) {
+            return None;
+        }
+        Self::all().find_map(|bay| {
+            let spot = Self::spots().find(|&spot| bay.pos(spot) == pos)?;
+            Some((bay, spot))
+        })
+    }
 }
 
 /// The terrain of one level.
@@ -67,6 +138,11 @@ impl Terrain {
         }
         if LIGHTS.contains(&pos) {
             return Cell::Light;
+        }
+        match Bay::find(pos) {
+            Some((_, Spot::Seam(_))) => return Cell::Seam,
+            Some((_, Spot::Anchor(_))) => return Cell::Anchor,
+            None => {}
         }
         match distance(pos) {
             0 => Cell::Air,

@@ -14,6 +14,7 @@ FILES = {
     "mods/underforge/Cargo.toml": "Cargo.toml",
     "mods/underforge/horizon-mod.toml": "horizon-mod.toml",
     "mods/underforge/src/lib.rs": "src/lib.rs",
+    "mods/underforge/src/bays.rs": "src/bays.rs",
     "mods/underforge/src/gather.rs": "src/gather.rs",
     "mods/underforge/src/work.rs": "src/work.rs",
     "mods/underforge/src/start.rs": "src/start.rs",
@@ -26,6 +27,8 @@ FILES = {
     "crates/content/src/loader.rs": "src/content/loader.rs",
     "crates/content/src/recipe.rs": "src/content/recipe.rs",
     "crates/content/src/yields.rs": "src/content/yields.rs",
+    "crates/expansion/src/lib.rs": "src/expansion/mod.rs",
+    "crates/expansion/src/ledger.rs": "src/expansion/ledger.rs",
     "crates/terrain/src/lib.rs": "src/terrain/mod.rs",
 }
 RESOURCES = {"data": {".json"}, "assets": {".json", ".png"}}
@@ -85,7 +88,8 @@ def _validate(target: str, data: bytes) -> None:
         if re.search(r"\binclude(?:_bytes|_str)?\s*!|\bpath\s*=", text):
             raise ValueError(f"external source paths are not allowed in {target}")
         expected = {
-            "src/lib.rs": ["content", "gather", "modcore", "start", "terrain", "work"],
+            "src/lib.rs": ["bays", "content", "expansion", "gather", "modcore", "start", "terrain", "work"],
+            "src/expansion/mod.rs": ["ledger"],
             "src/modcore/mod.rs": ["id", "registry"],
             "src/content/mod.rs": ["definitions", "generated", "loader", "recipe", "yields"],
         }

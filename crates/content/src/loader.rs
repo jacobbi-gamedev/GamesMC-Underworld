@@ -105,7 +105,10 @@ impl Tables {
             all.push(own(Kind::Source, source.id, needs));
         }
         for tool in self.tools {
-            all.push(own(Kind::Tool, tool.id, vec![(Kind::Item, tool.id)]));
+            let block = tool.bay.and_then(|bay| bay.block);
+            let mut needs = vec![(Kind::Item, tool.id)];
+            needs.extend(block.map(|id| (Kind::Block, id)));
+            all.push(own(Kind::Tool, tool.id, needs));
         }
         all
     }

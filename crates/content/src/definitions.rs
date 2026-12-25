@@ -146,6 +146,36 @@ pub struct Tool {
     pub id: &'static str,
     /// Time to cut one block. Without it the tool is only a station.
     pub cut_ticks: Option<u32>,
+    /// How it opens a braced bay.
+    pub bay: Option<BayCut>,
+    /// Beats that it can gather and spend.
+    pub charge: Option<Charge>,
+}
+
+/// One use opens one line of a bay.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BayCut {
+    pub line: BayLine,
+    /// The block that drives it from its place. Without one, the player touches both braces.
+    pub block: Option<&'static str>,
+    /// Time at `block` for one line. 0 without a block.
+    pub ticks: u32,
+    /// Never more than `charge` holds.
+    pub beats: u32,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BayLine {
+    Row,
+    Strip,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Charge {
+    /// Time against rock for one gain.
+    pub ticks: u32,
+    pub gain: u32,
+    pub holds: u32,
 }
 
 /// Distances are in blocks.
@@ -159,4 +189,6 @@ pub struct Rules {
     pub hum_radius: u32,
     /// How long one stroke keeps the rock loud.
     pub hum_time: u32,
+    /// How far from a bay the block that drives a tool may stand.
+    pub bay_reach: u32,
 }

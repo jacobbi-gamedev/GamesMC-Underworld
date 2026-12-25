@@ -279,12 +279,33 @@ it.
 { "format": 1, "cut_ticks": 80 }
 ```
 
+`definitions/tool/shoe.json`, driven by a block:
+
+```json
+{ "format": 1, "bay": { "line": "row", "block": "underforge:treadle", "ticks": 80 } }
+```
+
+`definitions/tool/cord.json`, which gathers beats and spends them:
+
+```json
+{
+  "format": 1,
+  "bay": { "line": "strip", "beats": 1 },
+  "charge": { "ticks": 80, "gain": 3, "holds": 6 }
+}
+```
+
 | Field | Type | Limits | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `format` | integer | 1 | required | |
-| `cut_ticks` | integer | 1–72000 | none | Time to cut one block. Without it the tool is only a `station`, like the cord |
-
-Braced cuts by row or strip belong to #53, which adds the fields it needs.
+| `cut_ticks` | integer | 1–72000 | none | Time to cut one block. Without it the tool is only a `station`, like a cord without the other fields |
+| `bay.line` | word | `"row"`, `"strip"` | with `bay` | Opens a [braced bay](../design/underground-start.md#one-bay-three-ways-to-open-it) by rows or by strips |
+| `bay.block` | id | a block | none | The block that drives the tool. Without it the player touches both braces with the tool |
+| `bay.ticks` | integer | 1–72000 | with `block` | Work at the block for one line. Not allowed without `block` |
+| `bay.beats` | integer | 0–`charge.holds` | 0 | Beats that one line costs. Needs `charge` |
+| `charge.ticks` | integer | 1–72000 | with `charge` | Time held against rock for one gain |
+| `charge.gain` | integer | 1–`holds` | with `charge` | Beats gained |
+| `charge.holds` | integer | 1–64 | with `charge` | Most beats that the tool keeps |
 
 ## World rules
 
@@ -297,7 +318,8 @@ Braced cuts by row or strip belong to #53, which adds the fields it needs.
   "site_radius": 4,
   "site_full": 2,
   "hum_radius": 8,
-  "hum_time": 2400
+  "hum_time": 2400,
+  "bay_reach": 6
 }
 ```
 

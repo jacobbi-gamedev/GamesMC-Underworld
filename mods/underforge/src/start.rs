@@ -7,7 +7,7 @@ use mod_api::{
     PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, Registrar, ServerHost,
 };
 
-const OVERWORLD: &str = "minecraft:overworld";
+pub const OVERWORLD: &str = "minecraft:overworld";
 const GENERATOR: &str = "underforge:underground";
 
 struct Underground {
@@ -19,6 +19,8 @@ struct Underground {
     bowed_leaf: BlockKey,
     folded_leaf: BlockKey,
     folded_band: BlockKey,
+    seam: BlockKey,
+    anchor: BlockKey,
 }
 
 impl ChunkGenerator for Underground {
@@ -31,6 +33,8 @@ impl ChunkGenerator for Underground {
         let bowed_leaf = chunk.state(self.bowed_leaf);
         let folded_leaf = chunk.state(self.folded_leaf);
         let folded_band = chunk.state(self.folded_band);
+        let seam = chunk.state(self.seam);
+        let anchor = chunk.state(self.anchor);
         let (min_y, height) = (chunk.min_y(), chunk.height());
         let terrain = Terrain::new(chunk.seed(), min_y, height);
         let (west, north) = (chunk.pos().x * 16, chunk.pos().z * 16);
@@ -47,6 +51,8 @@ impl ChunkGenerator for Underground {
                         Cell::BowedLeaf => bowed_leaf,
                         Cell::FoldedLeaf => folded_leaf,
                         Cell::FoldedBand => folded_band,
+                        Cell::Seam => seam,
+                        Cell::Anchor => anchor,
                     };
                     chunk.set_block([x, y, z], state);
                 }
@@ -65,12 +71,14 @@ pub fn register(registrar: &mut dyn Registrar) {
         bowed_leaf: registrar.block_key("underforge:bowed_leaf"),
         folded_leaf: registrar.block_key("underforge:folded_leaf"),
         folded_band: registrar.block_key("underforge:folded_band"),
+        seam: registrar.block_key("underforge:seam"),
+        anchor: registrar.block_key("underforge:anchor"),
     };
     registrar.register_chunk_generator("underground", generator);
 }
 
 /// Whether the Overworld of this world is ours.
-fn is_ours(host: &dyn Host) -> bool {
+pub fn is_ours(host: &dyn Host) -> bool {
     host.level(OVERWORLD)
         .and_then(|level| level.generator_type(host))
         .is_some_and(|id| id.to_string() == GENERATOR)

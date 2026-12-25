@@ -18,7 +18,7 @@ class Chain(unittest.TestCase):
     def reach(self):
         """What a player can have who starts with nothing in a room with its fixtures."""
         have, changed = set(), True
-        stations = {id for id, m in self.content.machine.items() if m["place"] == "room"} | {"hand"}
+        stations = {id for id, m in self.content.machine.items() if m["place"] == "room"} | {"hand", "anchor"}
         while changed:
             changed = False
             made = [s["gives"].id for s in self.content.source.values()
@@ -33,7 +33,7 @@ class Chain(unittest.TestCase):
 
     def test_everything_in_the_chain_comes_from_an_empty_inventory(self):
         have = self.reach()
-        for id in ("fibre", "wedge", "rough_screen", "grit", "light", "screen"):
+        for id in ("fibre", "wedge", "rough_screen", "grit", "light", "screen", "brace", "treadle", "shoe", "cord"):
             self.assertIn(f"underforge:{id}", have)
         for id, recipe in self.content.recipe.items():
             self.assertIn(recipe["result"].id, have, id)

@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "bay": {
+    "line": "row",
+    "block": "underforge:treadle",
+    "ticks": 80
+  }
+}

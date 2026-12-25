@@ -60,7 +60,7 @@ def shapes():
                                      "sides": {"front": "energy", "top": "input", "bottom": "output"}}
     big[f"{SOURCE}/screen.json"] |= {"holds": 1024, "min_distance": 1024, "loud_period": {"num": 1, "den": 1}}
     big[f"{SOURCE}/screen.json"]["gives"]["count"] = 64
-    big[RULES] = {"format": 1, "cut_bare": 72000, "site_radius": 64, "site_full": 1, "hum_radius": 64, "hum_time": 72000}
+    big[RULES] = {"format": 1, "cut_bare": 72000, "site_radius": 64, "site_full": 1, "hum_radius": 64, "hum_time": 72000, "bay_reach": 64}
     yield "largest values", big
 
 
@@ -101,8 +101,8 @@ class Rust(unittest.TestCase):
 
     def test_values_and_keyword_ids(self):
         self.build(generated(with_type()), """
-            assert_eq!(ITEMS, ["underforge:fibre", "underforge:grit", "underforge:lull", "underforge:match", "underforge:nap",
-                "underforge:tang", "underforge:wedge"]);
+            assert_eq!(ITEMS, ["underforge:cord", "underforge:fibre", "underforge:grit", "underforge:lull", "underforge:match",
+                "underforge:nap", "underforge:shoe", "underforge:tang", "underforge:wedge"]);
             assert_eq!(BLOCKS[0], Block { id: "underforge:bench", item: true });
             assert_eq!(BLOCKS[1], Block { id: "underforge:brace", item: false });
             assert_eq!(BLOCKS.len(), 9);
@@ -130,10 +130,15 @@ class Rust(unittest.TestCase):
             assert_eq!((SOURCES[4].id, SOURCES[4].mount), ("underforge:type", "underforge:type"));
             assert_eq!(SOURCES[4].work, Work::Timed { holds: 1, site: "type" });
             assert_eq!(TOOLS, [
-                Tool { id: "underforge:match", cut_ticks: None },
-                Tool { id: "underforge:wedge", cut_ticks: Some(80) },
+                Tool { id: "underforge:cord", cut_ticks: None,
+                    bay: Some(BayCut { line: BayLine::Strip, block: None, ticks: 0, beats: 1 }),
+                    charge: Some(Charge { ticks: 80, gain: 3, holds: 6 }) },
+                Tool { id: "underforge:match", cut_ticks: None, bay: None, charge: None },
+                Tool { id: "underforge:shoe", cut_ticks: None,
+                    bay: Some(BayCut { line: BayLine::Row, block: Some("underforge:treadle"), ticks: 80, beats: 0 }), charge: None },
+                Tool { id: "underforge:wedge", cut_ticks: Some(80), bay: None, charge: None },
             ]);
-            assert_eq!(RULES, Some(Rules { cut_bare: 400, site_radius: 4, site_full: 2, hum_radius: 8, hum_time: 2400 }));
+            assert_eq!(RULES, Some(Rules { cut_bare: 400, site_radius: 4, site_full: 2, hum_radius: 8, hum_time: 2400, bay_reach: 6 }));
             assert_eq!(FINGERPRINT.len(), 64);
         """)
 
