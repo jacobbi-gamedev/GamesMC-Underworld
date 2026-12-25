@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sample import (ASSETS, BLOCK, ITEM, LANG, LOOT, MACHINE, MENU, RECIPE, RULES, SOURCE, TOOL, add_block, add_item,
-                    encode, page_examples, recipe, sample, write)
+from sample import (ASSETS, BLOCK, ITEM, LANG, LOOT, MACHINE, MENU, POWER, RECIPE, RULES, SOURCE, TOOL, add_block,
+                    add_item, encode, page_examples, recipe, sample, write)
 
 import content
 import content_art
@@ -121,7 +121,8 @@ class V03Fields(Case):
         for file, required in [(SCREEN, "mount gives work period holds site"), (MESH, "type station tier inputs result time"),
                                (RULES, "cut_bare site_radius site_full hum_radius hum_time bay_reach"),
                                (f"{ITEM}/nap.json", "template max_stack_size"), (f"{BLOCK}/light.json", "template"),
-                               (f"{MENU}/bench.json", "slots")]:
+                               (f"{MENU}/bench.json", "slots"), (f"{POWER}/catch.json", "work per_tick"),
+                               (f"{POWER}/tie.json", "work"), (f"{POWER}/coil.json", "work capacity")]:
             for name in required.split():
                 with self.subTest(file, name=name):
                     self.files = sample()
@@ -138,6 +139,15 @@ class V03Fields(Case):
         self.files[f"{BLOCK}/light.json"]["properties"]["lihgt"] = 1
         self.broken(("V3", SCREEN, "loud_period.den"), ("V3", SCREEN, "loud_period.dem"), ("V3", SCREEN, "gives.id"),
                     ("V3", BENCH, "slots.output"), ("V3", f"{BLOCK}/light.json", "properties.lihgt"))
+
+    def test_power(self):
+        catch, tie, coil = (f"{POWER}/{name}.json" for name in ("catch", "tie", "coil"))
+        self.each(catch, "per_tick", "V3", [0, 1000001, 2.0, "2"], [1, 1000000])
+        self.each(coil, "capacity", "V3", [0, 2147483648, 2.0], [1, 2147483647])
+        self.each(tie, "work", "V3", ["take", 1, []], ["carry"])
+        self.files[catch]["capacity"] = 5
+        self.files[tie]["per_tick"] = 1
+        self.broken(("V3", catch, "capacity", "not allowed with make"), ("V3", tie, "per_tick", "not allowed with carry"))
 
     def test_integers(self):
         self.each(MESH, "inputs[1].count", "V3", [0, 100, 120, -1, 2.0, True, "2", None, [], 10 ** 200], [1, 64])
@@ -329,6 +339,12 @@ class V05Twice(Case):
         self.files[f"{TOOL}/bench.json"] = {"format": 1}
         self.broken(("V5", f"{TOOL}/bench.json", "file name", f"{MACHINE}/bench.json"))
 
+    def test_power_and_machine_or_source(self):
+        for name in ("bench", "screen"):
+            self.files[f"{POWER}/{name}.json"] = {"format": 1, "work": "carry"}
+        self.broken(("V5", f"{POWER}/bench.json", "file name", f"{MACHINE}/bench.json"),
+                    ("V5", f"{POWER}/screen.json", "file name", f"{SOURCE}/screen.json"))
+
     def test_a_source_has_its_own_ids(self):
         self.assertIn(f"{BLOCK}/screen.json", self.files)
         self.assertIn(f"{SOURCE}/screen.json", self.files)
@@ -352,7 +368,9 @@ class V06References(Case):
         self.files[f"{ITEM}/nap.json"] |= {"block": none, "crafting_remainder": none}
         self.files[f"{MACHINE}/none.json"] = {"format": 1}
         self.files[f"{TOOL}/void.json"] = {"format": 1}
-        self.broken(("V6", SCREEN, "mount", "no block"), ("V6", SCREEN, "needs[0]", "no item"),
+        self.files[f"{POWER}/void.json"] = {"format": 1, "work": "carry"}
+        self.broken(("V6", f"{POWER}/void.json", "file name", "no block"),
+                    ("V6", SCREEN, "mount", "no block"), ("V6", SCREEN, "needs[0]", "no item"),
                     ("V6", MESH, "inputs[0].id", "no item"), ("V6", f"{RECIPE}/light.json", "result.id", "no item"),
                     ("V6", f"{RECIPE}/brace.json", "result.id", "no block"), ("V6", f"{BLOCK}/light.json", "menu", "no menu"),
                     ("V6", f"{ITEM}/nap.json", "block", "no block"), ("V6", f"{ITEM}/nap.json", "crafting_remainder", "no item"),
@@ -699,7 +717,7 @@ class V17Assets(Case):
 
 class All(Case):
     def test_page_examples_are_used(self):
-        self.assertEqual(len(page_examples()), 13)
+        self.assertEqual(len(page_examples()), 16)
         self.assertLessEqual(set(page_examples()), set(self.files))
 
     def test_every_error_at_once_in_order(self):
@@ -761,7 +779,7 @@ class Generate(Case):
         add_item(self.files, "a_tool")
         self.files[f"{TOOL}/a_tool.json"] = {"format": 1}
         text = self.text()
-        for table, count in (("BLOCKS", 8), ("MACHINES", 2), ("SOURCES", 4), ("TOOLS", 4)):
+        for table, count in (("BLOCKS", 11), ("MACHINES", 2), ("SOURCES", 4), ("TOOLS", 4), ("POWER", 3)):
             rows = re.findall(r'^        id: "(.*)"', text.split(f"static {table}")[1].split("\n];")[0], re.M)
             self.assertEqual(len(rows), count)
             self.assertEqual(rows, sorted(rows))

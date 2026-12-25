@@ -6,14 +6,11 @@ pub mod content;
 pub mod expansion;
 pub mod gather;
 pub mod modcore;
+pub mod networks;
+pub mod power;
 pub mod questbook_server;
 pub mod questbook_ui;
 pub mod quests;
-
-use mod_api::{
-    ClientHost, ClientTickPreEvent, ScreenKeyPressedPreEvent,
-    ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent,
-};
 mod start;
 pub mod terrain;
 pub mod work;
@@ -25,14 +22,17 @@ use content::{
 };
 use gather::Gather;
 use mod_api::{
-    BreakBlockEvent, CreateSpawnPositionEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow,
-    Hooks, HostSide, LevelTickPreEvent, MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent,
-    PlayerLoadFromFileEvent,
-    PlayerLoggedOutEvent, PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, Registrar,
-    RegistrationContext, RightClickBlockEvent, RightClickItemEvent, ServerHost, ServerStartedEvent, ServerTickEvent,
-    ServerTickPhase,
+    BreakBlockEvent, ChunkLoadEvent, ChunkUnloadEvent, ClientHost, ClientTickPreEvent,
+    CreateSpawnPositionEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow, Hooks, HostSide,
+    LevelTickPreEvent, LevelUnloadEvent, MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent,
+    PlayerLoadFromFileEvent, PlayerLoggedOutEvent, PlayerRespawnPositionEvent,
+    PlayerSpawnLocationEvent, RegisterCommandsEvent, Registrar, RegistrationContext, RightClickBlockEvent,
+    RightClickItemEvent, RunModCommandEvent, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent, ServerHost, ServerStartedEvent,
+    ServerStoppedEvent, ServerTickEvent, ServerTickPhase,
 };
 use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
+use power::Lines;
 use start::Arrivals;
 use std::sync::{Arc, OnceLock};
 use work::Work;
@@ -42,6 +42,7 @@ use work::Work;
 struct Underforge {
     catalog: OnceLock<Catalog<()>>,
     chain: OnceLock<(Arc<Gather>, Arc<Work>)>,
+    lines: OnceLock<Arc<Lines>>,
     bays: OnceLock<Bays>,
     arrivals: OnceLock<Arrivals>,
 }
@@ -77,6 +78,12 @@ impl Hooks for Underforge {
                         }
                         Err(error) => context.refuse(&format!("Underforge sources: {error}")),
                     }
+                    match Lines::register(r, rules, tables.power) {
+                        Ok(lines) => {
+                            let _ = self.lines.set(lines);
+                        }
+                        Err(error) => context.refuse(&format!("Underforge power: {error}")),
+                    }
                 }
                 let _ = self.catalog.set(catalog);
             }
@@ -97,9 +104,54 @@ impl Hooks for Underforge {
         }
     }
 
+    fn chunk_load(&self, _: &mut dyn ServerHost, event: &mut ChunkLoadEvent<'_>) {
+        if let Some(lines) = self.lines.get() {
+            lines.chunk_load(event);
+        }
+    }
+
+    fn chunk_unload(&self, _: &mut dyn ServerHost, event: &mut ChunkUnloadEvent<'_>) {
+        if let Some(lines) = self.lines.get() {
+            lines.chunk_unload(event);
+        }
+    }
+
+    fn level_unload(&self, _: &mut dyn ServerHost, event: &mut LevelUnloadEvent<'_>) {
+        if let Some(lines) = self.lines.get() {
+            lines.level_unload(event);
+        }
+    }
+
+    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+        if let Some(lines) = self.lines.get() {
+            lines.server_stopped();
+        }
+    }
+
+    fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
+        event.commands.push(Lines::command());
+    }
+
+    fn run_mod_command(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut RunModCommandEvent<'_>,
+    ) -> Flow {
+        match self.lines.get() {
+            Some(lines) => lines.run_command(host, event),
+            None => Flow::Continue,
+        }
+    }
+
     fn level_tick_pre(&self, host: HostSide<'_>, _: &mut LevelTickPreEvent) {
-        if let (Some(bays), HostSide::Server(host)) = (self.bays.get(), host) {
+        let HostSide::Server(host) = host else {
+            return;
+        };
+        if let Some(bays) = self.bays.get() {
             bays.tick(host);
+        }
+        if let Some(lines) = self.lines.get() {
+            lines.tick(host);
         }
     }
 
@@ -297,6 +349,7 @@ mod tests {
             machines: &[],
             sources: &[],
             tools: &[],
+            power: &[],
         }
     }
 

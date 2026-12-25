@@ -25,8 +25,8 @@ import time
 READY = re.compile(r"\bDone \([\d.]+s\)!")
 CRASH = re.compile(r"\bpanicked at |crash report (?:has been )?saved to", re.IGNORECASE)
 PLAYER = re.compile(r"[A-Za-z0-9_]{3,16}")
-ACTIONS = ("expect", "absent", "send", "join", "leave", "control")
-DEFAULT_TIMEOUT = {"join": 180.0, "absent": 5.0}
+ACTIONS = ("expect", "absent", "send", "join", "leave", "control", "restart")
+DEFAULT_TIMEOUT = {"join": 180.0, "restart": 180.0, "absent": 5.0}
 CONTROL_CALL_LIMIT = 10.0  # horizon-ctl can hang, so a query that is repeated never waits longer than this
 PROPERTIES = {
     "difficulty": "normal", "gamemode": "survival", "level-name": "world", "level-seed": "42", "level-type":
@@ -228,6 +228,10 @@ def load_scenario(path: Path) -> dict:
                 bad(f"{where}: control must be a list: the player, then the horizon-ctl command and its arguments")
             if value[0] not in online:
                 bad(f"{where}: {value[0]} is not in the game at that point")
+        elif action == "restart":
+            if value is not True:
+                bad(f"{where}: restart must be true")
+            online.clear()
         else:
             if not isinstance(value, str) or not PLAYER.fullmatch(value):
                 bad(f"{where}: {action} needs a player name of 3 to 16 letters, digits or underscores")
@@ -275,7 +279,7 @@ class Session:
 
     def __init__(self, args, scenario: dict, work: Path):
         self.args, self.scenario, self.work = args, scenario, work
-        self.port = free_port()
+        self.port = 0
         self.server: Process | None = None
         self.players: dict[str, Process] = {}
         self.started: list[Process] = []
@@ -321,8 +325,13 @@ class Session:
             time.sleep(0.05)
 
     def start_server(self) -> None:
+        self.run_server(180 * self.args.slow)
+
+    def run_server(self, timeout: float) -> None:
+        """Start the server in its folder. A world that is there already is loaded again."""
         folder = self.work / "server"
-        folder.mkdir()
+        folder.mkdir(exist_ok=True)
+        self.port = free_port()  # the last one can stay blocked for a while
         # The text is the caller's own accepted file, or stands for their --accept-eula.
         (folder / "eula.txt").write_text(self.args.eula_text, encoding="latin-1")
         properties = {**PROPERTIES, **self.scenario["properties"], **FIXED, "server-port": str(self.port)}
@@ -330,7 +339,7 @@ class Session:
             "".join(f"{k}={escape(v)}\n" for k, v in properties.items()), encoding="ascii")
         self.server = self.start([*game_command(self.args.run), "--resources", self.args.resources, "--dedicated",
                                   "--nogui"], folder, "server.log")
-        self.wait_line(READY, 180 * self.args.slow)
+        self.wait_line(READY, timeout)
 
     def step(self, step: dict) -> None:
         action, value, timeout = step["action"], step[step["action"]], step["timeout"]
@@ -362,6 +371,9 @@ class Session:
         elif action == "leave":
             self.players.pop(value).kill()
             self.wait_line(rf"\b{value} left the game", timeout, before)
+        elif action == "restart":
+            self.stop_server()
+            self.run_server(timeout)
         else:
             self.control(value, step.get("expect"), timeout)
 
@@ -379,10 +391,15 @@ class Session:
     def control_file(self, name: str) -> Path:
         return self.work / f"{name}.json"  # with .json, Horizon uses the same transport on every system
 
-    def control(self, words: list[str], expect: str | None, timeout: float) -> None:
-        """Run horizon-ctl once, or with `expect` again and again until its reply matches."""
+    def control(self, words: list[str], expect: str | None, timeout: float) -> str:
+        """Run horizon-ctl once, or with `expect` again and again until its reply matches. Return the reply."""
         player, *command = words
+        if command[0] == "click-slot" and ":" in command[-1]:
+            # The slots of an open window start at 300, those below are the player's own.
+            shows = rf'"slot":(3\d\d),"stack":\{{[^}}]*"item":"{re.escape(command[-1])}"'
+            command[-1] = re.search(shows, self.control([player, "menu"], shows, timeout))[1]
         deadline = time.monotonic() + timeout
+        last = []
         while True:
             left = max(deadline - time.monotonic(), 0.1)
             limit = left if expect is None else min(left, CONTROL_CALL_LIMIT)
@@ -397,14 +414,15 @@ class Session:
                 call.kill()
                 self.started.remove(call)
             reply = "\n".join(call.lines)
+            last = call.lines or last  # the call that the deadline cuts off says nothing
             result = f"exit code {code}" if code is not None else f"no answer within {limit:.0f} s"
             if code == 0 and (expect is None or re.search(expect, reply)):
-                return
+                return reply
             self.check_alive()
             if expect is None or time.monotonic() >= deadline:
                 wanted = f" and no reply matched /{expect}/ within {timeout:g} s" if expect else ""
                 raise StepFailed(f"horizon-ctl {' '.join(command)}: {result}{wanted}\n"
-                                 f"  its last reply:\n{tail(call.lines)}")
+                                 f"  its last reply:\n{tail(last)}")
             time.sleep(0.5)
 
     def stop_server(self) -> None:

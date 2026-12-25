@@ -1,6 +1,6 @@
 //! Lists everything the tables define, with the file and the references of each, so that the
 //! registry can check them together. The caller turns [`Declaration`]s into registry entries.
-use super::definitions::{Block, Machine, Source, Tool};
+use super::definitions::{Block, Machine, Power, Source, Tool};
 use super::generated;
 
 /// One set of tables. [`Tables::GENERATED`] is the one that ships.
@@ -11,6 +11,7 @@ pub struct Tables {
     pub machines: &'static [Machine],
     pub sources: &'static [Source],
     pub tools: &'static [Tool],
+    pub power: &'static [Power],
 }
 
 /// What a declaration defines. A block and its item share an id.
@@ -21,6 +22,7 @@ pub enum Kind {
     Machine,
     Source,
     Tool,
+    Power,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -41,6 +43,7 @@ impl Kind {
             Self::Machine => "machine",
             Self::Source => "source",
             Self::Tool => "tool",
+            Self::Power => "power",
         }
     }
 
@@ -51,6 +54,7 @@ impl Kind {
             Self::Machine => "definitions/machine",
             Self::Source => "definitions/source",
             Self::Tool => "definitions/tool",
+            Self::Power => "definitions/power",
         }
     }
 
@@ -68,6 +72,7 @@ impl Tables {
         machines: generated::MACHINES,
         sources: generated::SOURCES,
         tools: generated::TOOLS,
+        power: generated::POWER,
     };
 
     /// Whether an item is defined, the items of blocks included.
@@ -109,6 +114,9 @@ impl Tables {
             let mut needs = vec![(Kind::Item, tool.id)];
             needs.extend(block.map(|id| (Kind::Block, id)));
             all.push(own(Kind::Tool, tool.id, needs));
+        }
+        for power in self.power {
+            all.push(own(Kind::Power, power.id, vec![(Kind::Block, power.id)]));
         }
         all
     }

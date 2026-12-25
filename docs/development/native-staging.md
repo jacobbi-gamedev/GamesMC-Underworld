@@ -10,12 +10,13 @@ python -m unittest discover -s tests/staging
 python scripts/stage_native.py ../underforge-stage
 ```
 
-[The staging script](../../scripts/stage_native.py) reads twenty-three allowlisted source and manifest files.
+[The staging script](../../scripts/stage_native.py) reads twenty-six allowlisted source and manifest files.
 The questbook client and server share the quest engine and generated table under `src/quests/`.
-It copies the two manifests and the adapter's seven files from `mods/underforge`. ModCore's
+It copies the two manifests and the adapter's eight files from `mods/underforge`. ModCore's
 `lib.rs` becomes `src/modcore/mod.rs` alongside `id.rs` and `registry.rs`.
 The content crate becomes `src/content/mod.rs` with its definitions, generated
-tables, loader, recipe reader and yield rules. The terrain crate becomes `src/terrain/mod.rs`. The expansion crate becomes
+tables, loader, recipe reader and yield rules. The terrain crate becomes `src/terrain/mod.rs` and the networks
+crate `src/networks/mod.rs` alongside `grid.rs`. The expansion crate becomes
 `src/expansion/mod.rs` with `ledger.rs`. Under `data/underforge/` include JSON, and under `assets/underforge/`
 include JSON and PNG. The only file from another namespace is the `world_preset/normal` tag,
 which adds our world type to the game's list. Preserve their paths and bytes. Use only reviewed project
@@ -37,7 +38,7 @@ Never package the workspace lockfile, generated SDK directory, binaries or game 
 Use the [pinned Horizon tools](horizon-toolchain.md) inside a disposable staged copy
 for `cargo horizon-mod check`. It can populate `.horizon/`. Use another fresh
 destination for release inputs. The offline test compiles a probe with the staged
-ModCore module and checks two clean runs for identical files.
+engine-independent modules and checks two clean runs for identical files.
 
 For this package alone the [launcher decision](https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/launcher/src/native_mods/prebuilt.rs#L747-L772)
 selects `api`. The only dependency is `horizon-mod-api` at its SDK path, there

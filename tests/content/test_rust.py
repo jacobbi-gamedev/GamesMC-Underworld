@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sample import ITEM, MACHINE, RECIPE, ROOT, RULES, SOURCE, TOOL, add_block, add_item, encode, sample
+from sample import ITEM, MACHINE, POWER, RECIPE, ROOT, RULES, SOURCE, TOOL, add_block, add_item, encode, sample
 
 import content
 
@@ -61,6 +61,8 @@ def shapes():
     big[f"{SOURCE}/screen.json"] |= {"holds": 1024, "min_distance": 1024, "loud_period": {"num": 1, "den": 1}}
     big[f"{SOURCE}/screen.json"]["gives"]["count"] = 64
     big[RULES] = {"format": 1, "cut_bare": 72000, "site_radius": 64, "site_full": 1, "hum_radius": 64, "hum_time": 72000, "bay_reach": 64}
+    big[f"{POWER}/catch.json"]["per_tick"] = 1000000
+    big[f"{POWER}/coil.json"]["capacity"] = 2147483647
     yield "largest values", big
 
 
@@ -105,7 +107,7 @@ class Rust(unittest.TestCase):
                 "underforge:nap", "underforge:shoe", "underforge:tang", "underforge:wedge"]);
             assert_eq!(BLOCKS[0], Block { id: "underforge:bench", item: true });
             assert_eq!(BLOCKS[1], Block { id: "underforge:brace", item: false });
-            assert_eq!(BLOCKS.len(), 9);
+            assert_eq!(BLOCKS.len(), 12);
             let ids: Vec<_> = MACHINES.iter().map(|m| m.id).collect();
             assert_eq!(ids, ["underforge:bench", "underforge:heel", "underforge:type"]);
             assert_eq!(MACHINES[0].slots, Some(Slots { input: 3, output: 1 }));
@@ -137,6 +139,11 @@ class Rust(unittest.TestCase):
                 Tool { id: "underforge:shoe", cut_ticks: None,
                     bay: Some(BayCut { line: BayLine::Row, block: Some("underforge:treadle"), ticks: 80, beats: 0 }), charge: None },
                 Tool { id: "underforge:wedge", cut_ticks: Some(80), bay: None, charge: None },
+            ]);
+            assert_eq!(POWER, [
+                Power { id: "underforge:catch", work: PowerWork::Make { per_tick: 2 } },
+                Power { id: "underforge:coil", work: PowerWork::Hold { capacity: 24000 } },
+                Power { id: "underforge:tie", work: PowerWork::Carry },
             ]);
             assert_eq!(RULES, Some(Rules { cut_bare: 400, site_radius: 4, site_full: 2, hum_radius: 8, hum_time: 2400, bay_reach: 6 }));
             assert_eq!(FINGERPRINT.len(), 64);

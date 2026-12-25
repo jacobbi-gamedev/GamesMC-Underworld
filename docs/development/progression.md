@@ -22,7 +22,7 @@ check then adds whatever has become possible, until nothing new appears:
 | What a recipe gives | All inputs, and the station: a machine in place, or a tool in the pack. `hand` and `anchor` are always there |
 | What a source gives | All of its `needs`, and its mount: in place for `"place": "room"`, else hung on a cut face |
 | A cut face | A block of the tag `underforge:rock` in the `world` list. An empty hand can cut it (`cut_bare`), a tool with `cut_ticks` too |
-| Power, for recipes at a machine with `energy` | No file says yet what makes power, so such a recipe counts as impossible |
+| Power, for recipes at a machine with `energy` | A [power block](../api/content-format.md#power) that makes it and one that holds it, both in place. How long the energy takes to make is not counted |
 
 Two things that need each other are therefore both out of reach, unless one of them has another way.
 

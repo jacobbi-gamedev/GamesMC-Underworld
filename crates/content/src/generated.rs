@@ -2,7 +2,7 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "b2426d5eb788bd158baa26230a0c2b7f6124f645daf94be863e9e143072dd392";
+pub static FINGERPRINT: &str = "c22dc7632328692d98b492e27d2dfe1e952039d856f1e854a581f97161efeb5a";
 
 pub static BLOCKS: &[Block] = &[
     Block {
@@ -16,6 +16,14 @@ pub static BLOCKS: &[Block] = &[
     Block {
         id: "underforge:brace",
         item: false,
+    },
+    Block {
+        id: "underforge:catch",
+        item: true,
+    },
+    Block {
+        id: "underforge:coil",
+        item: true,
     },
     Block {
         id: "underforge:folded_band",
@@ -56,6 +64,10 @@ pub static BLOCKS: &[Block] = &[
     Block {
         id: "underforge:seam",
         item: false,
+    },
+    Block {
+        id: "underforge:tie",
+        item: true,
     },
     Block {
         id: "underforge:treadle",
@@ -175,6 +187,21 @@ pub static TOOLS: &[Tool] = &[
         cut_ticks: Some(80),
         bay: None,
         charge: None,
+    },
+];
+
+pub static POWER: &[Power] = &[
+    Power {
+        id: "underforge:catch",
+        work: PowerWork::Make { per_tick: 2 },
+    },
+    Power {
+        id: "underforge:coil",
+        work: PowerWork::Hold { capacity: 24000 },
+    },
+    Power {
+        id: "underforge:tie",
+        work: PowerWork::Carry,
     },
 ];
 
