@@ -12,7 +12,7 @@ Reference documentation for individual Rust items belongs in doc comments, not h
 
 ## Available now
 
-- [Content data format](content-format.md): blocks, items, machines, recipes, sources and tools as data, with examples and validation rules; no loader yet
+- [Content data format](content-format.md): blocks, items, machines, recipes, sources and tools as data, with examples and validation rules
 - [Dimensions, terrain and structures in Horizon](horizon-worldgen.md): what each kind of mod can do, from source, with a trial of our underground world in the game
 
 ## What comes first

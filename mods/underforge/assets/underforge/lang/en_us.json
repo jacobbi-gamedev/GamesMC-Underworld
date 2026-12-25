@@ -1,0 +1,5 @@
+{
+  "block.underforge.light": "Light",
+  "item.underforge.nap": "Nap",
+  "underforge.warn.skipped": "Content skipped: %s"
+}

@@ -35,6 +35,24 @@
       "licence": "pending",
       "date": "2026-12-24",
       "sha256": "e448d738e8c3235319ae2d057d089a23c0373e57d9761521f591c8d31ff47849"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/light.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "54303a4e10defbd3fb10afa42e6aae588390a25ffa0cf51e2393c47597b6207c"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/item/nap.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "d8c1a18088c763ab44a45ff27d17f7cd9e159f735e305022ec8205f316be06cb"
     }
   ]
 }
