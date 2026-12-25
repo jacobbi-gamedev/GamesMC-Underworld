@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-102-design-the-second-machines-and-what-they",
+  "claim_id": "7be556c42e334e6c8812b249637b653e",
+  "claimed_at": "2026-12-25T14:15:48Z",
+  "expires_at": "2026-12-25T18:15:48Z",
+  "generation": 1,
+  "issue": 102,
+  "next_action": "",
+  "nonce": "70c8d9efb1644fd1a5c0a61d0a2d9ce4",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T14:15:48Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
