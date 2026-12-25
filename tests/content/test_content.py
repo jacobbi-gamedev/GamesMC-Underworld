@@ -718,7 +718,7 @@ class V17Assets(Case):
 
 class All(Case):
     def test_page_examples_are_used(self):
-        self.assertEqual(len(page_examples()), 16)
+        self.assertEqual(len(page_examples()), 15)
         self.assertLessEqual(set(page_examples()), set(self.files))
 
     def test_every_error_at_once_in_order(self):

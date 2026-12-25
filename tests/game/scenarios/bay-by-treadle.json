@@ -63,7 +63,7 @@
     {"name": "the hand lets go", "control": ["Tester", "mouse", "right", "up"]},
     {"name": "until the bay is open", "control": ["Tester", "look-at", "block", "8", "32", "0"]},
     {"name": "and holds on", "control": ["Tester", "mouse", "right", "down"]},
-    {"name": "until '(Rows open: 3|This bay is|No bay)'", "control": ["Tester", "messages"], "expect": "\"actionbar\":\"(Rows open: 3|This bay is|No bay)", "timeout": 40},
+    {"name": "until '(Rows open: 3|The rock is loud)'", "control": ["Tester", "messages"], "expect": "\"actionbar\":\"(Rows open: 3|The rock is loud)", "timeout": 40},
     {"name": "the hand lets go", "control": ["Tester", "mouse", "right", "up"]},
     {"name": "the bay is open (34,-1)", "send": "execute if block 9 34 -1 minecraft:air", "expect": "Test passed"},
     {"name": "the bay is open (34,0)", "send": "execute if block 9 34 0 minecraft:air", "expect": "Test passed"},

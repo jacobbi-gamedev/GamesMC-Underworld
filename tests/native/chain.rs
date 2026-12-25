@@ -4,8 +4,9 @@
 
 use mod_api::testing::FakeHost;
 use mod_api::{Compound, HostTransaction, Identifier, ItemKey, ItemStack, ServerHost, Tag};
+use mod_underforge::content::generated::RULES;
 use mod_underforge::content::{loader::Tables, recipe::Recipe, yields::Store};
-use mod_underforge::gather::{Saved, give, read, write};
+use mod_underforge::gather::{Hums, Saved, give, read, write};
 use mod_underforge::work::{Refusal, make, parse};
 use std::{fs, path::Path};
 
@@ -141,6 +142,7 @@ fn saved_sources_come_back_and_other_versions_are_not_read() {
         since: 1 << 40,
         elapsed: 77,
         mounts: 3,
+        loud_until: (1 << 40) + 9,
     };
     let mut other = Compound::default();
     assert!(matches!(read(&other), Saved::New));
@@ -149,15 +151,40 @@ fn saved_sources_come_back_and_other_versions_are_not_read() {
     assert!(saved.contains_key(&"CustomName".into()));
     assert!(matches!(read(&saved), Saved::Known(found) if found == store));
     for (field, value) in [
-        ("version", Tag::Int(2)),
+        ("version", Tag::Int(3)),
         ("version", Tag::Long(1)),
         ("amount", Tag::Int(-1)),
         ("since", Tag::Int(4)),
+        ("loud_until", Tag::Int(4)),
     ] {
         let mut changed = saved.clone();
         changed.insert(field.into(), value);
         assert!(matches!(read(&changed), Saved::Unknown), "{field}");
     }
+    // Version 1 is from before rock could be loud.
+    let mut old = saved;
+    old.insert("version".into(), Tag::Int(1));
+    old.remove(&"loud_until".into());
+    let still = Store {
+        loud_until: 0,
+        ..store
+    };
+    assert!(matches!(read(&old), Saved::Known(found) if found == still));
+}
+
+#[test]
+fn a_hum_reaches_so_far_and_lasts_from_the_last_stroke() {
+    let (rules, hums) = (RULES.unwrap(), Hums::default());
+    let (far, time) = (rules.hum_radius as i32, u64::from(rules.hum_time));
+    let until = |level, pos, now| hums.until(level, pos, now, &rules);
+    hums.stroke(("here", [0; 3]), 100, &rules);
+    assert_eq!(until("here", [far, -far, 0], 100), 100 + time);
+    assert_eq!(until("here", [far + 1, 0, 0], 100), 0);
+    assert_eq!(until("there", [0; 3], 100), 0);
+    assert_eq!(until("here", [0; 3], 100 + time), 0);
+    hums.stroke(("here", [0; 3]), 150, &rules);
+    hums.stroke(("here", [1; 3]), 120, &rules);
+    assert_eq!(until("here", [0; 3], 200), 150 + time);
 }
 
 fn files(folder: &str) -> Vec<(String, String)> {

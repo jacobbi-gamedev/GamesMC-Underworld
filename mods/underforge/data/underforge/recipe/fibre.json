@@ -1,0 +1,17 @@
+{
+  "type": "underforge:work",
+  "format": 1,
+  "station": "hand",
+  "tier": 1,
+  "inputs": [
+    {
+      "id": "underforge:nap",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "underforge:fibre",
+    "count": 2
+  },
+  "time": 40
+}

@@ -1,0 +1,21 @@
+{
+  "type": "underforge:work",
+  "format": 1,
+  "station": "hand",
+  "tier": 1,
+  "inputs": [
+    {
+      "id": "underforge:fibre",
+      "count": 12
+    },
+    {
+      "id": "underforge:grit",
+      "count": 12
+    }
+  ],
+  "result": {
+    "id": "underforge:bench",
+    "count": 1
+  },
+  "time": 200
+}

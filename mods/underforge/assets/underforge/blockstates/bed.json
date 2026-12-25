@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "underforge:block/bed"
+    },
+    "facing=east": {
+      "model": "underforge:block/bed",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "underforge:block/bed",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "underforge:block/bed",
+      "y": 270
+    }
+  }
+}

@@ -14,7 +14,7 @@ use super::expansion::{
     ledger::{Cost, Ledger, Log, Payment, Pos, Work, chunk_of},
     plan,
 };
-use super::gather::{Clicks, ROCK, give, item_name, lock, number, player_in, say, seconds};
+use super::gather::{Clicks, Hums, ROCK, give, item_name, lock, number, player_in, say, seconds};
 use super::start::{OVERWORLD, is_ours};
 use super::terrain::{Bay, Spot};
 use super::work::{self, RECIPES, check, take};
@@ -87,6 +87,7 @@ pub struct Bays {
     tables: Tables,
     blocks: Blocks,
     clicks: Arc<Clicks>,
+    hums: Arc<Hums>,
     queue: Mutex<Queue<Order>>,
     warnings: Mutex<Warnings>,
     held: Mutex<HashMap<u128, (Held, Stroke)>>,
@@ -144,11 +145,7 @@ fn long(from: &Compound, name: &str) -> Option<i64> {
     }
 }
 
-fn list<T>(
-    from: &Compound,
-    name: &str,
-    read: impl Fn(&Compound) -> Option<T>,
-) -> Option<Vec<T>> {
+fn list<T>(from: &Compound, name: &str, read: impl Fn(&Compound) -> Option<T>) -> Option<Vec<T>> {
     let Some(Tag::List(list)) = from.get(&name.into()) else {
         return None;
     };
@@ -552,6 +549,7 @@ impl Bays {
         rules: Rules,
         tables: Tables,
         clicks: Arc<Clicks>,
+        hums: Arc<Hums>,
     ) -> Self {
         let blocks = Blocks {
             seam: r.block_key("underforge:seam"),
@@ -563,6 +561,7 @@ impl Bays {
             tables,
             blocks,
             clicks,
+            hums,
             queue: Mutex::default(),
             warnings: Mutex::default(),
             held: Mutex::default(),
@@ -645,7 +644,7 @@ impl Bays {
         Flow::Cancel
     }
 
-    /// Keeps up `held` and says how far it is. `true` when it is done.
+    /// Keeps up `held` and says how far it is.
     fn hold(
         &self,
         host: &mut dyn ServerHost,
@@ -654,7 +653,7 @@ impl Bays {
         now: i64,
         ticks: u32,
         progress: impl FnOnce(u64) -> (&'static str, Vec<Text>),
-    ) -> bool {
+    ) -> Stroking {
         let now = now.try_into().unwrap_or(0);
         let state = {
             let mut all = lock(&self.held);
@@ -666,16 +665,13 @@ impl Bays {
             }
             stroke.keep(now, ticks)
         };
-        match state {
-            Stroking::Done => true,
-            Stroking::Going(done) => {
-                if done.is_multiple_of(20) || done < 4 {
-                    let (key, arguments) = progress(done / 20);
-                    say(host, player, key, arguments);
-                }
-                false
-            }
+        if let Stroking::Going(done) = state
+            && (done.is_multiple_of(20) || done < 4)
+        {
+            let (key, arguments) = progress(done / 20);
+            say(host, player, key, arguments);
         }
+        state
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -728,7 +724,7 @@ impl Bays {
                 ("underforge.bay.seating", time)
             };
             let held = Held::Seat(bay, i);
-            if self.hold(host, player, held, now, recipe.time, progress) {
+            if self.hold(host, player, held, now, recipe.time, progress) == Stroking::Done {
                 self.ask(player.uuid(), bay, Ask::Seat(i), click.pos);
             }
             return Some(InteractionResult::SuccessServer);
@@ -821,6 +817,7 @@ impl Bays {
             .find(|(_, face)| face.is_none_or(|face| !face.finished()))
     }
 
+    /// A stroke makes the rock loud, with or without a bay to cut.
     fn use_treadle(
         &self,
         host: &mut dyn ServerHost,
@@ -845,39 +842,47 @@ impl Bays {
             Some(stack) if stack.item().id(host) != tool.id => return None,
             Some(_) => {}
         }
-        let Some((bay, face)) = self.bay_near(host, level, click.pos) else {
-            let reach = vec![number(self.rules.bay_reach)];
-            say(host, player, "underforge.bay.none_near", reach);
-            return Some(InteractionResult::Consume);
-        };
         let line = match cut.line {
             BayLine::Row => Line::Row,
             BayLine::Strip => Line::Strip { from: 0 },
         };
-        let ready = match face {
-            None => Err(Stop::Unloaded),
-            Some(mut face) => match self.blocks.hang(host, level, bay, &mut face) {
+        let near = self.bay_near(host, level, click.pos).map(|(bay, face)| {
+            let ready = match face {
                 None => Err(Stop::Unloaded),
-                Some(()) => plan(&face, Step::Cut(line)).map_err(Stop::Refused),
-            },
-        };
-        if let Err(stop) = ready {
-            self.explain(host, player, bay, stop);
-            return Some(InteractionResult::Consume);
-        }
+                Some(mut face) => match self.blocks.hang(host, level, bay, &mut face) {
+                    None => Err(Stop::Unloaded),
+                    Some(()) => plan(&face, Step::Cut(line)).map_err(Stop::Refused),
+                },
+            };
+            (bay, ready)
+        });
         let progress = |done| {
             let time = vec![number(done), seconds(cut.ticks.into())];
             ("underforge.bay.treadling", time)
         };
         let held = Held::Treadle(click.pos);
-        if self.hold(host, player, held, now, cut.ticks, progress) {
-            self.ask(player.uuid(), bay, Ask::Cut(line, tool), click.pos);
+        let state = self.hold(host, player, held, now, cut.ticks, progress);
+        if state == Stroking::Done {
+            let place = (level.dimension_id(), click.pos);
+            let ticks = now.try_into().unwrap_or(0);
+            self.hums.stroke(place, ticks, &self.rules);
+            let time = vec![seconds(self.rules.hum_time.into())];
+            say(host, player, "underforge.hum.loud", time);
+        }
+        match near {
+            Some((bay, Ok(_))) if state == Stroking::Done => {
+                self.ask(player.uuid(), bay, Ask::Cut(line, tool), click.pos);
+            }
+            // One click is enough to learn why nothing will be cut.
+            Some((bay, Err(stop))) if matches!(state, Stroking::Going(0..4)) => {
+                self.explain(host, player, bay, stop);
+            }
+            _ => {}
         }
         Some(InteractionResult::SuccessServer)
     }
 
-    /// A cord held against plain rock gathers beats. Nothing makes the rock loud yet, so all of it
-    /// is still.
+    /// A cord held against plain rock gathers beats. Loud rock makes no difference to it yet.
     fn listen(
         &self,
         host: &mut dyn ServerHost,
@@ -909,7 +914,7 @@ impl Bays {
             ];
             ("underforge.bay.listening", time)
         };
-        if self.hold(host, player, Held::Listen, now, charge.ticks, progress) {
+        if self.hold(host, player, Held::Listen, now, charge.ticks, progress) == Stroking::Done {
             let gain = charge.gain.min(charge.holds - has);
             let (place, _) = main_hand(host, player)?;
             let changed =

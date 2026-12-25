@@ -1,0 +1,17 @@
+{
+  "type": "underforge:work",
+  "format": 1,
+  "station": "hand",
+  "tier": 0,
+  "inputs": [
+    {
+      "id": "underforge:fibre",
+      "count": 12
+    }
+  ],
+  "result": {
+    "id": "underforge:bed",
+    "count": 1
+  },
+  "time": 200
+}

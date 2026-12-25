@@ -2,12 +2,20 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "42d68185fa6983bbabed0d0e8e060e73d3f4eed1f63fbbff8730cc867ae8ef98";
+pub static FINGERPRINT: &str = "588315c450fceb2e67a33672d887e7f5c743158413509b6ac5d1457fea7553c3";
 
 pub static BLOCKS: &[Block] = &[
     Block {
         id: "underforge:anchor",
         item: false,
+    },
+    Block {
+        id: "underforge:bed",
+        item: true,
+    },
+    Block {
+        id: "underforge:bench",
+        item: true,
     },
     Block {
         id: "underforge:bowed_leaf",
@@ -85,23 +93,58 @@ pub static ITEMS: &[&str] = &[
     "underforge:wedge",
 ];
 
-pub static MACHINES: &[Machine] = &[Machine {
-    id: "underforge:heel",
-    in_room: true,
-    slots: None,
-    energy: None,
-    sides: Sides {
-        front: Side::None,
-        back: Side::None,
-        left: Side::None,
-        right: Side::None,
-        top: Side::None,
-        bottom: Side::None,
+pub static MACHINES: &[Machine] = &[
+    Machine {
+        id: "underforge:bench",
+        in_room: false,
+        slots: None,
+        energy: None,
+        sides: Sides {
+            front: Side::None,
+            back: Side::None,
+            left: Side::None,
+            right: Side::None,
+            top: Side::None,
+            bottom: Side::None,
+        },
+        behaviour: None,
     },
-    behaviour: None,
-}];
+    Machine {
+        id: "underforge:heel",
+        in_room: true,
+        slots: None,
+        energy: None,
+        sides: Sides {
+            front: Side::None,
+            back: Side::None,
+            left: Side::None,
+            right: Side::None,
+            top: Side::None,
+            bottom: Side::None,
+        },
+        behaviour: None,
+    },
+];
 
 pub static SOURCES: &[Source] = &[
+    Source {
+        id: "underforge:bed",
+        mount: "underforge:bed",
+        place: Place::Face,
+        gives: Stack {
+            id: "underforge:nap",
+            count: 1,
+        },
+        work: Work::Timed {
+            holds: 8,
+            site: "bed",
+        },
+        period: 4800,
+        hum: Hum::Any,
+        loud_period: Fraction { num: 2, den: 1 },
+        min_distance: 0,
+        needs: &[],
+    },
     Source {
         id: "underforge:reed",
         mount: "underforge:reed",

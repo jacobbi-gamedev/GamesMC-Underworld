@@ -1,0 +1,26 @@
+{
+  "name": "A bench is made, placed and used",
+  "description": "A player makes a bench by hand and places it. No recipe needs it yet, and it says so. It comes back when it is broken.",
+  "properties": {"level-type": "underforge:underground"},
+  "steps": [
+    {"name": "a player joins", "join": "Tester", "draw": true},
+    {"name": "the player is in the world", "control": ["Tester", "state"], "expect": "\"on_ground\":true", "timeout": 60},
+    {"name": "the player gets fibre", "send": "give Tester underforge:fibre 12", "expect": "Gave 12"},
+    {"name": "and grit", "send": "give Tester underforge:grit 12", "expect": "Gave 12"},
+    {"name": "the player looks up", "control": ["Tester", "look", "0", "-60"]},
+    {"name": "takes the grit in hand", "control": ["Tester", "select", "underforge:grit"]},
+    {"name": "a moment passes", "absent": "could not save the source", "timeout": 1},
+    {"name": "and uses it", "control": ["Tester", "use-item"]},
+    {"name": "the window offers a bench", "control": ["Tester", "menu"], "expect": "\"slot\":3\\d\\d,\"stack\":\\{\"count\":\\d+,[^}]*\"item\":\"underforge:bench\""},
+    {"name": "the player chooses it", "control": ["Tester", "click-slot", "underforge:bench"]},
+    {"name": "the bench is made from all of it", "control": ["Tester", "inventory"], "expect": "\"carried\":null.*\"counts\":\\{\"underforge:bench\":1\\}", "timeout": 30},
+    {"name": "the player closes the window", "control": ["Tester", "close"]},
+    {"name": "and places the bench", "control": ["Tester", "place", "1", "32", "-2", "--item", "underforge:bench"]},
+    {"name": "it stands there", "send": "execute if block 1 32 -2 underforge:bench", "expect": "Test passed"},
+    {"name": "the player uses it", "control": ["Tester", "interact", "1", "32", "-2"]},
+    {"name": "it says that it has no recipes", "control": ["Tester", "messages"], "expect": "\"actionbar\":\"Nothing can be made here yet", "timeout": 20},
+    {"name": "the player breaks it", "control": ["Tester", "break", "1", "32", "-2"]},
+    {"name": "and picks it up", "control": ["Tester", "collect", "4"]},
+    {"name": "the bench is back", "control": ["Tester", "inventory"], "expect": "\"counts\":\\{\"underforge:bench\":1\\}", "timeout": 15}
+  ]
+}

@@ -60,6 +60,10 @@ def sample() -> dict:
     """A new copy of the set: JSON files as objects, others as bytes."""
     files = {LANG: {f"tier.underforge.{n}": f"Tier {n}" for n in range(4)}}
     files |= page_examples()
+    # The shipped bench has no slots; here it stands for machines that do.
+    files[f"{MACHINE}/bench.json"]["slots"] = {"input": 3, "output": 1}
+    files[f"{BLOCK}/bench.json"]["menu"] = "underforge:bench"
+    files[f"{MENU}/bench.json"] = {"slots": 4, "inputs": [0, 1, 2], "results": [3]}
     for name in ("light", "bench"):
         add_look(files, "block", name)
     add_look(files, "item", "nap")

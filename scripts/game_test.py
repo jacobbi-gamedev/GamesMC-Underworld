@@ -184,8 +184,8 @@ def load_scenario(path: Path) -> dict:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         bad(str(error))
-    if not isinstance(data, dict) or set(data) - {"name", "description", "properties", "steps"}:
-        bad("must be an object with name, steps and optionally description and properties")
+    if not isinstance(data, dict) or set(data) - {"name", "description", "properties", "data_pack", "steps"}:
+        bad("must be an object with name, steps and optionally description, properties and data_pack")
     if not isinstance(data.get("name"), str) or not data["name"]:
         bad("name is missing")
     if not isinstance(data.get("steps"), list) or not data["steps"]:
@@ -196,6 +196,12 @@ def load_scenario(path: Path) -> dict:
         bad("properties must map server.properties names to one-line ASCII strings")
     if taken := set(properties) & {*FIXED, "server-port"}:
         bad(f"the runner sets {', '.join(sorted(taken))} itself")
+
+    if "data_pack" in data:
+        pack = data["data_pack"]
+        if not isinstance(pack, str) or not (path.parent / pack / "pack.mcmeta").is_file():
+            bad("data_pack must be a folder with a pack.mcmeta, relative to the scenario")
+        data["data_pack"] = path.parent / pack
 
     online: set[str] = set()
     for number, step in enumerate(data["steps"], 1):
@@ -331,6 +337,9 @@ class Session:
         """Start the server in its folder. A world that is there already is loaded again."""
         folder = self.work / "server"
         folder.mkdir(exist_ok=True)
+        if pack := self.scenario.get("data_pack"):
+            world = {**PROPERTIES, **self.scenario["properties"]}["level-name"]
+            shutil.copytree(pack, folder / world / "datapacks/test", dirs_exist_ok=True)
         self.port = free_port()  # the last one can stay blocked for a while
         # The text is the caller's own accepted file, or stands for their --accept-eula.
         (folder / "eula.txt").write_text(self.args.eula_text, encoding="latin-1")

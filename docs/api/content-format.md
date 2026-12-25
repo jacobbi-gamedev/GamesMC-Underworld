@@ -166,23 +166,20 @@ way round, so adding a recipe never changes this file.
 `definitions/machine/bench.json`:
 
 ```json
-{
-  "format": 1,
-  "slots": { "input": 3, "output": 1 }
-}
+{ "format": 1 }
 ```
 
 `data/underforge/horizon/block/bench.json`, Horizon's format:
 
 ```json
 {
-  "template": "minecraft:oak_planks",
-  "properties": { "hardness": 2.0 },
-  "menu": "underforge:bench"
+  "template": "minecraft:stone",
+  "properties": { "hardness": 1, "requires_tool": false, "occludes": false }
 }
 ```
 
-`data/underforge/horizon/menu/bench.json`, Horizon's format. Input slots come first:
+With `"slots": { "input": 3, "output": 1 }` the block also needs a `menu`, a file of Horizon's in
+`data/underforge/horizon/menu/`. Input slots come first:
 
 ```json
 { "slots": 4, "inputs": [0, 1, 2], "results": [3] }
@@ -192,7 +189,7 @@ way round, so adding a recipe never changes this file.
 | --- | --- | --- | --- | --- |
 | `format` | integer | 1 | required | |
 | `place` | word | `"room"` | none | A fixture of the start room, such as the heel. Always there |
-| `slots.input`, `slots.output` | integer | 1–9, 1–9 | no slots | Without `slots`, work takes from and gives to the acting player, as the heel does |
+| `slots.input`, `slots.output` | integer | 1–9, 1–9 | no slots | Without `slots`, work takes from and gives to the acting player, as at the heel and the bench |
 | `energy.capacity` | integer | 1–2147483647 | none | Buffer. Without `energy` a player does the work |
 | `energy.per_tick` | integer | 1–`capacity` | with `energy` | Used in each tick of work |
 | `sides` | object | see below | all `"none"` | Starting side setup for pipes and wires |
@@ -365,12 +362,12 @@ except the tag below, so a new source, recipe or tool of these kinds needs only 
 | Data | What it does |
 | --- | --- |
 | Source with `stroke` | Hold "use" on the block with an empty hand. A pause of more than 10 ticks starts again |
-| Source with `timed` | Use the block to take what fits in the pack. It never ticks: the server saves the amount, the time it was counted, the unfinished ticks and the size of the site, and works out the rest |
+| Source with `timed` | Use the block to take what fits in the pack. It never ticks: the server saves the amount, the time it was counted, the unfinished ticks and the size of the site, and works out the rest. It also saves until when the rock is loud |
 | Recipe at `"hand"` | Use any of the ingredients, unless it can be eaten. A window shows all hand recipes |
-| Recipe at a machine without `slots` | Use the machine. The window shows its recipes |
+| Recipe at a machine without `slots` | Use the machine. The window shows its recipes. Without any, a message says so |
 | Tool with `cut_ticks` | In the main hand, cuts any block in the tag `underforge:rock` in that time, whatever its hardness. Effects such as haste still count |
 | Recipe at the `"anchor"` for `underforge:brace` | Hold "use" on an anchor of a [bay](../design/underground-start.md#bays-in-the-game), with an empty hand or an ingredient |
-| Tool with `bay` and `block` | Hold "use" on the block with the tool. It cuts the nearest bay within `bay_reach` |
+| Tool with `bay` and `block` | Hold "use" on the block with the tool. It cuts the nearest bay within `bay_reach` and, with or without a bay, makes the rock within `hum_radius` loud for `hum_time` |
 | Tool with `bay` and no `block` | Use it on one brace of a bay and then on the other |
 | Tool with `charge` | Hold "use" on rock with it. The item keeps its beats in `minecraft:custom_data`, with a version |
 
@@ -380,9 +377,9 @@ then they are taken and the result is given together, or neither. Closing the wi
 A source drops its contents when it is broken. One saved by a newer version is left as it is: it cannot be used, and a
 player cannot break it. Commands and other causes still can, and then its contents are lost, with a line in the log.
 
-**Not done yet.** Machines with `slots`, `energy` or `sides`; recipes at the `anchor` for anything but the brace; loud rock, so a source with `"hum": "loud"`
-gives nothing and all rock counts as still; `min_distance`; `cut_bare`; a visible sign on a full source, which only says so
-when used. Screens hang on walls only, because their template is a ladder.
+**Not done yet.** Machines with `slots`, `energy` or `sides`; recipes at the `anchor` for anything but the brace; a source with `"hum": "loud"`,
+which gives nothing yet; `min_distance`; `cut_bare`; a visible sign on a full source, which only says so
+when used. Screens and beds hang on walls only, because their template is a ladder.
 
 **What the world must provide.** The blocks `underforge:reed` and `underforge:heel`, which stand in the
 [start room](../design/underground-start.md#in-the-game), and rock with sturdy faces in the tag `underforge:rock`: the four

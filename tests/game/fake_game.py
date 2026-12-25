@@ -47,6 +47,7 @@ def serve():
     if MODE == "never-ready":
         time.sleep(60)
     log("level-type is " + settings["level-type"])
+    log("data packs: " + ", ".join(sorted(str(p.parent) for p in Path(settings["level-name"], "datapacks").glob("*/pack.mcmeta"))))
     listener = socket.create_server((settings["server-ip"], int(settings["server-port"])))
     online = []
 

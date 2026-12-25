@@ -208,6 +208,18 @@ the cost of block entities that exist but do nothing, of a check every 100 ticks
 a chunk with many sources to settle. If idle ones are costly, keep the counts per chunk instead. Slow periods also mean
 that no rate here depends on the answer.
 
+## In the game
+
+Tiers 0 and 1 are in the game, the bed, nap and the bench since #93. The numbers are those above. What this page left open:
+
+- **Loud rock** comes from a full treadle stroke: 4 s with the cutting shoe, with or without a bay. Each source within
+  `hum_radius` saves the end of its hum, so it survives a restart. Only a source that is hung after a restart, into
+  a hum from before it, does not know of it. A slow bed says "The rock is loud" when it is used.
+- **Beds** hang on walls only, like screens.
+- **Nap** in hand is eaten and opens no window. To tease it, use fibre or grit. A click on a block of ours, such as the bed itself,
+  does not start eating.
+- **The bench** has no recipe until close mesh (#94) and says "Nothing can be made here yet".
+
 ## Interfaces
 
 These fix only what other designs can rely on.
