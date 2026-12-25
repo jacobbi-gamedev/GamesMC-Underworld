@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "mods/underforge/definitions/quest"
 OUTPUT = ROOT / "crates/quests/src/generated.rs"
 FIELDS = {"format", "requires", "event", "count", "reward"}
-EVENTS = {"gather_fibre", "craft_wedge", "craft_bar", "weave_strand"}
+# Each event with the item that a player gets by it. scripts/progression.py checks that the item can be reached.
+EVENTS = {"gather_fibre": "underforge:fibre", "craft_wedge": "underforge:wedge", "craft_bar": "underforge:bar",
+          "weave_strand": "underforge:strand"}
 ID = re.compile(r"underforge:(?!(?:con|prn|aux|nul|com[0-9]|lpt[0-9])\Z)[a-z][a-z0-9_]{0,63}")
 
 

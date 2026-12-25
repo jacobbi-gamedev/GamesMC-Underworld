@@ -16,6 +16,7 @@ playable mod or engine patch.
 | `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)) |
 | `scripts/` | Task tool `uf.py` and its PowerShell wrappers ([ADR 0004](docs/decisions/0004-python-orchestration.md)) |
 | `scripts/content.py`, `tests/content/` | Checks content files and generates the tables ([ADR 0011](docs/decisions/0011-content-format.md)) |
+| `scripts/progression.py` | Checks that everything [can be reached from the start](docs/development/progression.md) and reports the shortest path to each tier |
 | `scripts/game_test.py`, `tests/game/` | Runs [scenarios against a real server with the mods](docs/development/game-tests.md), on a machine that has the game |
 | `orchestration/` | Configuration and the seed backlog |
 | `tests/orchestration/` | Tests of the task tool |
