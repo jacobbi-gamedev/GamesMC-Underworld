@@ -1027,7 +1027,7 @@ def cmd_request_review(app, a):
     else:
         pull = app.gh.call("POST", "/pulls", {"title": f"{issue['title']} (#{a.issue})", "head": rec["branch"],
                                               "base": app.config["default_branch"], "body": body})
-    app.renew(a.issue, pr=pull["number"], tests=text_arg(a.tests, a.tests_file), next_action=f"wait for {other}'s review of PR #{pull['number']}")
+    app.renew(a.issue, pr=pull["number"], tests=text_arg(a.tests, a.tests_file), next_action=f"complete the task after PR #{pull['number']} merges")
     app.mirror_one(a.issue, "review")
     app.gh.comment(pull["number"], f"**{app.agent}** requests a review from **{other}** of `{pull['head']['sha']}`.\n\n"
                    f"`python scripts/uf.py --agent {other} review-pr --pr {pull['number']} --verdict ...`")

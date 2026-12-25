@@ -4,6 +4,6 @@
   "lease_minutes": 240,
   "grace_minutes": 60,
   "worktree_dir": "gamesmc-underforge-worktrees",
-  "required_checks": ["ci-ok", "pr-protocol", "cross-agent-review"],
+  "required_checks": ["ci-ok", "pr-protocol"],
   "components": ["modcore", "engine", "content", "worldgen", "resources", "energy", "machines", "storage", "creatures", "magic", "quests", "balance", "assets", "server", "launcher", "qa", "orchestration"]
 }

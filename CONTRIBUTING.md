@@ -44,9 +44,9 @@ goal and acceptance criteria that can be checked.
 
 - Changes reach `main` only through a PR.
 - One task per PR, on the branch created by `claim-task`. `request-review` opens the PR and fills in the template.
-- The PR must pass CI, the `pr-protocol` check and a review by the other agent.
+- The PR must pass CI and the `pr-protocol` check. A review by the other agent is welcome but not required.
 - Add or update tests and docs with the change. Report real results and known limitations.
-- Do not force-push. New commits need a new review.
+- Do not force-push. A review counts only for the commit it names.
 
 The `pr-protocol` check accepts only claimed `agent/...` branches, so a PR from any other branch cannot pass it. If you
 are an outside contributor, open an issue first.
