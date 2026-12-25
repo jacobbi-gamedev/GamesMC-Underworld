@@ -190,16 +190,28 @@ With `"slots": { "input": 3, "output": 1 }` the block also needs a `menu`, a fil
 | `format` | integer | 1 | required | |
 | `place` | word | `"room"` | none | A fixture of the start room, such as the heel. Always there |
 | `slots.input`, `slots.output` | integer | 1–9, 1–9 | no slots | Without `slots`, work takes from and gives to the acting player, as at the heel and the bench |
-| `energy.capacity` | integer | 1–2147483647 | none | Buffer. Without `energy` a player does the work |
-| `energy.per_tick` | integer | 1–`capacity` | with `energy` | Used in each tick of work |
-| `sides` | object | see below | all `"none"` | Starting side setup for pipes and wires |
-| `behaviour` | name | registered in Rust | none | The one function a machine may add (#31) |
+| `energy.capacity` | integer | 20–2147483647 | none | Buffer. Without `energy` a player does the work |
+| `energy.per_tick` | integer | 1–`capacity` / 20 | with `energy` | Used in each tick of work. Power comes every 20 ticks, so the buffer must last that long |
+| `sides` | object | see below | all `"none"` | What pipes, hoppers and power lines reach |
+| `behaviour` | name | registered in Rust | none | The one function a machine may add. There are [none yet](../design/machines.md#add-a-machine) |
 
-`sides` maps `front`, `back`, `left`, `right`, `top` and `bottom` to `"input"`, `"output"`, `"energy"` or `"none"`. What a
-player changes later is saved with the block, not here. `energy` and `sides` need `slots`.
+`sides` maps `front`, `back`, `left`, `right`, `top` and `bottom` to `"input"`, `"output"`, `"energy"` or `"none"`. Left
+and right are as seen by somebody who looks at the front, and the block's `facing` turns them all. `energy` and `sides` need
+`slots`, and `energy` needs a side for it.
 
-No powered machine is designed yet, so `energy`, `sides` and `behaviour` have no example with real values. #28 and #31 may
-change them; that raises `format` only if a file already uses them.
+A machine with energy looks like this, the [beater](../design/machines.md):
+
+```json
+{
+  "format": 1,
+  "slots": { "input": 2, "output": 1 },
+  "energy": { "capacity": 400, "per_tick": 2 },
+  "sides": { "back": "energy", "left": "energy", "right": "energy", "top": "input", "bottom": "output" }
+}
+```
+
+Its block needs a template with a horizontal `facing`, such as `minecraft:white_glazed_terracotta`. Its menu has the
+id of the machine and `"data_slots": 4`, for the numbers in the window.
 
 ## Source
 
@@ -365,6 +377,7 @@ except the tag below, so a new source, recipe or tool of these kinds needs only 
 | Source with `timed` | Use the block to take what fits in the pack. It never ticks: the server saves the amount, the time it was counted, the unfinished ticks and the size of the site, and works out the rest. It also saves until when the rock is loud |
 | Recipe at `"hand"` | Use any of the ingredients, unless it can be eaten. A window shows all hand recipes |
 | Recipe at a machine without `slots` | Use the machine. The window shows its recipes. Without any, a message says so |
+| Machine with `slots` and `energy` | Works [by itself](../design/machines.md) on what is in its slots, with power from a line |
 | Tool with `cut_ticks` | In the main hand, cuts any block in the tag `underforge:rock` in that time, whatever its hardness. Effects such as haste still count |
 | Recipe at the `"anchor"` for `underforge:brace` | Hold "use" on an anchor of a [bay](../design/underground-start.md#bays-in-the-game), with an empty hand or an ingredient |
 | Tool with `bay` and `block` | Hold "use" on the block with the tool. It cuts the nearest bay within `bay_reach` and, with or without a bay, makes the rock within `hum_radius` loud for `hum_time` |
@@ -377,7 +390,7 @@ then they are taken and the result is given together, or neither. Closing the wi
 A source drops its contents when it is broken. One saved by a newer version is left as it is: it cannot be used, and a
 player cannot break it. Commands and other causes still can, and then its contents are lost, with a line in the log.
 
-**Not done yet.** Machines with `slots`, `energy` or `sides`; recipes at the `anchor` for anything but the brace; a source with `"hum": "loud"`,
+**Not done yet.** Machines with `slots` but without `energy`; recipes at the `anchor` for anything but the brace; a source with `"hum": "loud"`,
 which gives nothing yet; `min_distance`; `cut_bare`; a visible sign on a full source, which only says so
 when used. Screens and beds hang on walls only, because their template is a ladder.
 
@@ -430,7 +443,7 @@ still happen at run time, for example through a server's data pack.
 | V12 | For a timed source, `period` cannot be divided by `site_full`, or `period × num` by `den × site_full` | yes | yes |
 | V13 | Two sources on one mount can work in the same rock, or differ in `holds` or `site` | yes | yes |
 | V14 | For a source's mount or a machine's block only: `place` is `"room"` but the block has an item, or is not `"room"` and it has none | yes | yes |
-| V15 | A menu does not match its machine: `slots`, `inputs` and `results` follow from `slots.input` and `slots.output` | yes | no |
+| V15 | A menu does not match its machine: `slots`, `inputs` and `results` follow from `slots.input` and `slots.output`. With `energy`, `data_slots` is 4 and the menu has the id of the machine | yes | no |
 | V16 | A recipe's tier is lower than that of an input or its station | yes | no |
 | V17 | A blockstate, item definition, model, texture, English name or loot table that the sections above ask for is missing | yes | no |
 

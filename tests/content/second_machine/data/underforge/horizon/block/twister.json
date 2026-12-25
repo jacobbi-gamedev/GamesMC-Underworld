@@ -1,0 +1,5 @@
+{
+  "template": "minecraft:white_glazed_terracotta",
+  "properties": { "hardness": 1.5, "requires_tool": false },
+  "menu": "underforge:twister"
+}

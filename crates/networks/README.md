@@ -33,6 +33,9 @@ that came or went, and answers two questions: what stands at a position, and wha
 joined, also across chunks that load later, and shares a network out when it changed. Networks with a maker and
 with room are visited again in each beat. Nothing else is, so `is_idle` is true for a world whose networks are full.
 
+`draw` takes from the stores of a network, for a machine beside it. `may_give` says cheaply whether that can find
+anything, so a machine on an empty line can ask in each beat.
+
 Quantities stay in the caller's `Bank`. They pass through the graph only during one `settle`. A store that cannot be
 read takes no part, and a result that cannot be saved stops only that network. Joining more than one budget of blocks
 takes several ticks; the pieces are correct networks in the meantime.

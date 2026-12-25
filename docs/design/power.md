@@ -27,7 +27,7 @@ code names these blocks.
   with equal ones.
 - **An empty hand reads a block.** A coil shows its own contents, a tie those of the line, a catch its rate or why it
   rests. There is no screen yet.
-- Nothing uses power yet. Machines come with #31.
+- **[Machines](machines.md) use it.** One that touches a line with its power side takes beats from the coils.
 
 A catch needs a wall, like a screen, but the game does not check that the wall is rock.
 
@@ -41,8 +41,9 @@ A catch needs a wall, like a screen, but the game does not check that the wall i
 
 The resource design lets industry rely on `bar`, but does not demand it, and asks that a first tier needs no lull. `bar`
 is not in the game yet. So the first line is made from fibre and grit. A catch, a coil and four ties take 42 grit,
-which one rough screen gathers in 42 minutes. A line on its own gives no advantage. **The machines of #31 should need
-`bar`**, so that power does not let players skip the second layer. Once `bar` exists, these recipes can ask for it too.
+which one rough screen gathers in 42 minutes. A line on its own gives no advantage. **Machines should need `bar`**, so that
+power does not let players skip the second layer. Once `bar` exists, these recipes can ask for it too. The first machine
+[does without it](machines.md#the-first-machine), and gives nothing that hands cannot make.
 
 ## How it works
 

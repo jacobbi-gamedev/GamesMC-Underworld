@@ -46,6 +46,42 @@
       "sha256": "011a9f95fd4e8050a8ab63fe8558a694d7b8bcd11f7d9b5a2abc7fd74de1f1d6"
     },
     {
+      "path": "mods/underforge/assets/underforge/textures/block/beater_bottom.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "b36aa611461507faa1234f800fca35eece1b063936dac241e3815838c722a59e"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/beater_front.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "c36c4abfa07fbf83ce0e36d5821f9e9788698e288bce0b377438d523bfd0513a"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/beater_side.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "20d39744d34e5797e864f903566a5c2e8262517415aee766ce785f33fe8689aa"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/beater_top.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "ac6ce88daa9c914fd5d38a0625133e3a8d39533e9dc1b38e9d0b532d7dd6a3f3"
+    },
+    {
       "path": "mods/underforge/assets/underforge/textures/block/bed.png",
       "author": "claude",
       "method": "script",

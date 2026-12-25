@@ -18,6 +18,7 @@ Horizon is an unofficial Rust reimplementation of Minecraft: Java Edition. It ne
 | First two hours underground | [The sounding room](docs/design/underground-start.md) |
 | Resources, recipes and rates | [Resource loop](docs/design/resources.md) |
 | First power line | [Power design](docs/design/power.md) |
+| Machines | [Machine design](docs/design/machines.md) |
 | Creature care and production limits | [Creature design](docs/design/creatures.md) |
 | Storage index, job planning and recovery | [Storage design](docs/design/storage.md) |
 | Magic progression and abilities | [Magic design](docs/design/magic.md) |

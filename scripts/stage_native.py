@@ -19,6 +19,8 @@ FILES = {
     "mods/underforge/src/work.rs": "src/work.rs",
     "mods/underforge/src/start.rs": "src/start.rs",
     "mods/underforge/src/power.rs": "src/power.rs",
+    "mods/underforge/src/machinery.rs": "src/machinery.rs",
+    "mods/underforge/src/machine_ui.rs": "src/machine_ui.rs",
     "mods/underforge/src/questbook_ui.rs": "src/questbook_ui.rs",
     "mods/underforge/src/questbook_server.rs": "src/questbook_server.rs",
     "crates/quests/src/lib.rs": "src/quests/mod.rs",
@@ -34,6 +36,7 @@ FILES = {
     "crates/content/src/yields.rs": "src/content/yields.rs",
     "crates/networks/src/lib.rs": "src/networks/mod.rs",
     "crates/networks/src/grid.rs": "src/networks/grid.rs",
+    "crates/machines/src/lib.rs": "src/machines/mod.rs",
     "crates/expansion/src/lib.rs": "src/expansion/mod.rs",
     "crates/expansion/src/ledger.rs": "src/expansion/ledger.rs",
     "crates/terrain/src/lib.rs": "src/terrain/mod.rs",
@@ -95,8 +98,8 @@ def _validate(target: str, data: bytes) -> None:
         if re.search(r"\binclude(?:_bytes|_str)?\s*!|\bpath\s*=", text):
             raise ValueError(f"external source paths are not allowed in {target}")
         expected = {
-            "src/lib.rs": ["bays", "content", "expansion", "gather", "modcore", "networks", "power", "questbook_server",
-                           "questbook_ui", "quests", "start", "terrain", "work"],
+            "src/lib.rs": ["bays", "content", "expansion", "gather", "machine_ui", "machinery", "machines", "modcore", "networks",
+                           "power", "questbook_server", "questbook_ui", "quests", "start", "terrain", "work"],
             "src/expansion/mod.rs": ["ledger"],
             "src/quests/mod.rs": ["generated"],
             "src/modcore/mod.rs": ["id", "registry"],

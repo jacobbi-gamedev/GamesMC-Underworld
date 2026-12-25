@@ -249,6 +249,45 @@ fn a_store_above_a_lowered_limit_keeps_its_surplus() {
 }
 
 #[test]
+fn drawing_takes_once_from_any_part_and_starts_the_makers_again() {
+    let mut game = Game::new(&[
+        (0, MAKER, 0),
+        (1, STORE, 1000),
+        (2, WIRE, 0),
+        (3, STORE, 1000),
+    ]);
+    assert!(game.grid.is_idle());
+    assert_eq!(game.grid.draw([2, 0, 0], 1500, &mut game.world), 1500);
+    assert_eq!(game.world.total(), 500);
+    game.tick(true);
+    assert_eq!((game.world.at(1), game.world.at(3)), (270, 270));
+    // More than there is gives what there is.
+    assert_eq!(game.grid.draw([0, 0, 0], 9999, &mut game.world), 540);
+    game.tick(true);
+    assert_eq!(game.world.total(), 40);
+    assert_eq!(game.grid.draw([9, 0, 0], 10, &mut game.world), 0);
+    game.world.refuse = true;
+    assert_eq!(game.grid.draw([2, 0, 0], 10, &mut game.world), 0);
+    assert_eq!(game.world.total(), 40);
+}
+
+#[test]
+fn an_empty_network_is_asked_only_once_until_something_comes() {
+    let mut game = Game::new(&[(0, WIRE, 0), (1, STORE, 0)]);
+    let pos = [0, 0, 0];
+    assert!(game.grid.may_give(pos));
+    assert_eq!(game.grid.draw(pos, 10, &mut game.world), 0);
+    assert!(!game.grid.may_give(pos) && game.grid.is_idle());
+    game.place([1, 0, 0], STORE, 30);
+    game.tick(false);
+    assert!(game.grid.may_give(pos));
+    assert_eq!(game.grid.draw(pos, 10, &mut game.world), 10);
+    game.take([1, 0, 0]);
+    game.tick(false);
+    assert!(!game.grid.may_give(pos), "no store is left");
+}
+
+#[test]
 fn makers_close_together_share_what_two_would_make() {
     let mut game = Game::new(&[(0, STORE, 0)]);
     let makers: [Pos; 5] = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]];
@@ -333,6 +372,9 @@ fn random_building_breaking_unloading_and_restarting_loses_and_doubles_nothing()
             let stopped = game.grid.settle(step % 3 == 0, &mut game.world);
             assert!(stopped.is_empty());
             expected += (game.grid.work().made - made) as u64;
+            if step % 4 == 0 {
+                expected -= game.grid.draw(pos, random.below(300), &mut game.world);
+            }
             assert_eq!(game.world.total(), expected, "seed {seed}, step {step}");
 
             if step % 25 == 0 {

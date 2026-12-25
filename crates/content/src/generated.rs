@@ -2,12 +2,16 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "588315c450fceb2e67a33672d887e7f5c743158413509b6ac5d1457fea7553c3";
+pub static FINGERPRINT: &str = "d7063ce20139c8cdbdc6a7cfbbbe97b0084a7b65ea8c57b125398aeaa5b5f705";
 
 pub static BLOCKS: &[Block] = &[
     Block {
         id: "underforge:anchor",
         item: false,
+    },
+    Block {
+        id: "underforge:beater",
+        item: true,
     },
     Block {
         id: "underforge:bed",
@@ -94,6 +98,27 @@ pub static ITEMS: &[&str] = &[
 ];
 
 pub static MACHINES: &[Machine] = &[
+    Machine {
+        id: "underforge:beater",
+        in_room: false,
+        slots: Some(Slots {
+            input: 2,
+            output: 1,
+        }),
+        energy: Some(Energy {
+            capacity: 400,
+            per_tick: 2,
+        }),
+        sides: Sides {
+            front: Side::None,
+            back: Side::Energy,
+            left: Side::Energy,
+            right: Side::Energy,
+            top: Side::Input,
+            bottom: Side::Output,
+        },
+        behaviour: None,
+    },
     Machine {
         id: "underforge:bench",
         in_room: false,
