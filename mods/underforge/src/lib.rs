@@ -4,7 +4,7 @@
 pub mod content;
 pub mod modcore;
 
-use mod_api::{Hooks, Registrar, RegistrationContext};
+use mod_api::{Hooks, Registrar, RegistrationContext, ServerHost, ServerStartedEvent};
 use modcore::{Catalog, Definition, Id, Key, Name, Origin, Registry};
 
 #[derive(Default)]
@@ -13,9 +13,18 @@ struct Underforge;
 #[mod_api::horizon_mod]
 impl Hooks for Underforge {
     fn register(&self, _: &mut dyn Registrar, context: &RegistrationContext) {
-        if let Err(error) = smoke_catalog() {
-            context.refuse(&format!("Underforge registry failed: {error}"));
+        match smoke_catalog() {
+            // The SDK gives native mods no `log` crate; standard error reaches the game's output.
+            Ok(catalog) => eprintln!(
+                "Underforge: ModCore registered {} definition(s)",
+                catalog.len()
+            ),
+            Err(error) => context.refuse(&format!("Underforge registry failed: {error}")),
         }
+    }
+
+    fn server_started(&self, _: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
+        eprintln!("Underforge: server started");
     }
 }
 

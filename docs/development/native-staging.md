@@ -41,4 +41,4 @@ selects `api`. The only dependency is `horizon-mod-api` at its SDK path, there
 are no Cargo features, and [changes_game](https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-mod-package/src/index/native.rs#L165)
 finds no engine edits or internals. On a new pin verify these conditions again.
 The launcher chooses one route for the entire set of installed mods, so an
-additional mod can change the result. A game load and hook logs belong to #16.
+additional mod can change the result. The package also [loads in the game](running-in-game.md).

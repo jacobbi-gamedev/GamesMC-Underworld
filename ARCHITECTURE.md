@@ -79,7 +79,6 @@ entity spawning, fluid behavior, WASM callbacks and durable transfers.
 
 | Question | Backlog task that answers it |
 | --- | --- |
-| Does the staged adapter load with the matching SDK? | #54 and #16 |
 | Which licence covers original work? | Owner decision under [ADR 0005](docs/decisions/0005-licensing.md) |
 
 ## Risks
