@@ -399,6 +399,7 @@ class Session:
             shows = rf'"slot":(3\d\d),"stack":\{{[^}}]*"item":"{re.escape(command[-1])}"'
             command[-1] = re.search(shows, self.control([player, "menu"], shows, timeout))[1]
         deadline = time.monotonic() + timeout
+        last = []
         while True:
             left = max(deadline - time.monotonic(), 0.1)
             limit = left if expect is None else min(left, CONTROL_CALL_LIMIT)
@@ -413,6 +414,7 @@ class Session:
                 call.kill()
                 self.started.remove(call)
             reply = "\n".join(call.lines)
+            last = call.lines or last  # the call that the deadline cuts off says nothing
             result = f"exit code {code}" if code is not None else f"no answer within {limit:.0f} s"
             if code == 0 and (expect is None or re.search(expect, reply)):
                 return reply
@@ -420,7 +422,7 @@ class Session:
             if expect is None or time.monotonic() >= deadline:
                 wanted = f" and no reply matched /{expect}/ within {timeout:g} s" if expect else ""
                 raise StepFailed(f"horizon-ctl {' '.join(command)}: {result}{wanted}\n"
-                                 f"  its last reply:\n{tail(call.lines)}")
+                                 f"  its last reply:\n{tail(last)}")
             time.sleep(0.5)
 
     def stop_server(self) -> None:
