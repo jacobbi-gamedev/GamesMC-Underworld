@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-31-build-the-machine-framework",
   "claim_id": "01ad572eb74a4130bbcfea4b6b5cac3c",
   "claimed_at": "2026-12-25T07:35:01Z",
-  "expires_at": "2026-12-25T11:35:01Z",
+  "expires_at": "2026-12-25T12:52:20Z",
   "generation": 1,
   "issue": 31,
-  "next_action": "",
-  "nonce": "ce90e4b87fa4420486519c038cfe94f8",
+  "next_action": "Finish and open the pull request",
+  "nonce": "6bedeed9f7024d30845dd83544bf20d6",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-25T07:35:01Z",
+  "progress": "Work goes on in the worktree",
+  "renewed_at": "2026-12-25T08:52:20Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "See the pull request when it opens"
 }
