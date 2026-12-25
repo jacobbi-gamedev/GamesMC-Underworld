@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-24-build-the-questbook-interface",
+  "claim_id": "6fafb16219e948328b2c35d364234805",
+  "claimed_at": "2026-12-25T02:06:57Z",
+  "expires_at": "2026-12-25T06:06:57Z",
+  "generation": 1,
+  "issue": 24,
+  "next_action": "",
+  "nonce": "75b4838a561b48e6b4e9defe76a57067",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T02:06:57Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
