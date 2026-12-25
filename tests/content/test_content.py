@@ -11,6 +11,7 @@ from unittest import mock
 from sample import (ASSETS, BLOCK, ITEM, LANG, LOOT, MACHINE, MENU, POWER, RECIPE, RULES, SOURCE, TOOL, add_block,
                     add_item, encode, page_examples, recipe, sample, write)
 
+import art_samples
 import content
 import content_art
 
@@ -827,6 +828,16 @@ class Shipped(unittest.TestCase):
         self.assertEqual(sorted(drawn), sorted(p.relative_to(textures).as_posix() for p in textures.rglob("*.png")))
         for name, data in drawn.items():
             self.assertEqual((textures / name).read_bytes(), data, name)
+
+    def test_rock_is_readable_and_darker_with_depth(self):
+        def brightness(name):
+            pixels = [art_samples.PALETTE[key] for row in content_art.rock(name).rows for key in row]
+            return sum(sum(k * v for k, v in zip((0.2126, 0.7152, 0.0722), bytes.fromhex(p))) for p in pixels) / len(pixels)
+
+        loose, bowed, folded = map(brightness, ("loose_leaf", "bowed_leaf", "folded_leaf"))
+        self.assertGreater(loose, bowed + 10)
+        self.assertGreater(bowed, folded + 10)
+        self.assertGreater(folded, 70)
 
 
 class CommandLine(Case):

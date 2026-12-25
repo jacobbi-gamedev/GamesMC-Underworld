@@ -16,11 +16,11 @@ Use only these colours. A new one needs a change to this page. The key is the le
 | --- | --- | --- | --- |
 | `k` | `#15131B` | Ink | Outlines, gaps, deepest background |
 | `d` | `#25212D` | Deep | Slots, empty gauges, shade |
-| `s` | `#3B3644` | Slate | Panels, rock in shadow |
-| `m` | `#5A5363` | Stone | Rock |
-| `l` | `#847B8A` | Edge | Lit rock and metal edges. Not for text |
-| `t` | `#BDB2B4` | Dust | Secondary text, pale metal |
-| `b` | `#EDE3CF` | Bone | Main text, highlights, selection |
+| `s` | `#3B3644` | Slate | Panels, shaded edge of deep rock |
+| `m` | `#5A5363` | Stone | Deep rock, shade of near rock |
+| `l` | `#847B8A` | Edge | Near rock, lit edge of deep rock, metal edges. Not for text |
+| `t` | `#BDB2B4` | Dust | Secondary text, pale metal, lit edge of near rock |
+| `b` | `#EDE3CF` | Bone | Main text, highlights, selection, marks in rock |
 | `r` | `#4B2E28` | Rust | Supports in shade |
 | `c` | `#8F5A3C` | Clay | Supports, handles, frames |
 | `a` `o` `y` | `#8C4A14` `#F09A2E` `#FFD98A` | Lamp: dark, main, light | Industry |
@@ -49,10 +49,21 @@ Use only these colours. A new one needs a change to this page. The key is the le
 - Light comes from the upper left. Use two or three steps of one colour ramp for each material.
 - Rock is long, slightly tilted slabs with ink gaps, not grains or bricks. Shapes are clusters of pixels; avoid
   single-pixel noise.
+- Rock gets darker with depth, in value and not only in shape: loose leaf has an average brightness of 109 of 255, bowed
+  leaf 94, folded leaf 75. No rock may average below 70, because the light underground takes away
+  more than half. A test checks this for the three layers. A seam is a step lighter than the leaf around it.
+- Marks that a player must find in rock (the lip, the anchor corners, the fold) are Bone.
 - Built things have an ink outline and sit in front of the rock.
 - Blocks must tile on all four sides. Check at least three by three.
 - Items have a closed ink outline, one clear silhouette, and must read on both a dark and a light background.
 - Judge at game size first. If it is unclear there, remove detail.
+
+## Light
+
+- Lamps are warm. Where no lamp reaches, rock keeps a faint cool rest of light in the palette's Deep: the
+  `ambient_light_color` of our dimension type. It changes only the picture, not the light level
+  that decides about mobs, and existing worlds get it too.
+- Judge textures in the game at default brightness, in the start room and at a bay with one lamp.
 
 ## Interface
 
