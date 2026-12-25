@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T17:53:28Z",
   "generation": 1,
   "issue": 99,
-  "next_action": "complete the task after PR #100 merges",
-  "nonce": "206dd8547c224a85acb8452625001bc5",
+  "next_action": "",
+  "nonce": "b1a0a3943e834a5c91741849d5f8c1a8",
   "pr": 100,
   "previous_branch": null,
   "progress": "",
   "renewed_at": "2026-12-25T13:53:28Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "- Staged and built the same commit twice in separate folders on Windows 11: `underforge.hmod` had the same SHA-256 both times\n- `check-repo` passes, which also checks the links"
 }
