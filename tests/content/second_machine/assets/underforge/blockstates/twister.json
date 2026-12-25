@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "underforge:block/twister"
+    },
+    "facing=east": {
+      "model": "underforge:block/twister",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "underforge:block/twister",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "underforge:block/twister",
+      "y": 270
+    }
+  }
+}

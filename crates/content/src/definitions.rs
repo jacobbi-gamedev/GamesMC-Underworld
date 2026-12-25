@@ -31,14 +31,14 @@ pub struct Slots {
     pub output: u8,
 }
 
-/// `per_tick` is at least 1 and at most `capacity`, which fits in an `i32`.
+/// `per_tick` is at least 1, and `capacity` is at least 20 times that and fits in an `i32`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Energy {
     pub capacity: u32,
     pub per_tick: u32,
 }
 
-/// The starting side setup. What a player changes is saved with the block.
+/// What reaches each side, as seen by somebody who looks at the front.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Sides {
     pub front: Side,

@@ -5,6 +5,9 @@ pub mod bays;
 pub mod content;
 pub mod expansion;
 pub mod gather;
+pub mod machine_ui;
+pub mod machinery;
+pub mod machines;
 pub mod modcore;
 pub mod networks;
 pub mod power;
@@ -21,15 +24,16 @@ use content::{
     loader::{Kind, Tables},
 };
 use gather::Gather;
+use machinery::{BEHAVIOURS, Machinery};
 use mod_api::{
     BreakBlockEvent, ChunkLoadEvent, ChunkUnloadEvent, ClientHost, ClientTickPreEvent,
-    CreateSpawnPositionEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow, Hooks, HostSide,
-    LevelTickPreEvent, LevelUnloadEvent, MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent,
-    PlayerLoadFromFileEvent, PlayerLoggedOutEvent, PlayerRespawnPositionEvent,
-    PlayerSpawnLocationEvent, RegisterCommandsEvent, Registrar, RegistrationContext, RightClickBlockEvent,
-    RightClickItemEvent, RunModCommandEvent, ScreenKeyPressedPreEvent,
-    ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent, ServerHost, ServerStartedEvent,
-    ServerStoppedEvent, ServerTickEvent, ServerTickPhase,
+    CreateSpawnPositionEvent, DatapackSyncEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow,
+    Hooks, HostSide, LevelTickPreEvent, LevelUnloadEvent, MenuClickedEvent, MenuClosedEvent,
+    PlayerBreakSpeedEvent, PlayerLoadFromFileEvent, PlayerLoggedOutEvent,
+    PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, RegisterCommandsEvent, Registrar,
+    RegistrationContext, RightClickBlockEvent, RightClickItemEvent, RunModCommandEvent,
+    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent, ServerHost,
+    ServerStartedEvent, ServerStoppedEvent, ServerTickEvent, ServerTickPhase, TagsUpdatedEvent,
 };
 use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
 use power::Lines;
@@ -43,6 +47,7 @@ struct Underforge {
     catalog: OnceLock<Catalog<()>>,
     chain: OnceLock<(Arc<Gather>, Arc<Work>)>,
     lines: OnceLock<Arc<Lines>>,
+    machines: OnceLock<Arc<Machinery>>,
     bays: OnceLock<Bays>,
     arrivals: OnceLock<Arrivals>,
 }
@@ -72,7 +77,13 @@ impl Hooks for Underforge {
                     let bays = Bays::register(r, rules, tables, Arc::clone(&clicks));
                     let _ = self.bays.set(bays);
                     let work = Work::register(r, tables, Arc::clone(&clicks));
-                    match Gather::register(r, rules, tables.sources, tables.tools, clicks) {
+                    match Gather::register(
+                        r,
+                        rules,
+                        tables.sources,
+                        tables.tools,
+                        Arc::clone(&clicks),
+                    ) {
                         Ok(gather) => {
                             let _ = self.chain.set((gather, work));
                         }
@@ -80,6 +91,15 @@ impl Hooks for Underforge {
                     }
                     match Lines::register(r, rules, tables.power) {
                         Ok(lines) => {
+                            let power = Arc::clone(&lines);
+                            match Machinery::register(r, tables, BEHAVIOURS, power, clicks) {
+                                Ok(machines) => {
+                                    let _ = self.machines.set(machines);
+                                }
+                                Err(error) => {
+                                    context.refuse(&format!("Underforge machines: {error}"))
+                                }
+                            }
                             let _ = self.lines.set(lines);
                         }
                         Err(error) => context.refuse(&format!("Underforge power: {error}")),
@@ -114,11 +134,17 @@ impl Hooks for Underforge {
         if let Some(lines) = self.lines.get() {
             lines.chunk_unload(event);
         }
+        if let Some(machines) = self.machines.get() {
+            machines.chunk_unload(event);
+        }
     }
 
     fn level_unload(&self, _: &mut dyn ServerHost, event: &mut LevelUnloadEvent<'_>) {
         if let Some(lines) = self.lines.get() {
             lines.level_unload(event);
+        }
+        if let Some(machines) = self.machines.get() {
+            machines.level_unload(event);
         }
     }
 
@@ -126,10 +152,14 @@ impl Hooks for Underforge {
         if let Some(lines) = self.lines.get() {
             lines.server_stopped();
         }
+        if let Some(machines) = self.machines.get() {
+            machines.server_stopped();
+        }
     }
 
     fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         event.commands.push(Lines::command());
+        event.commands.push(Machinery::command());
     }
 
     fn run_mod_command(
@@ -137,10 +167,26 @@ impl Hooks for Underforge {
         host: &mut dyn ServerHost,
         event: &mut RunModCommandEvent<'_>,
     ) -> Flow {
-        match self.lines.get() {
-            Some(lines) => lines.run_command(host, event),
+        if let Some(lines) = self.lines.get()
+            && let Flow::Cancel = lines.run_command(host, event)
+        {
+            return Flow::Cancel;
+        }
+        match self.machines.get() {
+            Some(machines) => machines.run_command(host, event),
             None => Flow::Continue,
         }
+    }
+
+    fn tags_updated(&self, _: HostSide<'_>, event: &mut TagsUpdatedEvent) {
+        if let Some(machines) = self.machines.get() {
+            machines.tags_updated(event.cause);
+        }
+    }
+
+    /// Machine windows list the recipes of the server, which a data pack may have changed.
+    fn datapack_sync(&self, _: &mut dyn ServerHost, event: &mut DatapackSyncEvent<'_>) {
+        event.recipe_types.push(work::RECIPES.to_string());
     }
 
     fn level_tick_pre(&self, host: HostSide<'_>, _: &mut LevelTickPreEvent) {
@@ -152,6 +198,9 @@ impl Hooks for Underforge {
         }
         if let Some(lines) = self.lines.get() {
             lines.tick(host);
+        }
+        if let Some(machines) = self.machines.get() {
+            machines.tick(host);
         }
     }
 

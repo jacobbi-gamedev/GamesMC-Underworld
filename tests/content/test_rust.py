@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sample import ITEM, MACHINE, POWER, RECIPE, ROOT, RULES, SOURCE, TOOL, add_block, add_item, encode, sample
+from sample import ITEM, MACHINE, MENU, POWER, RECIPE, ROOT, RULES, SOURCE, TOOL, add_block, add_item, encode, sample
 
 import content
 
@@ -56,8 +56,9 @@ def shapes():
         source["loud_period"] = {"num": 100, "den": 100}
         yield f"needs {names}", files
     big = sample()
-    big[f"{MACHINE}/bench.json"] |= {"energy": {"capacity": 2147483647, "per_tick": 2147483647},
+    big[f"{MACHINE}/bench.json"] |= {"energy": {"capacity": 2147483647, "per_tick": 107374182},
                                      "sides": {"front": "energy", "top": "input", "bottom": "output"}}
+    big[f"{MENU}/bench.json"]["data_slots"] = 4
     big[f"{SOURCE}/screen.json"] |= {"holds": 1024, "min_distance": 1024, "loud_period": {"num": 1, "den": 1}}
     big[f"{SOURCE}/screen.json"]["gives"]["count"] = 64
     big[RULES] = {"format": 1, "cut_bare": 72000, "site_radius": 64, "site_full": 1, "hum_radius": 64, "hum_time": 72000, "bay_reach": 64}
@@ -151,7 +152,7 @@ class Rust(unittest.TestCase):
 
     def test_largest_values_fit_their_types(self):
         self.build(generated(dict(shapes())["largest values"]), """
-            assert_eq!(MACHINES[0].energy, Some(Energy { capacity: 2147483647, per_tick: 2147483647 }));
+            assert_eq!(MACHINES[0].energy, Some(Energy { capacity: 2147483647, per_tick: 107374182 }));
             assert_eq!((MACHINES[0].sides.front, MACHINES[0].sides.top), (Side::Energy, Side::Input));
             assert_eq!((MACHINES[0].sides.bottom, MACHINES[0].sides.back), (Side::Output, Side::None));
         """)

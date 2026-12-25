@@ -217,16 +217,21 @@ class V03Fields(Case):
         self.broken(("V3", REED, "holds"), ("V3", REED, "site"))
 
     def test_machine(self):
-        self.files[BENCH] |= {"energy": {"capacity": 100, "per_tick": 100}, "sides": {"top": "input", "back": "energy"}}
+        self.files[BENCH] |= {"energy": {"capacity": 100, "per_tick": 5}, "sides": {"top": "input", "back": "energy"}}
+        self.files[f"{MENU}/bench.json"]["data_slots"] = 4
         self.valid()
-        self.each(BENCH, "energy.per_tick", "V3", [0, 101], [1, 100])
+        # Power comes every 20 ticks, so there must be room for as long.
+        self.each(BENCH, "energy.per_tick", "V3", [0, 6], [1, 5])
         self.each(BENCH, "energy.capacity", "V3", [2147483648], [2147483647])
         self.each(BENCH, "sides.top", "V3", ["in", 1], ["output", "none"])
         self.each(BENCH, "slots.input", "V3", [0, 10])
+        self.files[BENCH]["sides"]["back"] = "none"
+        self.broken(("V3", BENCH, "sides", "needs a side"))
+        self.files[BENCH]["sides"]["back"] = "energy"
         self.each(BENCH, "behaviour", "V3", [1, None])
 
     def test_energy_and_sides_need_slots(self):
-        self.files[f"{MACHINE}/heel.json"] |= {"energy": {"capacity": 1, "per_tick": 1}, "sides": {}}
+        self.files[f"{MACHINE}/heel.json"] |= {"energy": {"capacity": 20, "per_tick": 1}, "sides": {"back": "energy"}}
         self.broken(("V3", f"{MACHINE}/heel.json", "energy"), ("V3", f"{MACHINE}/heel.json", "sides"))
 
     def test_block(self):
@@ -614,6 +619,13 @@ class V15Menus(Case):
         self.files = sample()
         self.files[f"{BLOCK}/heel.json"]["menu"] = "underforge:bench"
         self.broken(("V15", f"{BLOCK}/heel.json", "menu", "no slots"))
+
+    def test_a_machine_with_energy_shows_its_numbers_in_a_menu_of_its_own(self):
+        self.files[BENCH] |= {"energy": {"capacity": 100, "per_tick": 5}, "sides": {"back": "energy"}}
+        self.broken(("V15", self.MENU, "data_slots", "0 is not 4"))
+        self.files[f"{MENU}/other.json"] = self.files.pop(self.MENU) | {"data_slots": 4}
+        self.files[f"{BLOCK}/bench.json"]["menu"] = "underforge:other"
+        self.broken(("V15", f"{BLOCK}/bench.json", "menu", "underforge:other is not underforge:bench"))
 
     def test_menu_of_another_block_is_free(self):
         self.files[f"{MENU}/shelf.json"] = {"slots": 27}

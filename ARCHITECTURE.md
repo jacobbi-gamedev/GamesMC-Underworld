@@ -4,7 +4,7 @@ The [ModCore decision](docs/decisions/0009-modcore-boundaries.md) records the ta
 
 ## Current state
 
-The root Cargo workspace holds ModCore, the content tables, resource networks, the quest engine and storage logic. There is no
+The root Cargo workspace holds ModCore, the content tables, resource networks, the machine core, the quest engine and storage logic. There is no
 playable mod or engine patch.
 
 | Part | Purpose |
@@ -12,6 +12,7 @@ playable mod or engine patch.
 | `crates/modcore/` | Validated identifiers and the registry that freezes feature declarations into one catalog |
 | `crates/content/` | Static tables of machines, sources, tools, power blocks and world rules, generated from [content files](docs/api/content-format.md), the list of everything they define for the registry, the recipe reader and the arithmetic of sources |
 | [Resource networks](crates/networks/README.md) | Connected components and conservative distribution of one resource per graph, and the networks of blocks in a level behind the [power line](docs/design/power.md) |
+| [Machine core](crates/machines/README.md) | What a [machine](docs/design/machines.md) does with its slots, power and time, and which machines are awake |
 | `crates/terrain/` | The start area: a pure function from seed and position to a block |
 | `crates/expansion/` | [Bays under pressure](docs/design/underground-start.md#bays-in-the-game): what each step may change, and a ledger that pays for it once even across a crash |
 | `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)) |
@@ -36,7 +37,7 @@ mods/underforge (native adapter, outside workspace)
     -> crates/modcore
     -> crates/content
           -> crates/modcore (same dependency)
-          -> storage, crates/networks, crates/quests, crates/terrain, crates/expansion
+          -> storage, crates/networks, crates/machines, crates/quests, crates/terrain, crates/expansion
 ```
 
 - **ModCore** validates shared definitions and defines command and state contracts.

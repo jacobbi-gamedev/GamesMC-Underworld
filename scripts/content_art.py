@@ -414,6 +414,35 @@ def brace() -> Canvas:
     return canvas
 
 
+def beater(face: str) -> Canvas:
+    """A clay frame around stone. Square lamps mark the sides that take beats."""
+    canvas = Canvas(16, 16, "k")
+    canvas.rect(1, 1, 14, 14, "c")
+    canvas.rect(14, 2, 1, 13, "r")
+    canvas.rect(2, 14, 13, 1, "r")
+    canvas.rect(3, 3, 10, 10, "k")
+    if face == "front":  # the shoe hangs on its beam over the bed
+        canvas.rect(4, 4, 8, 8, "d")
+        canvas.rect(7, 4, 2, 4, "l")
+        canvas.rect(5, 7, 6, 2, "t")
+        canvas.rect(5, 6, 6, 1, "b")
+        canvas.rect(4, 11, 8, 1, "m")
+    elif face == "side":
+        canvas.rect(4, 4, 8, 8, "m")
+        canvas.rect(4, 4, 8, 1, "l")
+        canvas.rect(4, 11, 8, 1, "s")
+        canvas.rect(6, 6, 4, 4, "k")
+        canvas.rect(7, 7, 2, 2, "o")
+    elif face == "top":  # a wide mouth
+        canvas.rect(4, 4, 8, 8, "s")
+        canvas.rect(5, 5, 6, 6, "d")
+    else:  # a narrow way out
+        canvas.rect(4, 4, 8, 8, "m")
+        canvas.rect(6, 4, 4, 8, "k")
+        canvas.rect(7, 5, 2, 6, "d")
+    return canvas
+
+
 def render() -> dict[str, bytes]:
     light = Canvas(16, 16)
     # Repeated across, so that the dust of a broken light has no holes.
@@ -434,6 +463,7 @@ def render() -> dict[str, bytes]:
               "block/seam.png": seam("quiet").png(), "block/seam_raised.png": seam("raised").png(),
               "block/seam_jammed.png": seam("jammed").png(), "block/anchor.png": anchor().png(),
               "block/brace.png": brace().png()}
+    drawn |= {f"block/beater_{face}.png": beater(face).png() for face in ("front", "side", "top", "bottom")}
     return drawn
 
 

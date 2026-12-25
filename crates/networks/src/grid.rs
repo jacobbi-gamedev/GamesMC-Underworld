@@ -57,6 +57,8 @@ struct Net {
     members: Vec<Pos>,
     makers: Vec<Pos>,
     stores: Vec<Pos>,
+    /// The stores were empty when somebody last drew from them. Sharing looks again.
+    dry: bool,
 }
 
 /// The state of one network.
@@ -358,6 +360,9 @@ impl Grid {
             }
         }
         let runs = room && !net.makers.is_empty();
+        if let Some(net) = self.nets.get_mut(&id) {
+            net.dry = false;
+        }
         if let Some((pos, _)) = changes.first()
             && !bank.write(&changes)
         {
@@ -394,6 +399,49 @@ impl Grid {
         let count = (count.count() as u64).max(full);
         // The product of two u32 fits.
         u64::from(maker.part.makes) * full / count
+    }
+
+    /// Whether `draw` may find something here. Cheap, for those who ask in each beat.
+    pub fn may_give(&self, pos: Pos) -> bool {
+        let net = self.cells.get(&pos).and_then(|cell| cell.net);
+        let net = net.and_then(|net| self.nets.get(&net));
+        net.is_some_and(|net| !net.dry && !net.stores.is_empty())
+    }
+
+    /// Takes up to `amount` out of the stores of the network at `pos` and returns what it took,
+    /// which is nothing if the result could not be saved. The rest is shared at the next settling.
+    pub fn draw(&mut self, pos: Pos, amount: u64, bank: &mut impl Bank) -> u64 {
+        if amount == 0 || !self.may_give(pos) {
+            return 0;
+        }
+        let Some(id) = self.cells.get(&pos).and_then(|cell| cell.net) else {
+            return 0;
+        };
+        let Some(net) = self.nets.get_mut(&id) else {
+            return 0;
+        };
+        let mut left = amount;
+        let mut changes = Vec::new();
+        for store in &net.stores {
+            let held = bank.read(*store).unwrap_or(0);
+            let part = held.min(left);
+            if part > 0 {
+                changes.push((*store, held - part));
+                left -= part;
+            }
+            if left == 0 {
+                break;
+            }
+        }
+        if changes.is_empty() {
+            net.dry = true;
+            return 0;
+        }
+        if !bank.write(&changes) {
+            return 0;
+        }
+        self.wake(id);
+        amount - left
     }
 
     /// The network at `pos`, or `None` if no known part is there.

@@ -101,6 +101,9 @@ the direction before you click; `chain-loses-nothing.json` shows how.
 | [`underground-start.json`](../../tests/game/scenarios/underground-start.json) | Passes: arrivals and respawns in the [start area](../design/underground-start.md#in-the-game). Needs `--ctl` |
 | [`underground-join.json`](../../tests/game/scenarios/underground-join.json) | Passes: a player joins a new underground world. The mod's part of the wait is a few seconds. See [Slow joins](#slow-joins) |
 | [`power-line.json`](../../tests/game/scenarios/power-line.json) | Passes: a [power line](../design/power.md) makes, shares, unloads and survives a restart, and a player makes the parts, reads a line and moves a coil. Takes about four minutes. Needs `--ctl` |
+| [`machine-at-work.json`](../../tests/game/scenarios/machine-at-work.json) | Passes: a [beater](../design/machines.md) runs dry, unloads and restarts at work, fills up and stands between hoppers. Takes about six minutes |
+| [`machine-and-players.json`](../../tests/game/scenarios/machine-and-players.json) | Passes: players make, place, share and break a beater. Takes about two minutes. Needs `--ctl` and a graphics card |
+| [`second-machine.json`](../../tests/game/scenarios/second-machine.json) | Passes with a package from `python tests/content/second_machine.py FOLDER` only: a machine made of files alone works. Needs `--ctl` and a graphics card |
 | [`bay-by-hand.json`](../../tests/game/scenarios/bay-by-hand.json) | Passes: warning, jam, clearing, two braces for their price, nine cuts |
 | [`bay-by-treadle.json`](../../tests/game/scenarios/bay-by-treadle.json) | Passes: three rows, and a wait for a player's block |
 | [`bay-by-cord.json`](../../tests/game/scenarios/bay-by-cord.json) | Passes: beats from rock, three strips, and a wait for something that hangs |

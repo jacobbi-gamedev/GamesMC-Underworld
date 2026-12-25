@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "underforge:block/beater_side",
+    "north": "underforge:block/beater_front",
+    "south": "underforge:block/beater_side",
+    "east": "underforge:block/beater_side",
+    "west": "underforge:block/beater_side",
+    "up": "underforge:block/beater_top",
+    "down": "underforge:block/beater_bottom"
+  }
+}
