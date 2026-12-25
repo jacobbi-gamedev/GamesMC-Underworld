@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T13:12:31Z",
   "generation": 2,
   "issue": 88,
-  "next_action": "complete the task after PR #92 merges",
-  "nonce": "4b891cf9802046afad4aac90b91142e4",
+  "next_action": "",
+  "nonce": "bace98cbb2f747bab67f5a64bed6c9de",
   "pr": 92,
   "previous_branch": "agent/astra/issue-88-joining-the-underground-world-can-stall",
   "progress": "Work goes on in the worktree",
   "renewed_at": "2026-12-25T09:12:31Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "- Provoked: with chunks slowed by up to 3 s each, the old code did not join in 540 s (3,401 chunks made); with the fix it joined in 14.5 s (88 made). One join per setting\n- Twenty joins of new worlds in a row, two at a time on a busy machine, before main was merged in: all finished, each in 29.0 to 55.5 s including the client's start; the wait itself took 1.4 to 5.4 s\n- Rust fmt, clippy and workspace tests; adapter, content, staging, quests and mods tests; `content.py generate --check`; `check-repo`: pass after merging #28\n- Real game, Windows 11, with #28 merged: `underground-join`, `power-line`, `first-chain`, `underground-start` pass\n- Real game before that merge: `bay-by-hand`, `bay-by-treadle`, `bay-by-cord`, `chain-loses-nothing` pass\n- Single player: one headless join into a copied underground world"
 }
