@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-86-make-the-underground-readable-brighter-r",
+  "claim_id": "7fee2aa79bf648e0bfdbec0bdf2ba956",
+  "claimed_at": "2026-12-25T07:36:08Z",
+  "expires_at": "2026-12-25T11:36:08Z",
+  "generation": 1,
+  "issue": 86,
+  "next_action": "",
+  "nonce": "9079aec721a8433e9baf35a5401269f5",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T07:36:08Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
