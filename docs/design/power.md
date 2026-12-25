@@ -67,9 +67,9 @@ done since the server started.
 ## In the game
 
 [`power-line.json`](../../tests/game/scenarios/power-line.json) checks this on a real server: making, sharing, cutting,
-unloading at rest and at work, a restart, moving a full coil, and a coil of a newer version. An explosion was tried by
-hand and the coil kept its contents. Crowded sites, a save that fails, and random building, breaking, unloading and
-restarting are only covered by the tests of the crate.
+unloading at rest and at work, a restart, moving a full coil, a coil of a newer version, and making the three blocks. By
+hand, a coil kept its contents in an explosion, and three crowded catches made 26 beats each every 20 ticks. A save that
+fails, and random building, breaking, unloading and restarting, are only covered by the tests of the crate.
 
 ## Known limits
 
