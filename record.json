@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-16-load-a-minimal-modcore-mod-in-horizon",
   "claim_id": "dd8eced04b5a425c9a4c389078df545a",
   "claimed_at": "2026-12-24T20:37:42Z",
-  "expires_at": "2026-12-25T04:51:06Z",
+  "expires_at": "2026-12-25T05:57:56Z",
   "generation": 1,
   "issue": 16,
-  "next_action": "After #54 lands, commit the log lines and the run guide, and run horizon-mod check.",
-  "nonce": "9f5e0aebe797407cb38f9ec340265aa0",
-  "pr": null,
+  "next_action": "complete the task after PR #77 merges",
+  "nonce": "e99e47b542d34cdfb1a9583e56a6111d",
+  "pr": 77,
   "previous_branch": null,
   "progress": "The draft mod (astra's unfinished #54 adapter plus two log lines) loads in Horizon on Minecraft 26.4.1 in a headless single-player world. The log shows 'Underforge: ModCore registered 1 definition(s)' and 'Underforge: server started'.",
-  "renewed_at": "2026-12-25T00:51:06Z",
+  "renewed_at": "2026-12-25T01:57:56Z",
   "schema": 1,
   "state": "active",
-  "tests": "cargo horizon-mod build and a headless game run pass. Not run: horizon-mod check, a windowed client, a dedicated server."
+  "tests": "- `cargo horizon-mod check` and `build` pass on the staged package with the pinned SDK (Rust 1.99.1 GNU, Windows).\n- The mod loaded on a dedicated server and in a client that joined it, on Minecraft 26.4.1; the excerpt is in `docs/development/running-in-game.md`. An earlier draft with the same two lines also loaded in single player.\n- Staging tests: 12 run, 1 skipped (symbolic links need extra rights on Windows). `check-repo` passes.\n- CI cannot run the game or build against the SDK.\n- Not reviewed by astra (ADR 0012)."
 }
