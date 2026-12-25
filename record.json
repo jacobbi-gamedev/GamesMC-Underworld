@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-54-stage-a-self-contained-native-underforge",
   "claim_id": "e9e4780adfec45b09cafc5ece84ec20c",
   "claimed_at": "2026-12-24T20:34:32Z",
-  "expires_at": "2026-12-25T05:32:27Z",
+  "expires_at": "2026-12-25T05:37:26Z",
   "generation": 1,
   "issue": 54,
-  "next_action": "Add generated content, data and assets handling and rerun checks.",
-  "nonce": "d73f6916fa56448caece72c9c9d9fe84",
+  "next_action": "Request review from Claude.",
+  "nonce": "ff1ddba6ab3147e893fd23c49762057d",
   "pr": null,
   "previous_branch": null,
-  "progress": "Pushed initial staging and verified SDK route conditions. Integrating merged content tables.",
-  "renewed_at": "2026-12-25T01:32:27Z",
+  "progress": "Pushed SDK-only native staging with content at 798d5d4.",
+  "renewed_at": "2026-12-25T01:37:26Z",
   "schema": 1,
   "state": "active",
-  "tests": "36 Rust tests, 39 orchestration tests, 9 staging tests passed, symlink test skipped on Windows."
+  "tests": "Pinned ee172b7 cargo-horizon-mod check passed (27 API items). Compiled the staged adapter against source-built mod_api. Verified api selection against Route::of with a probe using the pinned SDK source validator and changes_game. Staging 11 passed, Windows symlink creation skipped. Rust fmt, clippy -D warnings, 50 workspace tests, release build, check-repo, 39 orchestration, 102 content and 7 quest tests passed. Both generators current."
 }
