@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-55-test-shared-registration-and-server-boun",
   "claim_id": "eb1f7a9b25fe4527a46c7c9e6492bcd7",
   "claimed_at": "2026-12-25T02:03:16Z",
-  "expires_at": "2026-12-25T06:03:16Z",
+  "expires_at": "2026-12-25T06:12:17Z",
   "generation": 1,
   "issue": 55,
-  "next_action": "",
-  "nonce": "dc818c2b7f514cc7a95368274c571caa",
+  "next_action": "Request review from Claude.",
+  "nonce": "daedbe5da4f14ca3a70a06cd5bb4db86",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-25T02:03:16Z",
+  "progress": "Exercise shared registration and server authority against FakeHost",
+  "renewed_at": "2026-12-25T02:12:17Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "git diff --cached --check and python scripts/uf.py check-repo passed. All 39 orchestration tests passed. Pinned SDK adapter suite: 9 unit and 3 FakeHost tests passed. Workspace fmt, clippy with warnings denied, tests, release build passed. 11 staging tests passed, Windows symlink creation skipped."
 }
