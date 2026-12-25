@@ -16,6 +16,7 @@ FILES = {
     "mods/underforge/src/lib.rs": "src/lib.rs",
     "mods/underforge/src/gather.rs": "src/gather.rs",
     "mods/underforge/src/work.rs": "src/work.rs",
+    "mods/underforge/src/start.rs": "src/start.rs",
     "crates/modcore/src/lib.rs": "src/modcore/mod.rs",
     "crates/modcore/src/id.rs": "src/modcore/id.rs",
     "crates/modcore/src/registry.rs": "src/modcore/registry.rs",
@@ -25,8 +26,11 @@ FILES = {
     "crates/content/src/loader.rs": "src/content/loader.rs",
     "crates/content/src/recipe.rs": "src/content/recipe.rs",
     "crates/content/src/yields.rs": "src/content/yields.rs",
+    "crates/terrain/src/lib.rs": "src/terrain/mod.rs",
 }
 RESOURCES = {"data": {".json"}, "assets": {".json", ".png"}}
+# The one resource outside our namespace: it adds our world type to the game's list.
+WORLD_TYPES = Path("data/minecraft/tags/worldgen/world_preset/normal.json")
 
 # Require the reviewed templates verbatim apart from line endings. This also
 # rejects extra dependency tables, build targets and workspace inheritance
@@ -81,7 +85,7 @@ def _validate(target: str, data: bytes) -> None:
         if re.search(r"\binclude(?:_bytes|_str)?\s*!|\bpath\s*=", text):
             raise ValueError(f"external source paths are not allowed in {target}")
         expected = {
-            "src/lib.rs": ["content", "gather", "modcore", "work"],
+            "src/lib.rs": ["content", "gather", "modcore", "start", "terrain", "work"],
             "src/modcore/mod.rs": ["id", "registry"],
             "src/content/mod.rs": ["definitions", "generated", "loader", "recipe", "yields"],
         }
@@ -101,6 +105,7 @@ def _resources(directory: Path, package: dict[str, bytes]) -> None:
         relative = entry.relative_to(directory.parent)
         if not path.is_relative_to(directory) or (
             len(relative.parts) > 1 and relative.parts[1] != "underforge"
+            and relative not in (WORLD_TYPES, *WORLD_TYPES.parents)
         ):
             raise ValueError(f"resource outside the project namespace: {entry}")
         if (

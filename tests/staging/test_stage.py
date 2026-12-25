@@ -37,7 +37,7 @@ class StageTests(unittest.TestCase):
         (data / "test.json").write_text("{}")
         other = self.base / "second"
         expected = {target: (self.root / source).read_bytes() for source, target in FILES.items()}
-        self.assertEqual(len(expected), 14)
+        self.assertEqual(len(expected), 16)
         for out in (self.out, other):
             stage(self.root, out)
             self.assertEqual(expected, {
@@ -48,7 +48,7 @@ class StageTests(unittest.TestCase):
             stage(self.root, self.out)
         # Exercise the staged module layout independently of the Horizon SDK.
         probe = self.out / "src/probe.rs"
-        probe.write_text('pub mod content; pub mod modcore;\nfn main() { assert!(modcore::Name::new("probe").is_ok()); }\n')
+        probe.write_text('pub mod content; pub mod modcore; pub mod terrain;\nfn main() { assert!(modcore::Name::new("probe").is_ok()); }\n')
         exe = self.base / ("probe.exe" if os.name == "nt" else "probe")
         subprocess.run(["rustc", "--edition=2024", "-Dwarnings", probe, "-o", exe], check=True)
         subprocess.run([exe], check=True)
@@ -77,6 +77,16 @@ class StageTests(unittest.TestCase):
                 path.write_bytes(b"{}")
                 self.reject()
                 path.unlink()
+
+    def test_world_type_tag_is_the_only_vanilla_resource(self):
+        folder = self.root / "mods/underforge/data/minecraft/tags/worldgen/world_preset"
+        folder.mkdir(parents=True)
+        (folder / "normal.json").write_bytes(b"{}")
+        stage(self.root, self.out)
+        self.assertTrue((self.out / "data/minecraft/tags/worldgen/world_preset/normal.json").is_file())
+        shutil.rmtree(self.out)
+        (folder / "extended.json").write_bytes(b"{}")
+        self.reject()
 
     def test_workspace_sources(self):
         stage(ROOT, self.out)

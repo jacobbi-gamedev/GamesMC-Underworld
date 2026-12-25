@@ -89,7 +89,7 @@ files; its log says why. That case was not provoked.
 
 ## The first chain
 
-On a dedicated server on 2026-12-25, besides the two [committed scenarios](game-tests.md#committed-scenarios):
+On a dedicated server on 2026-12-25, in a flat world with `minecraft:stone` as the rock, besides the two [committed scenarios](game-tests.md#committed-scenarios):
 
 | Tried | Result |
 | --- | --- |

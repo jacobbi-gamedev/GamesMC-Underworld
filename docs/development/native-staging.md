@@ -10,12 +10,13 @@ python -m unittest discover -s tests/staging
 python scripts/stage_native.py ../underforge-stage
 ```
 
-[The staging script](../../scripts/stage_native.py) reads fourteen allowlisted source and manifest files.
-It copies the two manifests and the adapter's three files from `mods/underforge`. ModCore's
+[The staging script](../../scripts/stage_native.py) reads sixteen allowlisted source and manifest files.
+It copies the two manifests and the adapter's four files from `mods/underforge`. ModCore's
 `lib.rs` becomes `src/modcore/mod.rs` alongside `id.rs` and `registry.rs`.
 The content crate becomes `src/content/mod.rs` with its definitions, generated
-tables, loader, recipe reader and yield rules. Under `data/underforge/` include JSON, and under `assets/underforge/`
-include JSON and PNG. Preserve their paths and bytes. Use only reviewed project
+tables, loader, recipe reader and yield rules. The terrain crate becomes `src/terrain/mod.rs`. Under `data/underforge/` include JSON, and under `assets/underforge/`
+include JSON and PNG. The only file from another namespace is the `world_preset/normal` tag,
+which adds our world type to the game's list. Preserve their paths and bytes. Use only reviewed project
 resources with [recorded origins](../design/provenance.md).
 All bytes come from the same checkout as the workspace tests. The adapter
 fills the registry from the generated tables at registration, and names and leaves out

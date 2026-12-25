@@ -201,6 +201,38 @@ SPRITES = {"block/reed": REED, "block/heel": HEEL, "block/rough_screen": ROUGH_S
            "item/fibre": FIBRE, "item/grit": GRIT, "item/wedge": WEDGE, "item/nap": NAP}
 
 
+# Rock: for each column how far its slabs are pushed up, the rows of the gaps between slabs, and the colours of a
+# slab's lit upper edge, body and shaded lower edge. The deeper the layer, the tighter the bend and the darker the rock.
+ROCK = {
+    "loose_leaf": ("0000001111112222", (2, 8, 12), "lms"),
+    "bowed_leaf": ("0011223333221100", (4, 12), "lms"),
+    "folded_leaf": ("0123456776543210", (1, 6, 12), "msd"),
+    "folded_band": ("0123456776543210", (1, 6, 12), "msd"),
+    "footing": ("0000000000000000", (0, 8), "msd"),
+}
+
+
+def rock(name: str) -> Canvas:
+    """One face of a rock block. The gaps go round from bottom to top, so that faces join."""
+    canvas = Canvas(16, 16)
+    shifts, gaps, (lit, body, shade) = ROCK[name]
+    for x, shift in enumerate(shifts):
+        for y in range(16):
+            row = (y + int(shift)) % 16
+            above = min((row - gap) % 16 for gap in gaps)
+            below = min((gap - row) % 16 for gap in gaps)
+            colour = "k" if not above else lit if above == 1 else shade if below == 1 else body
+            if name == "folded_band" and 6 < row < 12:  # the pale fold between two dark ones
+                colour = "ltttm"[row - 7]
+            canvas.rect(x, y, 1, 1, colour)
+    if name == "footing":  # two courses held by wedges: the only rock that somebody has worked
+        for x, y in ((3, 1), (11, 9)):
+            canvas.rect(x, y, 1, 7, "k")
+            canvas.rect(x + 1, y, 2, 4, "c")
+            canvas.rect(x + 1, y + 4, 2, 1, "r")
+    return canvas
+
+
 def render() -> dict[str, bytes]:
     light = Canvas(16, 16)
     # Repeated across, so that the dust of a broken light has no holes.
@@ -213,6 +245,7 @@ def render() -> dict[str, bytes]:
         canvas = Canvas(16, 16)
         canvas.sprite(0, 0, sprite)
         drawn[f"{name}.png"] = canvas.png()
+    drawn.update({f"block/{name}.png": rock(name).png() for name in ROCK})
     return drawn
 
 

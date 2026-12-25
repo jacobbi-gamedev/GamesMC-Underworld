@@ -196,6 +196,11 @@ impl Work {
         }
     }
 
+    /// The game builds its list of recipes when it is first asked, which takes a noticeable moment.
+    pub fn prepare(&self, host: &dyn mod_api::Host) {
+        host.recipes_of_type(RECIPES);
+    }
+
     /// The usable recipes of a station, ordered by tier and then by file.
     fn recipes(&self, host: &dyn mod_api::Host, at: At) -> Vec<Recipe> {
         let all = host.recipes_of_type(RECIPES);
@@ -275,13 +280,16 @@ impl Work {
     pub fn use_item(&self, host: &mut dyn ServerHost, event: &mut RightClickItemEvent<'_>) -> Flow {
         let click = event.click;
         let held = click.stack.item();
+        let id = held.id(host);
+        if !self.tables.has_item(&id) {
+            return Flow::Continue;
+        }
         if host
             .item_default_component(held, "minecraft:consumable")
             .is_some()
         {
             return Flow::Continue;
         }
-        let id = held.id(host);
         let recipes = self.recipes(host, At::Hand);
         let mut inputs = recipes.iter().flat_map(|recipe| &recipe.inputs);
         if !inputs.any(|input| input.id == id) {

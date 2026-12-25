@@ -10,7 +10,8 @@ texture exists, or, for V7, what the adapter registers. For a Horizon file it ch
 described here.
 
 At startup the mod puts the ids of all blocks, items, machines, sources and tools into one registry, and names and leaves
-out what it cannot use. [In the game](#in-the-game) says what the files do so far. Other Horizon behaviour below was read
+out what it cannot use. [In the game](#in-the-game) says what the files do so far. Five rock blocks without an item make
+up the [start area](../design/underground-start.md#in-the-game). Other Horizon behaviour below was read
 from source at [the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
 
 ## Where files live
@@ -328,9 +329,10 @@ player cannot break it. Commands and other causes still can, and then its conten
 gives nothing and all rock counts as still; `min_distance`; `cut_bare`; a visible sign on a full source, which only says so
 when used. Screens hang on walls only, because their template is a ladder.
 
-**What the world must provide.** The blocks `underforge:reed` and `underforge:heel` in the start room, and rock with sturdy
-faces in the tag `underforge:rock`, which holds only `minecraft:stone` until #26 adds its own. `cut_bare` is up to that
-rock's hardness: without a required tool, bare hands take 30 ticks for each point, so 400 ticks is about 13.33.
+**What the world must provide.** The blocks `underforge:reed` and `underforge:heel`, which stand in the
+[start room](../design/underground-start.md#in-the-game), and rock with sturdy faces in the tag `underforge:rock`: the four
+leaf and band blocks. Bare hands take `cut_bare` because of that rock's hardness, 4 with a required tool, and not because
+of the rule.
 
 ## Tiers
 

@@ -13,6 +13,7 @@
 | `scripts/content.py`, `tests/content/` | [Content](../api/content-format.md) check and generator, and its tests |
 | `scripts/game_test.py`, `tests/game/` | [Runner for tests in the real game](game-tests.md), its scenarios and its own tests |
 | `scripts/content_art.py` | Draws the textures of our blocks and items |
+| `crates/terrain/` | The [start area](../design/underground-start.md) as a function from seed and position to a block |
 | `crates/networks/` | [Resource graphs, balancing and conservation](../../crates/networks/README.md) |
 | `storage/` | [Storage index and crafting previews](../../storage/README.md) |
 | `crates/quests/` | [Quest definitions, validation and player saves](../../crates/quests/README.md) |

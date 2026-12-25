@@ -4,6 +4,8 @@
 pub mod content;
 pub mod gather;
 pub mod modcore;
+mod start;
+pub mod terrain;
 pub mod work;
 
 use content::{
@@ -12,9 +14,11 @@ use content::{
 };
 use gather::Gather;
 use mod_api::{
-    BreakBlockEvent, Flow, Hooks, HostSide, MenuClickedEvent, MenuClosedEvent,
-    PlayerBreakSpeedEvent, PlayerLoggedOutEvent, Registrar, RegistrationContext,
-    RightClickItemEvent, ServerHost, ServerStartedEvent, ServerTickEvent, ServerTickPhase,
+    BreakBlockEvent, CreateSpawnPositionEvent, EntityPlaceEvent, ExplosionDetonateEvent, Flow,
+    Hooks, HostSide, MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent,
+    PlayerLoggedOutEvent, PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, Registrar,
+    RegistrationContext, RightClickItemEvent, ServerHost, ServerStartedEvent, ServerTickEvent,
+    ServerTickPhase,
 };
 use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
 use std::sync::{Arc, OnceLock};
@@ -31,6 +35,7 @@ struct Underforge {
 #[mod_api::horizon_mod]
 impl Hooks for Underforge {
     fn register(&self, r: &mut dyn Registrar, context: &RegistrationContext) {
+        start::register(r);
         match load(&[("content", Tables::GENERATED)]) {
             Ok((catalog, problems)) => {
                 for problem in problems {
@@ -94,13 +99,6 @@ impl Hooks for Underforge {
         }
     }
 
-    fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
-        match self.chain.get() {
-            Some((gather, _)) => gather.break_block(host, event),
-            None => Flow::Continue,
-        }
-    }
-
     fn player_break_speed(&self, host: HostSide<'_>, event: &mut PlayerBreakSpeedEvent) -> Flow {
         if let Some((gather, _)) = self.chain.get() {
             gather.break_speed(host, event);
@@ -110,6 +108,10 @@ impl Hooks for Underforge {
 
     fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
         eprintln!("Underforge: server started");
+        start::report_world(&*host);
+        if let Some((_, work)) = self.chain.get() {
+            work.prepare(host);
+        }
         // The game reads block and item files itself and drops them all if one is bad.
         let Some(catalog) = self.catalog.get() else {
             return;
@@ -126,6 +128,49 @@ impl Hooks for Underforge {
                 eprintln!("Underforge: {registry} lacks {}", missing.join(", "));
             }
         }
+    }
+
+    fn create_spawn_position(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut CreateSpawnPositionEvent<'_>,
+    ) -> Flow {
+        start::set_world_spawn(host, event)
+    }
+
+    fn player_spawn_location(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerSpawnLocationEvent<'_>,
+    ) {
+        start::place_joining_player(host, event);
+    }
+
+    fn player_respawn_position(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerRespawnPositionEvent<'_>,
+    ) {
+        start::place_respawning_player(host, event);
+    }
+
+    fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
+        match (start::keep_from_breaking(host, event), self.chain.get()) {
+            (Flow::Continue, Some((gather, _))) => gather.break_block(host, event),
+            (flow, _) => flow,
+        }
+    }
+
+    fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {
+        start::keep_from_placing(host, event)
+    }
+
+    fn explosion_detonate(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut ExplosionDetonateEvent<'_>,
+    ) {
+        start::keep_from_exploding(host, event);
     }
 }
 
