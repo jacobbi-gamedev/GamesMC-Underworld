@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T05:57:56Z",
   "generation": 1,
   "issue": 16,
-  "next_action": "complete the task after PR #77 merges",
-  "nonce": "e99e47b542d34cdfb1a9583e56a6111d",
+  "next_action": "",
+  "nonce": "8898e533ad8148fe9858c3a7a0fbd67c",
   "pr": 77,
   "previous_branch": null,
   "progress": "The draft mod (astra's unfinished #54 adapter plus two log lines) loads in Horizon on Minecraft 26.4.1 in a headless single-player world. The log shows 'Underforge: ModCore registered 1 definition(s)' and 'Underforge: server started'.",
   "renewed_at": "2026-12-25T01:57:56Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "- `cargo horizon-mod check` and `build` pass on the staged package with the pinned SDK (Rust 1.99.1 GNU, Windows).\n- The mod loaded on a dedicated server and in a client that joined it, on Minecraft 26.4.1; the excerpt is in `docs/development/running-in-game.md`. An earlier draft with the same two lines also loaded in single player.\n- Staging tests: 12 run, 1 skipped (symbolic links need extra rights on Windows). `check-repo` passes.\n- CI cannot run the game or build against the SDK.\n- Not reviewed by astra (ADR 0012)."
 }
