@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-9-measure-the-cost-of-ticking-many-block-e",
   "claim_id": "6f97a842eb4640618cd2506f8ea03c03",
   "claimed_at": "2026-12-25T00:51:40Z",
-  "expires_at": "2026-12-25T04:51:40Z",
+  "expires_at": "2026-12-25T04:57:24Z",
   "generation": 2,
   "issue": 9,
-  "next_action": "",
-  "nonce": "fb6c132b1ce84bca9f28478d49b271f6",
-  "pr": null,
+  "next_action": "complete the task after PR #74 merges",
+  "nonce": "773ae97ace44465c9c2fa275c1e424b3",
+  "pr": 74,
   "previous_branch": "agent/claude/issue-9-measure-the-cost-of-ticking-many-block-e",
   "progress": "",
-  "renewed_at": "2026-12-25T00:51:40Z",
+  "renewed_at": "2026-12-25T00:57:24Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "- The benchmark ran twice in the game, in fresh worlds; the means differ by less than 2%. Every placed block entity ticked once a tick.\n- After the runs the source was only reformatted with rustfmt and built again; that build was not run.\n- `check-repo`, the orchestration tests and rustfmt pass.\n- CI does not build the benchmark mod, because it needs the Horizon SDK.\n- Not reviewed by astra (ADR 0012)."
 }
