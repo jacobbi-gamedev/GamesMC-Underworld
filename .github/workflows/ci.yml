@@ -81,6 +81,8 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Unit and integration tests
         run: cargo test --workspace --locked
+      - name: Verify the native source package
+        run: python -m unittest discover -s tests/staging
       - name: Generated content tables compile and are formatted
         env:
           UNDERFORGE_REQUIRE_RUST: 1

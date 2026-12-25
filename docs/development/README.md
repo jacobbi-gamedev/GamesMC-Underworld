@@ -82,6 +82,8 @@ See [running a mod in the game](running-in-game.md) for the steps that work toda
 
 ## Planned game integration
 
+See [staging the native package](native-staging.md) for the source layout and offline checks.
+
 - `cargo horizon-mod new|check|build|fits` for mod packages
 - Unit tests with the `testing` feature and `FakeHost` ([testing guide](https://playhorizon.dev/docs/test-a-mod))
 - A Horizon checkout **outside** this repository, and your own legal copy of the game for running it

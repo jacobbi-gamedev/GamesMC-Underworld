@@ -1,0 +1,44 @@
+# Staging the native package
+
+From a clean checkout, pick a **new directory** in a private, existing parent outside
+the repository. Run the following from the root with Python 3.10+ and the workspace
+Rust toolchain. Substitute your own destination for the last argument.
+
+```sh
+cargo test --locked --workspace
+python -m unittest discover -s tests/staging
+python scripts/stage_native.py ../underforge-stage
+```
+
+[The staging script](../../scripts/stage_native.py) reads nine allowlisted source and manifest files.
+It copies the two manifests and the adapter from `mods/underforge`. ModCore's
+`lib.rs` becomes `src/modcore/mod.rs` alongside `id.rs` and `registry.rs`.
+The content crate becomes `src/content/mod.rs` with its definitions and generated
+tables. Under `data/underforge/` include JSON, and under `assets/underforge/`
+include JSON and PNG. Preserve their paths and bytes. Use only reviewed project
+resources with [recorded origins](../design/provenance.md).
+All bytes come from the same checkout as the workspace tests. The adapter
+builds a small registry at registration and refuses invalid definitions.
+There are no gameplay items in this package yet.
+
+Staging never follows dependency paths. It checks both manifests against the
+reviewed templates, rejects links and unexpected files in the source folders,
+and ignores authored `definitions/` outside the Rust module tree. Keep the
+checkout stable during staging. The module checks catch layout mistakes.
+They are not a Rust parser or a substitute for reviewing source code.
+To add a module, update the map, module declarations and tests together.
+Never package the workspace lockfile, generated SDK directory, binaries or game data.
+
+## Checking the build route
+
+Use the [pinned Horizon tools](horizon-toolchain.md) inside a disposable staged copy
+for `cargo horizon-mod check`. It can populate `.horizon/`. Use another fresh
+destination for release inputs. The offline test compiles a probe with the staged
+ModCore module and checks two clean runs for identical files.
+
+For this package alone the [launcher decision](https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/launcher/src/native_mods/prebuilt.rs#L747-L772)
+selects `api`. The only dependency is `horizon-mod-api` at its SDK path, there
+are no Cargo features, and [changes_game](https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-mod-package/src/index/native.rs#L165)
+finds no engine edits or internals. On a new pin verify these conditions again.
+The launcher chooses one route for the entire set of installed mods, so an
+additional mod can change the result. A game load and hook logs belong to #16.
