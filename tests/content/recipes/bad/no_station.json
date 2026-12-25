@@ -1,7 +1,7 @@
 {
   "type": "underforge:work",
   "format": 1,
-  "station": "underforge:bench",
+  "station": "underforge:press",
   "tier": 1,
   "inputs": [
     {

@@ -180,12 +180,12 @@ connects it to the game.
 | Hold "use" on an anchor for 4 s | Builds a brace from 4 fibre and 4 grit |
 | Break a brace | It becomes the anchor again and gives nothing back. When the bay is open, braces and anchors break like other blocks |
 | Break the braced seam | One block at a time, without drops |
-| Hold "use" on a treadle with a cutting shoe for 4 s | Opens the top row that has rock, of the nearest bay within 6 blocks |
+| Hold "use" on a treadle with a cutting shoe for 4 s | Makes the rock loud, and opens the top row that has rock, of the nearest bay within 6 blocks |
 | Touch one brace and then the other with a listening cord | Opens the strip nearest to the first brace, for one beat |
 | Hold the cord against plain rock for 4 s | 3 beats, up to 6 |
 
-The treadle time and the 2 s are starting values without a playtest. A treadle needs somebody to hold "use" and has no
-hum. The cord has only its first ability, Part. The four seconds of holding and the warnings are not saved, so after a
+The treadle time and the 2 s are starting values without a playtest. A treadle needs somebody to hold "use". Each
+full stroke makes the rock [loud](resources.md#in-the-game), also without a bay to cut. The cord has only its first ability, Part. The four seconds of holding and the warnings are not saved, so after a
 restart every player is warned again.
 
 **One step a tick.** Steps wait in one queue with one place for each player. Each is checked again when its turn comes: the

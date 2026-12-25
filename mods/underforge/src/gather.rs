@@ -16,7 +16,8 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-const VERSION: i32 = 1;
+/// Version 1 knew no loud rock.
+const VERSION: i32 = 2;
 /// Blocks that tools with `cut_ticks` cut.
 pub const ROCK: &str = "underforge:rock";
 /// Changed sites counted in one tick. Each reads a few thousand blocks.
@@ -37,6 +38,7 @@ pub struct Gather {
     timed: HashMap<BlockKey, Yield>,
     tools: &'static [Tool],
     clicks: Arc<Clicks>,
+    hums: Arc<Hums>,
     /// Game time, for hooks that cannot ask. All levels share it.
     clock: AtomicU64,
     strokes: Mutex<HashMap<u128, (Place, Stroke)>>,
@@ -137,13 +139,17 @@ pub fn read(data: &Compound) -> Saved {
     };
     match data.get(&"version".into()) {
         None => Saved::New,
-        Some(Tag::Int(VERSION)) => {
+        Some(Tag::Int(version @ (1 | VERSION))) => {
             let store = || {
                 Some(Store {
                     amount: int("amount")?,
                     since: long("since")?,
                     elapsed: long("elapsed")?,
                     mounts: int("mounts")?,
+                    loud_until: match version {
+                        1 => 0,
+                        _ => long("loud_until")?,
+                    },
                 })
             };
             store().map_or(Saved::Unknown, Saved::Known)
@@ -161,6 +167,7 @@ pub fn write(mut data: Compound, store: &Store) -> Compound {
     data.insert("since".into(), long(store.since));
     data.insert("elapsed".into(), long(store.elapsed));
     data.insert("mounts".into(), int(store.mounts));
+    data.insert("loud_until".into(), long(store.loud_until));
     data
 }
 
@@ -176,6 +183,7 @@ impl Gather {
         sources: &'static [Source],
         tools: &'static [Tool],
         clicks: Arc<Clicks>,
+        hums: Arc<Hums>,
     ) -> Result<Arc<Self>, String> {
         let mut strokes = Vec::new();
         let mut timed = HashMap::new();
@@ -184,7 +192,7 @@ impl Gather {
             let found = Yield { source, item };
             match source.work {
                 Work::Stroke => strokes.push(found),
-                // Nothing makes the rock loud yet, so all of it is still.
+                // Two products on one mount come with the close mesh.
                 Work::Timed { .. } if source.hum != Hum::Loud => {
                     timed.insert(r.block_key(source.mount), found);
                 }
@@ -196,6 +204,7 @@ impl Gather {
             timed,
             tools,
             clicks,
+            hums,
             clock: AtomicU64::new(0),
             strokes: Mutex::default(),
             changed: Mutex::default(),
@@ -220,11 +229,20 @@ impl Gather {
         self.clicks.forget(player);
     }
 
+    pub fn server_stopped(&self) {
+        self.hums.clear();
+    }
+
     /// Start of a server tick.
     pub fn tick(&self, host: &mut dyn ServerHost) {
         let level = host.level("minecraft:overworld");
         if let Some(now) = level.and_then(|level| game_time(host, level)) {
             self.clock.store(now, Relaxed);
+        }
+        for (dimension, pos) in self.hums.take_new() {
+            if let Some(level) = host.level(dimension) {
+                self.make_loud(host, level, pos);
+            }
         }
         let places: Vec<_> = {
             let mut changed = lock(&self.changed);
@@ -245,15 +263,16 @@ impl Gather {
         }
     }
 
-    /// The timed sources in a box around `pos`, by the name of their site. `None` where part of
-    /// the box is not loaded, because then the count could be too low.
+    /// The timed sources in a box around `pos`, by the name of their site, and whether all of the
+    /// box is loaded. If not, the count could be too low.
     fn mounts(
         &self,
         host: &dyn mod_api::Host,
         level: LevelRef,
         pos: [i32; 3],
         radius: i32,
-    ) -> Option<HashMap<&'static str, Vec<[i32; 3]>>> {
+    ) -> Option<(HashMap<&'static str, Vec<[i32; 3]>>, bool)> {
+        let mut whole = true;
         let (bottom, height) = level.height(host)?;
         let mut found: HashMap<_, Vec<_>> = HashMap::new();
         let near =
@@ -261,7 +280,10 @@ impl Gather {
         for y in near(1).filter(|y| (bottom..bottom.saturating_add(height)).contains(y)) {
             for x in near(0) {
                 for z in near(2) {
-                    let block = level.block(host, [x, y, z])?;
+                    let Some(block) = level.block(host, [x, y, z]) else {
+                        whole = false;
+                        continue;
+                    };
                     let Some(mount) = self.timed.get(&block) else {
                         continue;
                     };
@@ -271,13 +293,26 @@ impl Gather {
                 }
             }
         }
-        Some(found)
+        Some((found, whole))
+    }
+
+    /// Tells every source that a new hum reaches.
+    fn make_loud(&self, host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
+        let radius = self.rules.hum_radius as i32;
+        let Some((sites, _)) = self.mounts(host, level, pos, radius) else {
+            return;
+        };
+        if let Some(now) = game_time(host, level) {
+            for at in sites.into_values().flatten() {
+                self.resite(host, level, at, now, None);
+            }
+        }
     }
 
     /// Settles every source that shares a site with `pos` and gives it its new speed.
     fn count_around(&self, host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
         let radius = self.rules.site_radius;
-        let Some(sites) = self.mounts(host, level, pos, 2 * radius as i32) else {
+        let Some((sites, true)) = self.mounts(host, level, pos, 2 * radius as i32) else {
             return; // Counted again when somebody uses the source.
         };
         let Some(now) = game_time(host, level) else {
@@ -286,41 +321,35 @@ impl Gather {
         for mounts in sites.into_values() {
             for (at, count) in mounts.iter().zip(share(&mounts, radius)) {
                 if (0..3).all(|axis| at[axis].abs_diff(pos[axis]) <= radius) {
-                    self.resite(host, level, *at, now, count);
+                    self.resite(host, level, *at, now, Some(count));
                 }
             }
         }
     }
 
+    /// Brings a source up to date with its site, if it was counted, and with the hums around it.
     fn resite(
         &self,
         host: &mut dyn ServerHost,
         level: LevelRef,
         pos: [i32; 3],
         now: u64,
-        mounts: u32,
+        mounts: Option<u32>,
     ) {
         let Some((entity, source, data)) = self.at(host, level, pos) else {
             return;
         };
-        let (old, new) = match read(&data) {
+        let loud = self.hums.until(level.dimension_id(), pos, now, &self.rules);
+        let (old, known) = match read(&data) {
             Saved::Unknown => return,
-            Saved::New => (
-                None,
-                Some(Store {
-                    mounts,
-                    ..Store::new(now)
-                }),
-            ),
-            Saved::Known(store) if store.mounts == mounts => return,
-            Saved::Known(store) => (
-                Some(store),
-                store.resite(source.source, &self.rules, now, mounts),
-            ),
+            Saved::New => (Store::new(now), false),
+            Saved::Known(store) => (store, true),
         };
-        if new != old
-            && let Some(new) = new
-        {
+        let mounts = mounts.unwrap_or(old.mounts);
+        if known && old.mounts == mounts && old.loud_until >= loud {
+            return;
+        }
+        if let Some(new) = old.resite(source.source, &self.rules, now, mounts, loud) {
             let _ = entity.replace_data_quiet(host, write(data, &new));
         }
     }
@@ -359,21 +388,24 @@ impl Gather {
         let radius = self.rules.site_radius;
         let mounts = self
             .mounts(host, level, pos, radius as i32)
-            .and_then(|sites| {
+            .filter(|(_, whole)| *whole)
+            .and_then(|(sites, _)| {
                 let Work::Timed { site, .. } = source.source.work else {
                     return None;
                 };
                 Some(sites.get(site)?.len() as u32)
             })
             .unwrap_or(saved.mounts);
-        let store = saved.resite(source.source, &self.rules, now, mounts)?;
+        let loud = self.hums.until(level.dimension_id(), pos, now, &self.rules);
+        let store = saved.resite(source.source, &self.rules, now, mounts, loud)?;
         let Work::Timed { holds, .. } = source.source.work else {
             return None;
         };
         let taken: Result<u32, Option<crate::questbook_server::Error>> =
             host.transaction(|host, tx| {
                 let taken = harvest(host, tx, player, source, store.amount, None).map_err(Some)?;
-                if taken == 0 && matches!(read(&data), Saved::Known(old) if old.mounts == mounts) {
+                let known = |old: Store| old.mounts == mounts && old.loud_until >= loud;
+                if taken == 0 && matches!(read(&data), Saved::Known(old) if known(old)) {
                     return Ok(0); // Nothing to save: the same result can be worked out again.
                 }
                 let left = Store {
@@ -395,7 +427,11 @@ impl Gather {
         };
         let (key, arguments) = if store.amount == 0 {
             let wait = store.wait(source.source, &self.rules)?;
-            ("underforge.source.empty", vec![seconds(wait)])
+            let key = match store.is_loud() {
+                true => "underforge.source.empty_loud",
+                false => "underforge.source.empty",
+            };
+            (key, vec![seconds(wait)])
         } else if taken == 0 {
             ("underforge.source.no_room", vec![])
         } else {
@@ -542,6 +578,48 @@ impl Clicks {
 
     pub fn forget(&self, player: u128) {
         lock(&self.0).remove(&player);
+    }
+}
+
+/// Rock that a treadle made loud, by where the stroke was and when it is still again. Each source
+/// saves the end of its hum. This list only tells sources that are hung later, so a restart may
+/// forget it.
+#[derive(Default)]
+pub struct Hums(Mutex<HumList>);
+
+#[derive(Default)]
+struct HumList {
+    ends: HashMap<Place, u64>,
+    new: Vec<Place>,
+}
+
+impl Hums {
+    /// Another stroke at the same place starts its time again.
+    pub fn stroke(&self, place: Place, now: u64, rules: &Rules) {
+        let mut hums = lock(&self.0);
+        hums.ends.retain(|_, end| *end > now);
+        hums.ends.insert(place, now + u64::from(rules.hum_time));
+        hums.new.push(place);
+    }
+
+    /// The next world has its own time.
+    pub fn clear(&self) {
+        *lock(&self.0) = HumList::default();
+    }
+
+    fn take_new(&self) -> Vec<Place> {
+        std::mem::take(&mut lock(&self.0).new)
+    }
+
+    /// When the rock at `pos` is still again. 0 if it is still now. Hums do not add up.
+    pub fn until(&self, dimension: &str, pos: [i32; 3], now: u64, rules: &Rules) -> u64 {
+        let hums = lock(&self.0);
+        let near = hums.ends.iter().filter(|((level, at), end)| {
+            **end > now
+                && *level == dimension
+                && (0..3).all(|axis| at[axis].abs_diff(pos[axis]) <= rules.hum_radius)
+        });
+        near.map(|(_, end)| *end).max().unwrap_or(0)
     }
 }
 

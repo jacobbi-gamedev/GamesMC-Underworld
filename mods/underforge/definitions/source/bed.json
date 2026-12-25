@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "mount": "underforge:bed",
+  "gives": {
+    "id": "underforge:nap",
+    "count": 1
+  },
+  "work": "timed",
+  "period": 4800,
+  "holds": 8,
+  "site": "bed",
+  "loud_period": {
+    "num": 2,
+    "den": 1
+  }
+}

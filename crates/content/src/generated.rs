@@ -2,7 +2,7 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "bc60821609bab09364235ff0590f753aa1468952e028f7fc8a8b316f384c053a";
+pub static FINGERPRINT: &str = "7755a370901a3b0d3dc710328e5ba153d4b806aaf285a996bc0d343968c8d434";
 
 pub static BLOCKS: &[Block] = &[
     Block {
@@ -11,6 +11,14 @@ pub static BLOCKS: &[Block] = &[
     },
     Block {
         id: "underforge:beater",
+        item: true,
+    },
+    Block {
+        id: "underforge:bed",
+        item: true,
+    },
+    Block {
+        id: "underforge:bench",
         item: true,
     },
     Block {
@@ -136,6 +144,21 @@ pub static MACHINES: &[Machine] = &[
         behaviour: None,
     },
     Machine {
+        id: "underforge:bench",
+        in_room: false,
+        slots: None,
+        energy: None,
+        sides: Sides {
+            front: Side::None,
+            back: Side::None,
+            left: Side::None,
+            right: Side::None,
+            top: Side::None,
+            bottom: Side::None,
+        },
+        behaviour: None,
+    },
+    Machine {
         id: "underforge:heel",
         in_room: true,
         slots: None,
@@ -153,6 +176,24 @@ pub static MACHINES: &[Machine] = &[
 ];
 
 pub static SOURCES: &[Source] = &[
+    Source {
+        id: "underforge:bed",
+        mount: "underforge:bed",
+        place: Place::Face,
+        gives: Stack {
+            id: "underforge:nap",
+            count: 1,
+        },
+        work: Work::Timed {
+            holds: 8,
+            site: "bed",
+        },
+        period: 4800,
+        hum: Hum::Any,
+        loud_period: Fraction { num: 2, den: 1 },
+        min_distance: 0,
+        needs: &[],
+    },
     Source {
         id: "underforge:reed",
         mount: "underforge:reed",

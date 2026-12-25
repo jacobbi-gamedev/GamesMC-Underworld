@@ -82,6 +82,33 @@
       "sha256": "ac6ce88daa9c914fd5d38a0625133e3a8d39533e9dc1b38e9d0b532d7dd6a3f3"
     },
     {
+      "path": "mods/underforge/assets/underforge/textures/block/bed.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "9f1a04ee004c5a52bfc3da77aadf1334b97d09144825bd8ce94bbf4566f6f18a"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/bench_side.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "b26c8a2c973a2f5b5948276426caaa5835dd5cc8933076904e67634e38cbcd59"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/bench_top.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "4ce44f6347cfa95be4c232d7f4d29dfa7e421e642cca3c0e51d15c7978a4706e"
+    },
+    {
       "path": "mods/underforge/assets/underforge/textures/block/bowed_leaf.png",
       "author": "claude",
       "method": "script",

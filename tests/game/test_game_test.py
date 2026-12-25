@@ -141,6 +141,15 @@ class Results(RunnerCase):
         code, output = self.play(path)
         self.assertEqual(code, 0, output)
 
+    def test_data_pack_is_in_the_world_before_the_server_starts(self):
+        (self.base / "pack").mkdir()
+        (self.base / "pack/pack.mcmeta").write_text("{}")
+        path = self.base / "p.json"
+        path.write_text(json.dumps({"name": "p", "properties": {"level-name": "w"}, "data_pack": "pack",
+                                    "steps": [{"expect": r"data packs: w.datapacks.test$", "timeout": 1}]}))
+        code, output = self.play(path)
+        self.assertEqual(code, 0, output)
+
 
 class Failures(RunnerCase):
     def test_server_that_never_gets_ready(self):
@@ -328,7 +337,7 @@ class Setup(RunnerCase):
                     game_test.load_scenario(path)
         for extra in ({"properties": {"server-ip": "0.0.0.0"}}, {"properties": {"online-mode": "true"}},
                       {"properties": {"motd": "a\nserver-ip=0.0.0.0"}}, {"properties": {"A b": "c"}},
-                      {"properties": []}, {"name": ""}, {"other": 1}):
+                      {"properties": []}, {"data_pack": "none"}, {"data_pack": 1}, {"name": ""}, {"other": 1}):
             with self.subTest(extra):
                 path.write_text(json.dumps({"name": "s", "steps": [good], **extra}))
                 with self.assertRaises(game_test.SetupError):
