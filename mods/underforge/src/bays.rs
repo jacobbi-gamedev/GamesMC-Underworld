@@ -873,8 +873,9 @@ impl Bays {
             Some((bay, Ok(_))) if state == Stroking::Done => {
                 self.ask(player.uuid(), bay, Ask::Cut(line, tool), click.pos);
             }
-            // One click is enough to learn why nothing will be cut.
-            Some((bay, Err(stop))) if matches!(state, Stroking::Going(0..4)) => {
+            // One click is enough to learn why nothing will be cut. Somebody who holds on after a cut
+            // is told halfway, between the messages of the strokes.
+            Some((bay, Err(stop))) if matches!(state, Stroking::Going(0..4 | 40..60)) => {
                 self.explain(host, player, bay, stop);
             }
             _ => {}

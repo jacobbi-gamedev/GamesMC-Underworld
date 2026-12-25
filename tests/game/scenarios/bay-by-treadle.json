@@ -52,6 +52,7 @@
     {"name": "the top row is open (0)", "send": "execute if block 9 34 0 minecraft:air", "expect": "Test passed"},
     {"name": "the top row is open (1)", "send": "execute if block 9 34 1 minecraft:air", "expect": "Test passed"},
     {"name": "a player's block in the middle row", "send": "setblock 9 33 1 minecraft:stone", "expect": "Changed"},
+    {"name": "a moment passes, so that this is a new click", "absent": "could not", "timeout": 1},
     {"name": "the treadle again", "control": ["Tester", "interact", "8", "32", "0"]},
     {"name": "it waits and names the block", "control": ["Tester", "messages"], "expect": "\"actionbar\":\"Waiting: Stone is in the way", "timeout": 30},
     {"name": "the block stands", "send": "execute if block 9 33 1 minecraft:stone", "expect": "Test passed"},
