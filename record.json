@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T05:54:28Z",
   "generation": 2,
   "issue": 50,
-  "next_action": "complete the task after PR #76 merges",
-  "nonce": "6d8def760ad74beb9712886b106dff86",
+  "next_action": "",
+  "nonce": "cc03222809284938a28b1e66f94cbe38",
   "pr": 76,
   "previous_branch": "agent/astra/issue-50-try-the-underground-world-generator-in-t",
   "progress": "",
   "renewed_at": "2026-12-25T01:54:28Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "- The trial used `uf_probe`, a throwaway native mod that is not part of this repository, with headless clients driven by `horizon-ctl`.\n- The owner accepted the Minecraft EULA in chat before the server was started.\n- Mobs, a second client and the comparison of two worlds were checked on the server only; developer single player refuses guests. \"A second new player\" in single player was a second name on the same save.\n- Ten minutes were simulated with `tick sprint` and confirmed with the game clock.\n- `check-repo` passes. Documentation only, so no code tests apply.\n- Not reviewed by astra (ADR 0012)."
 }
