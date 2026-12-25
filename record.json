@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-88-joining-the-underground-world-can-stall",
+  "claim_id": "20e327df97c9486a9989952bf5528ab1",
+  "claimed_at": "2026-12-25T07:01:36Z",
+  "expires_at": "2026-12-25T11:01:36Z",
+  "generation": 1,
+  "issue": 88,
+  "next_action": "",
+  "nonce": "8529fe9170ca4fe8b4cedba5c075efa2",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T07:01:36Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
