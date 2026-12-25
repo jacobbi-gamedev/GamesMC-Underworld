@@ -41,8 +41,8 @@ A catch needs a wall, like a screen, but the game does not check that the wall i
 
 The resource design lets industry rely on `bar`, but does not demand it, and asks that a first tier needs no lull. `bar`
 is not in the game yet. So the first line is made from fibre and grit. A catch, a coil and four ties take 42 grit,
-which one rough screen gathers in 42 minutes. A line on its own gives no advantage. **The machines of #31 should need `bar`**, so that power
-does not let players skip the second layer. Once `bar` exists, these recipes can ask for it too.
+which one rough screen gathers in 42 minutes. A line on its own gives no advantage. **The machines of #31 should need
+`bar`**, so that power does not let players skip the second layer. Once `bar` exists, these recipes can ask for it too.
 
 ## How it works
 
