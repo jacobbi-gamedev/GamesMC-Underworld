@@ -10,6 +10,7 @@
     {"name": "a full screen hangs on it", "send": "setblock -2 -60 0 underforge:screen[facing=east]{version:1,amount:16,mounts:1,since:0L,elapsed:0L}", "expect": "Changed the block"},
     {"name": "the player is in the world", "control": ["Tester", "state"], "expect": "\"on_ground\":true", "timeout": 60},
     {"name": "the pack is full", "send": "give Tester minecraft:stone 2304", "expect": "Gave 2304"},
+    {"name": "the player sees it", "control": ["Tester", "inventory"], "expect": "\"minecraft:stone\":2304", "timeout": 60},
     {"name": "the player uses the screen", "control": ["Tester", "interact", "-2", "-60", "0"]},
     {"name": "there is no room", "control": ["Tester", "messages"], "expect": "\"actionbar\":\"No room in your pack"},
     {"name": "the screen keeps everything", "send": "data get block -2 -60 0", "expect": "amount: 16"},
