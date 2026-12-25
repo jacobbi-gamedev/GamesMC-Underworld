@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-30-add-tanks-pipes-and-pumps",
   "claim_id": "3c2bfeed8217436f97612054746af55b",
   "claimed_at": "2026-12-25T07:35:32Z",
-  "expires_at": "2026-12-25T15:46:10Z",
+  "expires_at": "2026-12-25T15:46:39Z",
   "generation": 1,
   "issue": 30,
-  "next_action": "",
-  "nonce": "4cbbc0e439724008ae7995022161493b",
+  "next_action": "Integrate machine changes and retest",
+  "nonce": "d03912cfa4334adfa3b74a34773171a3",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-25T11:46:10Z",
+  "progress": "Added fluid lines, survival tank pickup and verified in a fresh test world",
+  "renewed_at": "2026-12-25T11:46:39Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "60 native, 154 content, 32 game runner passed, staging 12 pass 1 skip. Singleplayer retained 80 dew and 140 brine across restart and moving a tank."
 }
