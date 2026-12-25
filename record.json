@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T10:59:54Z",
   "generation": 1,
   "issue": 33,
-  "next_action": "complete the task after PR #89 merges",
-  "nonce": "7320910307d44f65b273a964723da101",
+  "next_action": "",
+  "nonce": "1dcab70efb76408093c796dc2164943a",
   "pr": 89,
   "previous_branch": null,
   "progress": "Build and verify a playable Underforge source package for draft releases",
   "renewed_at": "2026-12-25T06:59:54Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "check-repo, git diff --cached --check and 39 orchestration tests passed. Mods suite 18 passed and one skipped on Windows. Pinned CLI built and checked underforge.hmod. Verified SHA256SUMS for all three files locally. Rebuilt from a fresh extraction and opened J in a fresh default singleplayer world offscreen. Verified active reed quest 0/3 and one-credit reward."
 }
