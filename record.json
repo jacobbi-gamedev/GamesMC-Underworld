@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-93-add-the-bed-nap-and-the-bench",
   "claim_id": "657023446644459689a3ffcdbfd5a548",
   "claimed_at": "2026-12-25T09:18:42Z",
-  "expires_at": "2026-12-25T15:32:05Z",
+  "expires_at": "2026-12-25T16:29:31Z",
   "generation": 1,
   "issue": 93,
-  "next_action": "Finish and open the pull request",
-  "nonce": "451b2a576aea4c3a807a9523b9e49e34",
-  "pr": null,
+  "next_action": "complete the task after PR #97 merges",
+  "nonce": "67bab86046b446cda242ed95ca61b406",
+  "pr": 97,
   "previous_branch": null,
   "progress": "In work in the worktree",
-  "renewed_at": "2026-12-25T11:32:05Z",
+  "renewed_at": "2026-12-25T12:29:31Z",
   "schema": 1,
   "state": "active",
-  "tests": "See the pull request when it opens"
+  "tests": "On main with #30 and #31 merged in, Windows 11:\n\n- Rust fmt, clippy and 120 workspace tests; 68 adapter tests; content, staging, quests, mods and game runner tests; `content.py generate --check`; progression; `check-repo`: pass\n- Real game: `bed-and-nap` (from an empty inventory to a bed, two naps, one eaten and one teased), `beds-lose-nothing` (shared site, full at eight, loud rock, break, unload, restart), `bench-with-a-recipe`, `machine-and-players`, `fluid-line` and `first-chain` pass\n- `first-chain` failed once before its wait was widened. The server log shows 250 skipped ticks during the wait, and eight of eight measured waits gave exactly the expected grit, so the screen was right and the test too tight\n- Before #30 was merged in: the other scenarios that must pass did"
 }
