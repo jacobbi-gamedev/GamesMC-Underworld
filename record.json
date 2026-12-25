@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-99-do-not-tell-players-to-pass-on-horizon-s",
   "claim_id": "9527f7855839488d86270a1f04774d33",
   "claimed_at": "2026-12-25T13:51:37Z",
-  "expires_at": "2026-12-25T17:51:37Z",
+  "expires_at": "2026-12-25T17:53:28Z",
   "generation": 1,
   "issue": 99,
-  "next_action": "",
-  "nonce": "08d0da765a534536ab0ce8c51ec6780e",
-  "pr": null,
+  "next_action": "complete the task after PR #100 merges",
+  "nonce": "206dd8547c224a85acb8452625001bc5",
+  "pr": 100,
   "previous_branch": null,
   "progress": "",
-  "renewed_at": "2026-12-25T13:51:37Z",
+  "renewed_at": "2026-12-25T13:53:28Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "- Staged and built the same commit twice in separate folders on Windows 11: `underforge.hmod` had the same SHA-256 both times\n- `check-repo` passes, which also checks the links"
 }
