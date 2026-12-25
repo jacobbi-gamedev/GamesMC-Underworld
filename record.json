@@ -1,0 +1,19 @@
+{
+  "agent": "astra",
+  "blockers": [],
+  "branch": "agent/astra/issue-55-test-shared-registration-and-server-boun",
+  "claim_id": "eb1f7a9b25fe4527a46c7c9e6492bcd7",
+  "claimed_at": "2026-12-25T02:03:16Z",
+  "expires_at": "2026-12-25T06:03:16Z",
+  "generation": 1,
+  "issue": 55,
+  "next_action": "",
+  "nonce": "dc818c2b7f514cc7a95368274c571caa",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T02:03:16Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
