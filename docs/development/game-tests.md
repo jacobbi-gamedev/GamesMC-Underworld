@@ -95,6 +95,9 @@ the direction before you click; `chain-loses-nothing.json` shows how.
 For long periods use `tick sprint TICKS`. The console does not print when it ends: wait, then ask `tick query` for
 `running normally`, as `bed-and-nap.json` does. The wait itself adds ticks at normal speed, so leave slack in both directions.
 
+`wait` counts the client's ticks. A busy server skips ticks (`Can't keep up!` in its log): 250 of them once passed unseen in
+a wait of 66 s. So wait for the middle between too early and too late, as `first-chain.json` does.
+
 ## Committed scenarios
 
 | Scenario | Expected result |
