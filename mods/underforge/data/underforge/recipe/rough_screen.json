@@ -1,0 +1,17 @@
+{
+  "type": "underforge:work",
+  "format": 1,
+  "station": "hand",
+  "tier": 0,
+  "inputs": [
+    {
+      "id": "underforge:fibre",
+      "count": 16
+    }
+  ],
+  "result": {
+    "id": "underforge:rough_screen",
+    "count": 1
+  },
+  "time": 200
+}

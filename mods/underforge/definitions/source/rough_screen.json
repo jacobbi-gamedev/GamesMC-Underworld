@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "mount": "underforge:rough_screen",
+  "gives": {
+    "id": "underforge:grit",
+    "count": 1
+  },
+  "work": "timed",
+  "period": 1200,
+  "holds": 8,
+  "site": "screen",
+  "loud_period": {
+    "num": 1,
+    "den": 2
+  }
+}

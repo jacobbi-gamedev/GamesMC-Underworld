@@ -87,6 +87,21 @@ A client prints only the first line, because it runs no server. If no line appea
 beside the game names `mod_underforge.dll`. `lacks` instead of `has` means that the game did not load our block and item
 files; its log says why. That case was not provoked.
 
+## The first chain
+
+On a dedicated server on 2026-12-25, in a flat world with `minecraft:stone` as the rock, besides the two [committed scenarios](game-tests.md#committed-scenarios):
+
+| Tried | Result |
+| --- | --- |
+| Cutting stone with the wedge | 81 ticks; the data says 80 |
+| Two players at one heel | Each made their own from their own fibre, one with a shift-click that made two |
+| Two players using one screen with 16 grit | One got 16, the other none |
+| Restart with 5 grit in a screen that shares its site with two others | The next product came at the right tick, and nothing was lost |
+| Removing the wall behind a screen with 16 grit | The screen and 16 grit dropped |
+
+The look of the blocks, the window and the names was checked in pictures from a drawing client. Not tried: single player,
+explosions, unloading and reloading only a chunk, and the ingredient lines under a picture in the window.
+
 ## Content from data
 
 The block `light` and the item `nap` exist only as files under `mods/underforge/data/` and `assets/`. On that server, with one

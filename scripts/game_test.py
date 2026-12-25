@@ -200,8 +200,8 @@ def load_scenario(path: Path) -> dict:
     online: set[str] = set()
     for number, step in enumerate(data["steps"], 1):
         where = f"step {number}"
-        if not isinstance(step, dict) or set(step) - {"name", "timeout", *ACTIONS}:
-            bad(f"{where}: allowed keys are name, timeout, {', '.join(ACTIONS)}")
+        if not isinstance(step, dict) or set(step) - {"name", "timeout", "draw", *ACTIONS}:
+            bad(f"{where}: allowed keys are name, timeout, draw, {', '.join(ACTIONS)}")
         actions = [a for a in ACTIONS if a in step]
         if len(actions) > 1 and "expect" in actions and actions[1] in ("send", "control"):
             actions.remove("expect")
@@ -216,6 +216,8 @@ def load_scenario(path: Path) -> dict:
         if not isinstance(step["name"], str) or type(step["timeout"]) not in (int, float) or not (
                 0 < step["timeout"] <= 3600):
             bad(f"{where}: name must be text and timeout a number of seconds up to 3600")
+        if "draw" in step and (action != "join" or step["draw"] is not True):
+            bad(f"{where}: draw is true or left out, and only for join")
         if action in ("expect", "absent"):
             pattern(value, f"{where}: {action}")
         elif action == "send":
@@ -356,20 +358,20 @@ class Session:
             if "expect" in step:
                 self.wait_line(step["expect"], timeout, before)
         elif action == "join":
-            self.join(value, timeout, before)
+            self.join(value, timeout, before, step.get("draw", False))
         elif action == "leave":
             self.players.pop(value).kill()
             self.wait_line(rf"\b{value} left the game", timeout, before)
         else:
             self.control(value, step.get("expect"), timeout)
 
-    def join(self, name: str, timeout: float, before: int) -> None:
+    def join(self, name: str, timeout: float, before: int, draw: bool) -> None:
         folder = self.work / f"player-{name}"
         folder.mkdir(exist_ok=True)
         control = self.control_file(name)
         control.unlink(missing_ok=True)  # a file left by an earlier client would stop this one from listening
         self.players[name] = client = self.start(
-            [*game_command(self.args.run), "--headless", "--control-socket", control, "--resources",
+            [*game_command(self.args.run), "--offscreen" if draw else "--headless", "--control-socket", control, "--resources",
              self.args.resources, "--game-dir", folder, "--player-dir", folder, "--server",
              f"127.0.0.1:{self.port}", "--name", name], folder, f"player-{name}.log")
         self.wait_line(rf"\b{name} joined the game", timeout, before, client)

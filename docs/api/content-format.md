@@ -9,12 +9,10 @@ quests, which have their own tool. It cannot check what only the game knows: whe
 texture exists, or, for V7, what the adapter registers. For a Horizon file it checks all field names, but only the values
 described here.
 
-The first block and item, `light` and `nap`, exist only as data and
-[work on a dedicated server](../development/running-in-game.md#content-from-data). At startup the mod puts the ids of all
-blocks, items, machines, sources and tools into one registry, and names and leaves out what it cannot use. Recipes,
-machines, sources and tools have no effect yet. Five rock blocks without an item make up the
-[start area](../design/underground-start.md#in-the-game). Other Horizon behaviour below was read from source at
-[the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
+At startup the mod puts the ids of all blocks, items, machines, sources and tools into one registry, and names and leaves
+out what it cannot use. [In the game](#in-the-game) says what the files do so far. Five rock blocks without an item make
+up the [start area](../design/underground-start.md#in-the-game). Other Horizon behaviour below was read
+from source at [the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
 
 ## Where files live
 
@@ -124,8 +122,8 @@ the two parts of `nap_food`.
 ## Recipe
 
 A Horizon recipe file with our own type. All Underforge recipes use it, including those made in hand: a vanilla
-shapeless recipe holds [1 to 9 single items][nine], and a rough screen takes 16 fibre. So #27 must also provide the
-screen for making things in hand.
+shapeless recipe holds [1 to 9 single items][nine], and a rough screen takes 16 fibre. They are made in
+[our own window](#in-the-game).
 
 `data/underforge/recipe/close_mesh.json`:
 
@@ -307,6 +305,35 @@ All fields are required. Distances are 1–64 blocks, times 1–72000 ticks and 
 [design table](../design/resources.md#fixtures-and-rules). Its other rows live with what they describe: `cut_wedge` in the
 wedge, `loud_screen` and `loud_bed` in the sources, `nap_food` in the item and `light_level` in the block.
 
+## In the game
+
+The first chain works since #27: the reed gives fibre, the heel makes a wedge, the wedge cuts rock, a rough screen on the
+cut face gives grit, and grit makes a light and the better screen. The code reads the tables and names no block or item,
+except the tag below, so a new source, recipe or tool of these kinds needs only data.
+
+| Data | What it does |
+| --- | --- |
+| Source with `stroke` | Hold "use" on the block with an empty hand. A pause of more than 10 ticks starts again |
+| Source with `timed` | Use the block to take what fits in the pack. It never ticks: the server saves the amount, the time it was counted, the unfinished ticks and the size of the site, and works out the rest |
+| Recipe at `"hand"` | Use any of the ingredients, unless it can be eaten. A window shows all hand recipes |
+| Recipe at a machine without `slots` | Use the machine. The window shows its recipes |
+| Tool with `cut_ticks` | In the main hand, cuts any block in the tag `underforge:rock` in that time, whatever its hardness. Effects such as haste still count |
+
+A click in the window starts the work, and a shift-click repeats it. Ingredients stay in the pack until the time is up;
+then they are taken and the result is given together, or neither. Closing the window or walking away loses only the time.
+
+A source drops its contents when it is broken. One saved by a newer version is left as it is: it cannot be used, and a
+player cannot break it. Commands and other causes still can, and then its contents are lost, with a line in the log.
+
+**Not done yet.** Machines with `slots`, `energy` or `sides`; the `anchor`; loud rock, so a source with `"hum": "loud"`
+gives nothing and all rock counts as still; `min_distance`; `cut_bare`; a visible sign on a full source, which only says so
+when used. Screens hang on walls only, because their template is a ladder.
+
+**What the world must provide.** The blocks `underforge:reed` and `underforge:heel`, which stand in the
+[start room](../design/underground-start.md#in-the-game), and rock with sturdy faces in the tag `underforge:rock`: the four
+leaf and band blocks. Bare hands take `cut_bare` because of that rock's hardness, 4 with a required tool, and not because
+of the rule.
+
 ## Tiers
 
 Only recipes state a tier. The rest follows: an item has the lowest tier of its recipes and sources; a source has the
@@ -331,7 +358,8 @@ highest tier among its mount and `needs`; fixtures of the start room have tier 0
 
 ## Validation rules
 
-`tests/content` has at least one passing and one failing test for each rule. "CI" is the check on the repository. "Game" is what can
+`tests/content` has at least one passing and one failing test for each rule. The files in `tests/content/recipes/` go through
+both the Python check and the game's reader, which must agree. "CI" is the check on the repository. "Game" is what can
 still happen at run time, for example through a server's data pack.
 
 | Rule | Error when | CI | Game |

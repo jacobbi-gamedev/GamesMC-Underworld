@@ -1,0 +1,15 @@
+{
+  "type": "underforge:work",
+  "format": 1,
+  "station": "underforge:heel",
+  "tier": 1,
+  "inputs": [
+    {
+      "id": "underforge:grit"
+    }
+  ],
+  "result": {
+    "id": "underforge:wedge"
+  },
+  "time": 80
+}

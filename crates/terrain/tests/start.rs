@@ -150,6 +150,8 @@ fn a_player_lands_on_permanent_floor_with_room_to_stand() {
         }
     }
     assert_eq!(terrain.cell(LANDING), Cell::Air);
+    assert_eq!(terrain.cell(REED), Cell::Reed);
+    assert_eq!(terrain.cell(HEEL), Cell::Heel);
     assert!(LIGHTS.into_iter().chain([REED, HEEL]).all(is_protected));
     assert!(!is_protected([2, 31, 0]) && !is_protected([0, 36, 0]) && !is_protected([2, 32, 2]));
 }

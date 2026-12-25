@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "hardness": -1,
+    "explosion_resistance": 3600000,
+    "requires_tool": false
+  },
+  "item": false
+}

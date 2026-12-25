@@ -73,6 +73,15 @@
       "sha256": "596477fae29641c941965d4519b00ddf29f19703dfbb4bac7cd0a16a056f7370"
     },
     {
+      "path": "mods/underforge/assets/underforge/textures/block/heel.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "91c5728a3e35c79807aaaa6af5ab0d50757e61bceafeadbddd6e60c24004bf52"
+    },
+    {
       "path": "mods/underforge/assets/underforge/textures/block/light.png",
       "author": "claude",
       "method": "script",
@@ -91,6 +100,51 @@
       "sha256": "c760143fe22b100c8e8cfd4319b39b27435e92d07f0fa267530a25bc05518ea1"
     },
     {
+      "path": "mods/underforge/assets/underforge/textures/block/reed.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "45805fa0258dfe1ad2b90397d38019c8b7290e0cc06f1eafdbeb29a1399b32bd"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/rough_screen.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "f35229eaa4f720fbdd81d78548574a24dfa1d2af39cfac5700f43bb8050a30bf"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/screen.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "b2f913ea0c89ec463304b357592dc9b433da8a6592dc0869644425ad172cd442"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/item/fibre.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "926866ec7868cdc817210beb8ca0eef870352f4eaf6427dabbaa4244a57f29cf"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/item/grit.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "2f9505bb8e3fedd0da27c475827fcb647a4d8db1b5bcf0ee2c93205c1b54eebf"
+    },
+    {
       "path": "mods/underforge/assets/underforge/textures/item/nap.png",
       "author": "claude",
       "method": "script",
@@ -98,6 +152,15 @@
       "licence": "pending",
       "date": "2026-12-25",
       "sha256": "d8c1a18088c763ab44a45ff27d17f7cd9e159f735e305022ec8205f316be06cb"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/item/wedge.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "b074afc6c6ac86778605f8bbb001f917f83c2f73ab92437e2081e7d7915bbc96"
     }
   ]
 }
