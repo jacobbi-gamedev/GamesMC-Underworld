@@ -4,16 +4,16 @@
   "branch": "agent/astra/issue-54-stage-a-self-contained-native-underforge",
   "claim_id": "e9e4780adfec45b09cafc5ece84ec20c",
   "claimed_at": "2026-12-24T20:34:32Z",
-  "expires_at": "2026-12-25T05:31:24Z",
+  "expires_at": "2026-12-25T05:32:27Z",
   "generation": 1,
   "issue": 54,
-  "next_action": "",
-  "nonce": "1ab2297d1ec641be8f26cf84b3d7c329",
+  "next_action": "Add generated content, data and assets handling and rerun checks.",
+  "nonce": "d73f6916fa56448caece72c9c9d9fe84",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-25T01:31:24Z",
+  "progress": "Pushed initial staging and verified SDK route conditions. Integrating merged content tables.",
+  "renewed_at": "2026-12-25T01:32:27Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "36 Rust tests, 39 orchestration tests, 9 staging tests passed, symlink test skipped on Windows."
 }
