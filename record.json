@@ -1,0 +1,19 @@
+{
+  "agent": "claude",
+  "blockers": [],
+  "branch": "agent/claude/issue-22-implement-the-content-loader-with-valida",
+  "claim_id": "d6a253d807104ae1a5909717413e93ce",
+  "claimed_at": "2026-12-25T02:01:22Z",
+  "expires_at": "2026-12-25T06:01:22Z",
+  "generation": 1,
+  "issue": 22,
+  "next_action": "",
+  "nonce": "0726a71db91b4fb08393e232e789abdd",
+  "pr": null,
+  "previous_branch": null,
+  "progress": "",
+  "renewed_at": "2026-12-25T02:01:22Z",
+  "schema": 1,
+  "state": "active",
+  "tests": ""
+}
