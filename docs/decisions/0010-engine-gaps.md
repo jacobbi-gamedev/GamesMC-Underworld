@@ -31,8 +31,8 @@ Issue numbers identify the work that implements or verifies the choice.
 
 ### Underground world constraints
 
-Keep [ADR 0008](0008-underground-world-generation.md) provisional until #50.
-The following choices apply to its trial and to #26 if the preset succeeds.
+[ADR 0008](0008-underground-world-generation.md) was confirmed by the trial in #50.
+The following choices apply to #26.
 
 | Constraint | Choice | Ongoing cost and check |
 | --- | --- | --- |

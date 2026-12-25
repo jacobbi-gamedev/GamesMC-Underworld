@@ -93,8 +93,8 @@ items, so repeating it cannot farm a bonus.
 
 ## World and server constraints
 
-Follow [ADR 0008](../decisions/0008-underground-world-generation.md), still
-proposed pending [#50](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/50).
+Follow [ADR 0008](../decisions/0008-underground-world-generation.md), confirmed
+in the game by [#50](https://github.com/jacobbi-gamedev/GamesMC-Underworld/issues/50).
 Use the pack preset's ceiling Overworld and native generator without vanilla
 stages. Derive rock, lights, fixtures and band positions from the seed and world
 coordinates in an engine-independent function. Generate the same blocks across

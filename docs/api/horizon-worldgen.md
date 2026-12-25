@@ -4,8 +4,8 @@ What Horizon mods can do for world generation, examined on 2026-12-24 at the
 [pinned revision](../development/horizon-toolchain.md) `ee172b7b26ebc080a62d0914363e5e3c4de68c84`.
 [ADR 0008](../decisions/0008-underground-world-generation.md) says what we do with it.
 
-> **Nothing here has been run in the game.** The answers come from reading Horizon's source. See
-> [How sure we are](#how-sure-we-are).
+> Most answers come from reading Horizon's source. Our own case, an underground Overworld from a native generator, also
+> [ran in the game](#trial-in-the-game) on 2026-12-25. See [How sure we are](#how-sure-we-are).
 
 ## Answers
 
@@ -54,7 +54,8 @@ Setting the world spawn does not by itself decide where a new player stands. The
 
 So a start room below y=64, under solid rock, should work with a ceiling and a position set in the
 [`create_spawn_position`][spawn-hook] hook. That hook runs before any chunk is tested, so the position must follow from
-the generator's rules. Once players dig near y=64 close to the spawn, the search may choose those spaces instead.
+the generator's rules. Once players dig near y=64 close to the spawn, the search does choose those spaces instead
+([seen in the trial](#trial-in-the-game)).
 Separate hooks can change the position of each [join][join] and [respawn][respawn].
 
 ### Editing many blocks
@@ -84,9 +85,47 @@ mod's dimensions [only in single player][e2e], so a native generator on a dedica
 | --- | --- |
 | Read in source | Everything above, except where it says "the docs say". The native and WASM server installation steps, and that native and WASM packages can carry content files, also come from the docs |
 | Compiled | A small native mod, `uf_probe`, with its own chunk generator, a world preset with a ceiling dimension type, spawn hooks, an `edit_blocks` command and a ticking block entity. It built into a DLL on Windows against the published SDK for this revision, with Rust 1.99.1 GNU. Its 7 tests passed; they cover only its geometry functions |
-| Not tested | Any behaviour in a game or on a server. This includes loading the mod, its preset and dimension type, spawning, lighting, saving, the speed of large edits, how a ceiling world looks, and every WASM and content-mod answer |
+| Run in the game | The mod above, on a dedicated server and in single player: see below |
+| Not tested | Every WASM and content-mod answer, run-time levels, structures, how a ceiling world looks, Linux, and what is listed at the end of the trial |
 
-The trial needs the owner's own Minecraft 26.4.1 files. [#50](https://github.com/jacobbi-gamedev/gamesmc-underworld/issues/50) tracks it.
+## Trial in the game
+
+[#50](https://github.com/jacobbi-gamedev/gamesmc-underworld/issues/50), on 2026-12-25: `uf_probe` with the SDK's prebuilt
+game for the pinned revision, Minecraft 26.4.1, Windows 11, Core i7-10750H. The server ran in offline mode on the same
+machine. The clients had no window, except that the menu test used a hidden one.
+
+| Check | Dedicated server | Single player |
+| --- | --- | --- |
+| Choosing the preset | `level-type=uf_probe\:deep` works | Listed under World Type. After "Create New World" the game asks a Yes/No question first, because the settings count as experimental |
+| First player, second new player, respawn after `kill` | All at 7.5, 1, 7.5, in the start room. The rescue hooks never had to act | The same. The second new player opened the same save under another name |
+| Room and edits after a restart | Kept | Kept |
+| A second client sees an edit without reconnecting | Yes, for `edit_blocks` on four chunks, both ways, and for a single block write | Not tested; developer single player refuses guests |
+| Far chunks | Solid stone at 1000, -30 and 70, 1000 | Solid stone where checked |
+| Same seed, second world | Three boxes of 4,096 blocks were identical (floor, middle, roof) | Not compared |
+| Mobs in the lit room | None in 12,295 ticks with the player inside, and none there after 12,206 more with the player about 40 blocks away | Not tested |
+| Mobs in dark rooms | 88 within 424 ticks of opening 64 dark rooms, among them zombies, skeletons and creepers | Not tested |
+| Normal world with the mod installed | Grass and normal spawn; `/uf_probe room` refuses | Default world type starts on the surface |
+
+`edit_blocks` changed exactly the expected number of blocks each time; repeating an edit reported 0. Times on the server:
+
+| Chunks | Blocks | `edit_blocks`, two edits | Loading the chunks first |
+| ---: | ---: | --- | --- |
+| 1 | 2,048 | 0.61 ms, 0.06 ms | 56 ms, 0.4 ms |
+| 4 | 8,192 | 0.12 ms, 0.14 ms | 47 ms, 83 ms |
+| 16 | 32,768 | 0.43 ms, 0.61 ms | 169 ms, 334 ms |
+| 64 | 131,072 | 1.88 ms, 1.85 ms | 51 ms, 49 ms |
+
+These times exclude lighting, sending and saving. **Loading or generating chunks is the expensive part**, not the edit.
+
+**One failure.** The ceiling alone does not keep respawns in the room once players dig above it:
+
+- With a 5 x 3 x 5 hole at y=64 to 66 above the room, respawn went to 7.5, 64, 7.5: into the hole.
+- With the shaft opened down to the room's roof, respawn went to 8.5, 7, 5.5: on top of the room.
+
+So our mod must set the position itself in the join and respawn hooks when a player has no spawn point of their own.
+
+**Not tested:** more than two players, a mistyped `level-type`, long play,
+a windowed game and Linux. Ten minutes were simulated with `tick sprint`.
 
 [dim-api]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-mod-vocab/src/parts/dimensions.rs#L62
 [gen-api]: https://github.com/horizon-rust/horizon/blob/ee172b7b26ebc080a62d0914363e5e3c4de68c84/crates/horizon-mod-vocab/src/parts/dimensions.rs#L73
