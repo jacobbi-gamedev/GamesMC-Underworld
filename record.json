@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-31-build-the-machine-framework",
   "claim_id": "01ad572eb74a4130bbcfea4b6b5cac3c",
   "claimed_at": "2026-12-25T07:35:01Z",
-  "expires_at": "2026-12-25T13:16:27Z",
+  "expires_at": "2026-12-25T14:43:12Z",
   "generation": 1,
   "issue": 31,
-  "next_action": "Finish, merge main and open the pull request",
-  "nonce": "16c1817e83c649c1b6f1670d562f2e05",
-  "pr": null,
+  "next_action": "complete the task after PR #95 merges",
+  "nonce": "f3344b75d3654020848b1f1b1c0fe392",
+  "pr": 95,
   "previous_branch": null,
   "progress": "Machine framework in work in the worktree",
-  "renewed_at": "2026-12-25T09:16:27Z",
+  "renewed_at": "2026-12-25T10:43:12Z",
   "schema": 1,
   "state": "active",
-  "tests": "See the pull request when it opens"
+  "tests": "- Real game, Windows 11, on a package identical to this code: all 14 scenarios that must pass do, and `deliberate-failure` fails as intended\n- `machine-at-work`: chunks unloaded and server restarted in the middle of the work; exactly six lights for exactly 2400 beats; running dry, a full output, hoppers, sides, data of a newer version\n- `machine-and-players`: making and placing a beater, two players who click the same product, breaking a machine at work\n- `second-machine`: a machine made of files alone\n- Rust fmt, clippy and workspace tests; adapter, content, staging, quests, mods and game runner tests; `content.py generate --check`; progression; `check-repo`: pass. Two symlink tests are skipped on this Windows computer"
 }
