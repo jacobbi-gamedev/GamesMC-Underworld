@@ -99,9 +99,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  mods:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests/mods
+      - uses: ./.github/actions/horizon
+      - run: python3 scripts/check_mods.py check
+
   ci-ok:
     if: always()
-    needs: [consistency, orchestration, content, rust]
+    needs: [consistency, orchestration, content, rust, mods]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
