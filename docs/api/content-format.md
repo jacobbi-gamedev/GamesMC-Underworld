@@ -9,10 +9,11 @@ quests, which have their own tool. It cannot check what only the game knows: whe
 texture exists, or, for V7, what the adapter registers. For a Horizon file it checks all field names, but only the values
 described here.
 
-One block and one item ship so far, `light` and `nap`. Both exist only as data and
+The first block and item, `light` and `nap`, exist only as data and
 [work on a dedicated server](../development/running-in-game.md#content-from-data). At startup the mod puts the ids of all
 blocks, items, machines, sources and tools into one registry, and names and leaves out what it cannot use. Recipes,
-machines, sources and tools have no effect yet. Other Horizon behaviour below was read from source at
+machines, sources and tools have no effect yet. Five rock blocks without an item make up the
+[start area](../design/underground-start.md#in-the-game). Other Horizon behaviour below was read from source at
 [the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
 
 ## Where files live

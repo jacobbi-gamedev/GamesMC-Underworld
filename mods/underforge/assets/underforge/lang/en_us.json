@@ -1,5 +1,11 @@
 {
+  "block.underforge.bowed_leaf": "Bowed Leaf",
+  "block.underforge.folded_band": "Folded Band",
+  "block.underforge.folded_leaf": "Folded Leaf",
+  "block.underforge.footing": "Footing",
   "block.underforge.light": "Light",
+  "block.underforge.loose_leaf": "Loose Leaf",
+  "generator.underforge.underground": "Underforge",
   "item.underforge.nap": "Nap",
   "underforge.warn.skipped": "Content skipped: %s"
 }

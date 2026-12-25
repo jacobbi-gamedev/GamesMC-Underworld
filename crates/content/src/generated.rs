@@ -2,12 +2,34 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "df090fc3ecf7c0a123acccd6c45d20054acf560d13ce372f2bc12803036ef660";
+pub static FINGERPRINT: &str = "2e8c97b0440e85ac4fdf386785b25defb054f90ae7090998736f57ac494538a0";
 
-pub static BLOCKS: &[Block] = &[Block {
-    id: "underforge:light",
-    item: true,
-}];
+pub static BLOCKS: &[Block] = &[
+    Block {
+        id: "underforge:bowed_leaf",
+        item: false,
+    },
+    Block {
+        id: "underforge:folded_band",
+        item: false,
+    },
+    Block {
+        id: "underforge:folded_leaf",
+        item: false,
+    },
+    Block {
+        id: "underforge:footing",
+        item: false,
+    },
+    Block {
+        id: "underforge:light",
+        item: true,
+    },
+    Block {
+        id: "underforge:loose_leaf",
+        item: false,
+    },
+];
 
 /// Items with a file of their own. A block's item is in `BLOCKS`.
 pub static ITEMS: &[&str] = &["underforge:nap"];
