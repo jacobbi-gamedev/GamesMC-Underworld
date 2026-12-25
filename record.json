@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T11:29:29Z",
   "generation": 1,
   "issue": 28,
-  "next_action": "complete the task after PR #90 merges",
-  "nonce": "6c0b7bd380e44b488c1bc2a4ae2b6ede",
+  "next_action": "",
+  "nonce": "b518272961724323a2134e55f92cd487",
   "pr": 90,
   "previous_branch": null,
   "progress": "Merged main with #24; fixed the coil placement step; looking into a lost action bar message in chain-loses-nothing",
   "renewed_at": "2026-12-25T07:29:29Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "On the merge with the questbook (#24), Windows:\n\n- `cargo test --workspace`, clippy, fmt, adapter tests, `tests/content`, `quests`, `staging`, `mods` (1 skipped in each of the last two), `tests/game`, orchestration, `content.py generate --check`, `progression.py`, `check-repo`: pass.\n- Real server and clients: all committed scenarios pass. `power-line` covers 8 chunk borders, unloading, a cut line, a restart, a Nether line, and moving a full coil.\n- `chain-loses-nothing` had lost a message now and then. In both reproduced cases (2 of 9 runs) the player had been turned back by a pending teleport. After the fix it passed 6 of 6 under the same load.\n\nBy the author, on an earlier build: `horizon-mod check`, TNT on a coil, three crowded catches.\n\nThe game scenarios ran before the last merge (#33) and the last runner fix; neither changes a file of the mod. The Python tests were repeated after both, except orchestration."
 }
