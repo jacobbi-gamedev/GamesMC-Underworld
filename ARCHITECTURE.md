@@ -10,7 +10,7 @@ playable mod or engine patch.
 | Part | Purpose |
 | --- | --- |
 | `crates/modcore/` | Validated identifiers and the registry that freezes feature declarations into one catalog |
-| `crates/content/` | Static tables of machines, sources, tools, power blocks and world rules, generated from [content files](docs/api/content-format.md), and the list of everything they define for the registry |
+| `crates/content/` | Static tables of machines, sources, tools, power blocks and world rules, generated from [content files](docs/api/content-format.md), the list of everything they define for the registry, the recipe reader and the arithmetic of sources |
 | [Resource networks](crates/networks/README.md) | Connected components and conservative distribution of one resource per graph, and the networks of blocks in a level behind the [power line](docs/design/power.md) |
 | `crates/terrain/` | The start area: a pure function from seed and position to a block |
 | `storage/` | Engine-independent stock index and recipe previews ([design](docs/design/storage.md)) |

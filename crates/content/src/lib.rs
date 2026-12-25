@@ -11,3 +11,5 @@
 pub mod definitions;
 pub mod generated;
 pub mod loader;
+pub mod recipe;
+pub mod yields;

@@ -13,7 +13,7 @@ pub const ROOM_MAX: Pos = [4, 35, 4];
 pub const LANDING: Pos = [0, 32, 0];
 /// Lights in the ceiling. Four, because light 12 from a single one would leave the corners dark.
 pub const LIGHTS: [Pos; 4] = [[-2, 36, -2], [2, 36, -2], [-2, 36, 2], [2, 36, 2]];
-/// Places of the reed and the heel in the north wall. Until those blocks exist they are [`Cell::Footing`].
+/// Places of the reed and the heel in the north wall.
 pub const REED: Pos = [-3, 33, -5];
 pub const HEEL: Pos = [-2, 33, -5];
 
@@ -26,8 +26,11 @@ const POCKET_RISE: i32 = 1;
 pub enum Cell {
     Air,
     Light,
-    /// Permanent: the landing, the room's fixtures, and the bottom and top of the world.
+    /// Permanent: the landing, and the bottom and top of the world.
     Footing,
+    /// The room's fixtures: where fibre comes from, and where it is pressed into a wedge.
+    Reed,
+    Heel,
     LooseLeaf,
     BowedLeaf,
     FoldedLeaf,
@@ -54,8 +57,13 @@ impl Terrain {
     }
 
     pub fn cell(&self, pos: Pos) -> Cell {
-        if pos[1] <= self.bottom || pos[1] >= self.top || is_footing(pos) {
+        if pos[1] <= self.bottom || pos[1] >= self.top || is_landing(pos) {
             return Cell::Footing;
+        }
+        match pos {
+            REED => return Cell::Reed,
+            HEEL => return Cell::Heel,
+            _ => {}
         }
         if LIGHTS.contains(&pos) {
             return Cell::Light;
@@ -96,12 +104,11 @@ pub fn pockets(seed: i64) -> [Pos; 4] {
 pub fn is_protected(pos: Pos) -> bool {
     let above_landing =
         pos[0].abs() <= 1 && pos[2].abs() <= 1 && (ROOM_MIN[1]..=ROOM_MAX[1]).contains(&pos[1]);
-    is_footing(pos) || above_landing || LIGHTS.contains(&pos)
+    is_landing(pos) || above_landing || LIGHTS.contains(&pos) || [REED, HEEL].contains(&pos)
 }
 
-fn is_footing([x, y, z]: Pos) -> bool {
-    let landing = y == LANDING[1] - 1 && x.abs() <= 1 && z.abs() <= 1;
-    landing || [REED, HEEL].contains(&[x, y, z])
+fn is_landing([x, y, z]: Pos) -> bool {
+    y == LANDING[1] - 1 && x.abs() <= 1 && z.abs() <= 1
 }
 
 fn in_pocket(middle: Pos, pos: Pos) -> bool {

@@ -1,0 +1,17 @@
+{
+  "type": "underforge:work",
+  "format": 1,
+  "station": "underforge:heel",
+  "tier": 0,
+  "inputs": [
+    {
+      "id": "underforge:fibre",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "underforge:wedge",
+    "count": 1
+  },
+  "time": 80
+}

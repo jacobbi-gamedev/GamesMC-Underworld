@@ -14,8 +14,9 @@ FILES = {
     "mods/underforge/Cargo.toml": "Cargo.toml",
     "mods/underforge/horizon-mod.toml": "horizon-mod.toml",
     "mods/underforge/src/lib.rs": "src/lib.rs",
-    "mods/underforge/src/start.rs": "src/start.rs",
     "mods/underforge/src/gather.rs": "src/gather.rs",
+    "mods/underforge/src/work.rs": "src/work.rs",
+    "mods/underforge/src/start.rs": "src/start.rs",
     "mods/underforge/src/power.rs": "src/power.rs",
     "crates/modcore/src/lib.rs": "src/modcore/mod.rs",
     "crates/modcore/src/id.rs": "src/modcore/id.rs",
@@ -24,6 +25,8 @@ FILES = {
     "crates/content/src/definitions.rs": "src/content/definitions.rs",
     "crates/content/src/generated.rs": "src/content/generated.rs",
     "crates/content/src/loader.rs": "src/content/loader.rs",
+    "crates/content/src/recipe.rs": "src/content/recipe.rs",
+    "crates/content/src/yields.rs": "src/content/yields.rs",
     "crates/networks/src/lib.rs": "src/networks/mod.rs",
     "crates/networks/src/grid.rs": "src/networks/grid.rs",
     "crates/terrain/src/lib.rs": "src/terrain/mod.rs",
@@ -85,10 +88,10 @@ def _validate(target: str, data: bytes) -> None:
         if re.search(r"\binclude(?:_bytes|_str)?\s*!|\bpath\s*=", text):
             raise ValueError(f"external source paths are not allowed in {target}")
         expected = {
-            "src/lib.rs": ["content", "gather", "modcore", "networks", "power", "start", "terrain"],
+            "src/lib.rs": ["content", "gather", "modcore", "networks", "power", "start", "terrain", "work"],
             "src/modcore/mod.rs": ["id", "registry"],
             "src/networks/mod.rs": ["grid"],
-            "src/content/mod.rs": ["definitions", "generated", "loader"],
+            "src/content/mod.rs": ["definitions", "generated", "loader", "recipe", "yields"],
         }
         modules = re.findall(r"\bmod\s+(\w+)\s*;", text)
         if sorted(modules) != expected.get(target, []):

@@ -50,7 +50,8 @@ knows nothing about the game. `mods/underforge/src/power.rs` tells it what chang
 
 - **The blocks are the truth.** Only a coil saves anything: a version and its amount. Lines are worked out again from the
   blocks after every load, so a saved copy can never disagree with the world.
-- **Only loaded blocks count.** A chunk that unloads takes its coils out of the line with what they hold. The rest goes
+- **Only loaded blocks count.** The game keeps chunks in memory for a few chunks around a loaded one, and a line
+  works through those too. A chunk that leaves memory takes its coils out of the line with what they hold. The rest goes
   on. When the chunk returns, the line joins and shares again.
 - **Work only on change.** A line shares once when something in it changes. Only a line with a catch and with room is
   visited again, every 20 ticks. A full line, or one without a catch, costs nothing.
@@ -72,5 +73,5 @@ explosions. The pure tests cover crowding, and random building, breaking, unload
 - After a crash, chunks can be as old as their last save, each on its own. A line across chunks can then have gained or
   lost what moved between two saves. A normal stop saves everything. The base game's containers behave the same.
 - `/setblock ... destroy` gives a coil without its contents, because the game does not ask for them there.
-- Changing a coil's data by command does not wake a line that rests.
+- Changing a coil's data by command, or replacing a coil by another with `/setblock`, does not wake a line that rests.
 - The item does not show how full it is.

@@ -179,7 +179,7 @@ class Failures(RunnerCase):
 class Players(RunnerCase):
     def test_two_players_and_a_return(self):
         # Coming back finds the control file of the first visit, which the runner must remove.
-        code, output = self.play([{"join": "First"}, {"join": "Second"},
+        code, output = self.play([{"join": "First"}, {"join": "Second", "draw": True},
                                   {"send": "list", "expect": "There are 2 of"}, {"leave": "First"},
                                   {"send": "list", "expect": "There are 1 of .*: Second$"}, {"join": "First"}])
         self.assertEqual(code, 0, output)
@@ -309,7 +309,7 @@ class Setup(RunnerCase):
         for steps in ([], ["list"], [{}], [{"name": "x"}], [{"expect": ""}], [{"expect": "("}], [{"expect": ".*"}],
                       [{"expect": "a", "absent": "b"}], [{"send": "a", "join": "Tester"}], [{"send": "a\nb"}],
                       [{"send": 1}], [{**good, "timeout": 0}], [{**good, "timeout": "5"}], [{**good, "timeout": True}],
-                      [{**good, "name": 1}], [{"join": "a b"}], [{"join": "Tester"}] * 2, [{"leave": "Tester"}],
+                      [{**good, "name": 1}], [{**good, "draw": True}], [{"join": "Tester", "draw": 1}], [{"join": "a b"}], [{"join": "Tester"}] * 2, [{"leave": "Tester"}],
                       [{"join": "Tester", "expect": "a"}], [{"control": ["Tester", "status"]}],
                       [{"restart": 1}],
                       [{"join": "Tester"}, {"restart": True}, {"leave": "Tester"}],

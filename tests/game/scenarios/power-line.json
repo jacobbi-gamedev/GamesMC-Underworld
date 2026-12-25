@@ -63,7 +63,7 @@
     {"name": "the first coil kept its amount", "send": "data get block 1002 -60 1000", "expect": "block data: .*amount: 507L"},
     {"name": "and the second", "send": "data get block 1130 -60 1000", "expect": "block data: .*amount: 506L"},
     {"name": "nothing was made or used", "send": "underforge power", "expect": "overworld: 1 with a store, 0 running; .* made 0$"},
-    {"name": "a player joins", "join": "Tester", "draw": true},
+    {"name": "a player joins", "join": "Tester"},
     {"name": "the player stands in front of a line", "send": "tp Tester 3.5 -60 0.5", "expect": "Teleported"},
     {"name": "a wall there", "send": "setblock 1 -60 3 minecraft:stone", "expect": "Changed the block"},
     {"name": "a catch", "send": "setblock 2 -60 3 underforge:catch[facing=east]", "expect": "Changed the block"},

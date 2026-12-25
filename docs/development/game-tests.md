@@ -80,24 +80,27 @@ A scenario is a JSON file:
 | `expect` | A server output line since the start matches the regular expression |
 | `absent` | No line since the start matches, and none does while the step waits. `timeout` is that wait, 5 s by default |
 | `send` | The console command was sent. With `expect`, a line printed after it must match |
-| `join` | The server says that the player joined. The player is a headless client |
+| `join` | The server says that the player joined. The player is a headless client. With `"draw": true` it draws to a hidden window instead, which `click-slot`, `screen` and `screenshot` need; this takes a graphics card |
 | `leave` | The server says that the player left. The client is stopped by force, as in a lost connection |
 | `restart` | Always `true`. The server stops as at the end of a run and starts again with the same world. Players are gone and must join again; `expect` and `absent` then see only the new output |
 | `control` | `horizon-ctl` answers without an error. With `expect` it is repeated until the answer matches, so use that for questions only and not for actions |
 
 `timeout` is in seconds: 30 by default, 180 for `join` and for the start in `restart`. `name` appears in the report. A client's `screen` command hangs
-without a window; the time limit then fails the step.
+without a window; the time limit then fails the step. `click-slot` is refused there. A player may still be loading after
+`join`, so ask `state` for `"on_ground":true` before the first action.
 
 ## Committed scenarios
 
 | Scenario | Expected result |
 | --- | --- |
+| [`first-chain.json`](../../tests/game/scenarios/first-chain.json) | Passes in about 4 minutes: a player with an empty inventory makes everything from fibre to a placed light, in a new underground world. The console places and gives nothing |
+| [`chain-loses-nothing.json`](../../tests/game/scenarios/chain-loses-nothing.json) | Passes: a full pack, a broken screen, a screen of a newer version, a closed window and a shared site |
 | [`underforge-starts.json`](../../tests/game/scenarios/underforge-starts.json) | Passes: the mod registers, sees the server start, and a player joins and leaves |
 | [`underground-start.json`](../../tests/game/scenarios/underground-start.json) | Passes: arrivals and respawns in the [start area](../design/underground-start.md#in-the-game). Needs `--ctl` |
 | [`power-line.json`](../../tests/game/scenarios/power-line.json) | Passes: a [power line](../design/power.md) makes, shares, unloads and survives a restart, and a player reads and moves a coil. Takes about four minutes. Needs `--ctl` |
 | [`deliberate-failure.json`](../../tests/game/scenarios/deliberate-failure.json) | **Must fail** with exit code 1 at `a line that never comes`. It shows that a broken expectation is reported |
 
-On 2026-12-25 on Windows 11 with Horizon `ee172b7b26eb`, both gave these results; the first took about 20 s. Two
+On 2026-12-25 on Windows 11 with Horizon `ee172b7b26eb`, all four gave these results; `underforge-starts.json` took about 20 s. Two
 players, `control` steps, `--package` and an interrupted run were also tried with the real game. A copy of the mod that
 panicked when the server started was reported as a crash. Linux and macOS were not tried with the real game.
 

@@ -75,6 +75,11 @@ impl Tables {
         power: generated::POWER,
     };
 
+    /// Whether an item is defined, the items of blocks included.
+    pub fn has_item(&self, id: &str) -> bool {
+        self.items.contains(&id) || self.blocks.iter().any(|b| b.item && b.id == id)
+    }
+
     pub fn declarations(&self) -> Vec<Declaration> {
         let own = |kind: Kind, id, needs| Declaration {
             kind,

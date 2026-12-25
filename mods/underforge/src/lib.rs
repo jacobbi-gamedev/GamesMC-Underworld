@@ -8,34 +8,39 @@ pub mod networks;
 pub mod power;
 mod start;
 pub mod terrain;
+pub mod work;
 
 use content::{
     generated::{FINGERPRINT, RULES},
     loader::{Kind, Tables},
 };
+use gather::Gather;
 use mod_api::{
     BreakBlockEvent, ChunkLoadEvent, ChunkUnloadEvent, CreateSpawnPositionEvent, EntityPlaceEvent,
-    ExplosionDetonateEvent, Flow, Hooks, LevelUnloadEvent, PlayerRespawnPositionEvent,
+    ExplosionDetonateEvent, Flow, Hooks, HostSide, LevelUnloadEvent, MenuClickedEvent,
+    MenuClosedEvent, PlayerBreakSpeedEvent, PlayerLoggedOutEvent, PlayerRespawnPositionEvent,
     PlayerSpawnLocationEvent, RegisterCommandsEvent, Registrar, RegistrationContext,
-    RunModCommandEvent, ServerHost, ServerStartedEvent, ServerStoppedEvent, ServerTickEvent,
-    ServerTickPhase,
+    RightClickItemEvent, RunModCommandEvent, ServerHost, ServerStartedEvent, ServerStoppedEvent,
+    ServerTickEvent, ServerTickPhase,
 };
 use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
 use power::Lines;
 use std::sync::{Arc, OnceLock};
+use work::Work;
 
 /// Everything that `mods/underforge/` defines and that can be used.
 #[derive(Default)]
 struct Underforge {
     catalog: OnceLock<Catalog<()>>,
+    chain: OnceLock<(Arc<Gather>, Arc<Work>)>,
     lines: OnceLock<Arc<Lines>>,
 }
 
 // The SDK gives native mods no `log` crate; standard error reaches the game's output.
 #[mod_api::horizon_mod]
 impl Hooks for Underforge {
-    fn register(&self, registrar: &mut dyn Registrar, context: &RegistrationContext) {
-        start::register(registrar);
+    fn register(&self, r: &mut dyn Registrar, context: &RegistrationContext) {
+        start::register(r);
         match load(&[("content", Tables::GENERATED)]) {
             Ok((catalog, problems)) => {
                 for problem in problems {
@@ -48,7 +53,16 @@ impl Hooks for Underforge {
                     catalog.len()
                 );
                 if let Some(rules) = RULES {
-                    match Lines::register(registrar, rules, Tables::GENERATED.power) {
+                    let tables = Tables::GENERATED;
+                    let clicks = Arc::default();
+                    let work = Work::register(r, tables, Arc::clone(&clicks));
+                    match Gather::register(r, rules, tables.sources, tables.tools, clicks) {
+                        Ok(gather) => {
+                            let _ = self.chain.set((gather, work));
+                        }
+                        Err(error) => context.refuse(&format!("Underforge sources: {error}")),
+                    }
+                    match Lines::register(r, rules, tables.power) {
                         Ok(lines) => {
                             let _ = self.lines.set(lines);
                         }
@@ -62,9 +76,14 @@ impl Hooks for Underforge {
     }
 
     fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
-        if let Some(lines) = self.lines.get()
-            && let ServerTickPhase::ServerTickStart { .. } = event.phase
-        {
+        let ServerTickPhase::ServerTickStart { .. } = event.phase else {
+            return;
+        };
+        if let Some((gather, work)) = self.chain.get() {
+            gather.tick(host);
+            work.tick(host);
+        }
+        if let Some(lines) = self.lines.get() {
             lines.tick(host);
         }
     }
@@ -97,16 +116,56 @@ impl Hooks for Underforge {
         event.commands.push(Lines::command());
     }
 
-    fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flow {
+    fn run_mod_command(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut RunModCommandEvent<'_>,
+    ) -> Flow {
         match self.lines.get() {
             Some(lines) => lines.run_command(host, event),
             None => Flow::Continue,
         }
     }
 
+    fn right_click_item(&self, host: HostSide<'_>, event: &mut RightClickItemEvent<'_>) -> Flow {
+        match (self.chain.get(), host) {
+            (Some((_, work)), HostSide::Server(host)) => work.use_item(host, event),
+            _ => Flow::Continue,
+        }
+    }
+
+    fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent) {
+        if let Some((_, work)) = self.chain.get() {
+            work.click(host, event);
+        }
+    }
+
+    fn menu_closed(&self, _: &mut dyn ServerHost, event: &mut MenuClosedEvent) {
+        if let Some((_, work)) = self.chain.get() {
+            work.close(event.uuid, event.window);
+        }
+    }
+
+    fn player_logged_out(&self, _: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+        if let Some((gather, work)) = self.chain.get() {
+            gather.forget(event.player);
+            work.forget(event.player);
+        }
+    }
+
+    fn player_break_speed(&self, host: HostSide<'_>, event: &mut PlayerBreakSpeedEvent) -> Flow {
+        if let Some((gather, _)) = self.chain.get() {
+            gather.break_speed(host, event);
+        }
+        Flow::Continue
+    }
+
     fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
         eprintln!("Underforge: server started");
         start::report_world(&*host);
+        if let Some((_, work)) = self.chain.get() {
+            work.prepare(host);
+        }
         // The game reads block and item files itself and drops them all if one is bad.
         let Some(catalog) = self.catalog.get() else {
             return;
@@ -150,7 +209,10 @@ impl Hooks for Underforge {
     }
 
     fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
-        start::keep_from_breaking(host, event)
+        match (start::keep_from_breaking(host, event), self.chain.get()) {
+            (Flow::Continue, Some((gather, _))) => gather.break_block(host, event),
+            (flow, _) => flow,
+        }
     }
 
     fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {

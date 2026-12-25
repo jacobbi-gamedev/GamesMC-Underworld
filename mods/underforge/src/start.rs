@@ -13,6 +13,8 @@ const GENERATOR: &str = "underforge:underground";
 struct Underground {
     light: BlockKey,
     footing: BlockKey,
+    reed: BlockKey,
+    heel: BlockKey,
     loose_leaf: BlockKey,
     bowed_leaf: BlockKey,
     folded_leaf: BlockKey,
@@ -23,6 +25,8 @@ impl ChunkGenerator for Underground {
     fn build_terrain(&self, chunk: &mut dyn ChunkAccess) {
         let light = chunk.state(self.light);
         let footing = chunk.state(self.footing);
+        let reed = chunk.state(self.reed);
+        let heel = chunk.state(self.heel);
         let loose_leaf = chunk.state(self.loose_leaf);
         let bowed_leaf = chunk.state(self.bowed_leaf);
         let folded_leaf = chunk.state(self.folded_leaf);
@@ -37,6 +41,8 @@ impl ChunkGenerator for Underground {
                         Cell::Air => continue,
                         Cell::Light => light,
                         Cell::Footing => footing,
+                        Cell::Reed => reed,
+                        Cell::Heel => heel,
                         Cell::LooseLeaf => loose_leaf,
                         Cell::BowedLeaf => bowed_leaf,
                         Cell::FoldedLeaf => folded_leaf,
@@ -53,6 +59,8 @@ pub fn register(registrar: &mut dyn Registrar) {
     let generator = Underground {
         light: registrar.block_key("underforge:light"),
         footing: registrar.block_key("underforge:footing"),
+        reed: registrar.block_key("underforge:reed"),
+        heel: registrar.block_key("underforge:heel"),
         loose_leaf: registrar.block_key("underforge:loose_leaf"),
         bowed_leaf: registrar.block_key("underforge:bowed_leaf"),
         folded_leaf: registrar.block_key("underforge:folded_leaf"),

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "underforge:block/rough_screen"
+    },
+    "facing=east": {
+      "model": "underforge:block/rough_screen",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "underforge:block/rough_screen",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "underforge:block/rough_screen",
+      "y": 270
+    }
+  }
+}

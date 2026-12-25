@@ -132,8 +132,9 @@ Where this page was silent, the simplest choice was taken:
 
 - Loose, bowed and folded leaf and the folded band are blocks without an item. They take 20 s by hand and drop nothing.
   Beyond distance 24 the folded leaf goes on, down to y=-64 and up to y=319.
-- **Footing** cannot be broken. It is the landing, the bottom and the top of the world, and for now the places of the
-  reed (-3, 33, -5) and the heel (-2, 33, -5). #27 puts the fixtures there.
+- **Footing** cannot be broken. It is the landing, the bottom and the top of the world.
+- The reed (-3, 33, -5) and the heel (-2, 33, -5) work since #27. What they do is in the
+  [content format](../api/content-format.md#in-the-game).
 - Four of our lights sit in the ceiling at x and z 2 or -2. The darkest block of the room has light 4.
 - A pocket is a diamond of 75 blocks, three high. Its middle is 16 to 21 blocks out in both x and z and up to 12 above
   the ceiling or below the floor, so one straight stair reaches it. Only the pockets depend on the seed.
@@ -143,7 +144,7 @@ Where this page was silent, the simplest choice was taken:
 
 The mod places a player on the landing when they have no saved file in the world, and after a death when they have no
 bed, anchor or set spawn point that works. Everyone else stays where the game puts them. Players and explosions cannot
-change the landing, its headroom, the lights or the two fixture places; operators can with commands. If the Overworld
+change the landing, its headroom, the lights, the reed or the heel; operators can with commands. If the Overworld
 is not ours, the log has a warning and every hook does nothing.
 
 Tried on 2026-12-25 on a dedicated server with clients without a window:

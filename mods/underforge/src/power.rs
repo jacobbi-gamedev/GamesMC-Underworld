@@ -329,7 +329,8 @@ impl BlockPart for Joined {
     fn on_block_state_change(&self, level: LevelSide<'_>, event: &mut OnBlockStateChangeEvent) {
         if matches!(level, LevelSide::Server(_)) {
             let pos = [event.pos.x, event.pos.y, event.pos.z];
-            self.0.note(Event::Changed(event.dimension.key().id().to_string(), pos));
+            self.0
+                .note(Event::Changed(event.dimension.key().id().to_string(), pos));
         }
     }
 }

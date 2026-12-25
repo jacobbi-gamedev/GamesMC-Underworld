@@ -90,8 +90,8 @@ class Rust(unittest.TestCase):
         module = self.folder / "content"
         module.mkdir()
         source = ROOT / "crates/content/src"
-        for name, target in (("lib", "mod"), ("definitions", "definitions"), ("loader", "loader")):
-            (module / f"{target}.rs").write_bytes((source / f"{name}.rs").read_bytes())
+        for file in source.glob("*.rs"):
+            (module / ("mod.rs" if file.name == "lib.rs" else file.name)).write_bytes(file.read_bytes())
         (module / "generated.rs").write_text(text, encoding="utf-8")
         (self.folder / "main.rs").write_text(
             "#![allow(dead_code, unused_imports)]\nmod content;\nuse content::{definitions::*, generated::*};\nfn main() {\n" + main + "}\n")
