@@ -1,5 +1,7 @@
 # Development
 
+See the [pre-release trial](pre-release.md) for a clean install from a draft and the first quest.
+
 ## Repository layout
 
 | Path | Contents |
