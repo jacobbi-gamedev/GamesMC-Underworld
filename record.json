@@ -1,22 +1,19 @@
 {
   "agent": "claude",
-  "blockers": [
-    "The owner's Minecraft 26.4.1 files, server jar and EULA acceptance, as in the in-game trial"
-  ],
+  "blockers": [],
   "branch": "agent/claude/issue-9-measure-the-cost-of-ticking-many-block-e",
-  "claim_id": "e70b3536fca140859e233ca115fa5aac",
-  "claimed_at": "2026-12-24T15:41:29Z",
-  "expires_at": "2026-12-24T19:41:29Z",
-  "generation": 1,
+  "claim_id": "6f97a842eb4640618cd2506f8ea03c03",
+  "claimed_at": "2026-12-25T00:51:40Z",
+  "expires_at": "2026-12-25T04:51:40Z",
+  "generation": 2,
   "issue": 9,
   "next_action": "",
-  "nonce": "f6c1084e5ae846c090e2c0a3bf006c02",
+  "nonce": "fb6c132b1ce84bca9f28478d49b271f6",
   "pr": null,
-  "previous_branch": null,
+  "previous_branch": "agent/claude/issue-9-measure-the-cost-of-ticking-many-block-e",
   "progress": "",
-  "reason": "A probe mod with a ticking counter block entity compiles and its unit tests pass, but tick times need a running Horizon server. Nothing was measured.",
-  "renewed_at": "2026-12-24T15:41:29Z",
+  "renewed_at": "2026-12-25T00:51:40Z",
   "schema": 1,
-  "state": "released",
+  "state": "active",
   "tests": ""
 }
