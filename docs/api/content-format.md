@@ -421,7 +421,8 @@ still happen at run time, for example through a server's data pack.
   easy to check, matches the resource design and matches the planner, which disables circular recipes. Sources are not
   part of the graph: a bed pays its fibre back only through time.
 - **V17** has to be ours. Horizon's packaging check [skips completeness for code mods][codecheck].
-- Whether everything can be reached from an empty inventory is #32's check, on the same files.
+- Whether everything can be reached from an empty inventory is a [check of its own](../development/progression.md), on the
+  same files.
 
 An error names the file, the field and the problem. The check lists every error before it fails:
 

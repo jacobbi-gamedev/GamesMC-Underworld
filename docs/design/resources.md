@@ -136,8 +136,8 @@ the first two rows need nothing.
 Items enter only through the six sources, each limited by time and by what it holds. Recipes form no circle: fibre is
 the only item that is both raw and made, and it is made only from nap, which no recipe makes. No recipe undoes another.
 A bed does repay its fibre after six nap, 24 minutes of growth; that is a source paying off, not a conversion.
-#32 should keep both checks: everything reachable from step 1, and no circle among recipes. The storage planner also
-[refuses circular recipes](storage.md#patterns-and-planning).
+CI keeps both checks: [everything reachable from step 1](../development/progression.md), and no circle among recipes.
+The storage planner also [refuses circular recipes](storage.md#patterns-and-planning).
 
 **Full means stop.** A full source keeps what it holds and shows "Full". A recipe checks room for its result before it
 takes anything. Taking from a source with a full pack leaves the rest where it is.

@@ -30,8 +30,9 @@ cargo test --locked -p underforge-quests
 The generator visits quests from roots only after every prerequisite has been reached.
 Missing parents, cycles, descendants blocked by cycles and unknown event types fail
 validation. This proves structural reachability assuming each listed event can occur.
-Checking the game's recipes and sources belongs to #32. Until the shared content
-crate lands, the generated table lives beside the engine. Keep a single copy when
+The [progression check](../../docs/development/progression.md) shows whether it can: `EVENTS`
+in the generator names the item behind each event, and that item must be reachable.
+Until the shared content crate lands, the generated table lives beside the engine. Keep a single copy when
 integrating with [ADR 0011](../../docs/decisions/0011-content-format.md).
 
 ## Server contract
