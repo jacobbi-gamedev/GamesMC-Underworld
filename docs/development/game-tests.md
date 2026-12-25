@@ -83,7 +83,7 @@ A scenario is a JSON file:
 | `join` | The server says that the player joined. The player is a headless client. With `"draw": true` it draws to a hidden window instead, which `click-slot`, `screen` and `screenshot` need; this takes a graphics card |
 | `leave` | The server says that the player left. The client is stopped by force, as in a lost connection |
 | `restart` | Always `true`. The server stops as at the end of a run and starts again with the same world. Players are gone and must join again; `expect` and `absent` then see only the new output |
-| `control` | `horizon-ctl` answers without an error. With `expect` it is repeated until the answer matches, so use that for questions only and not for actions. `click-slot` also takes an item id: the runner waits until the open window shows that item and clicks its slot |
+| `control` | `horizon-ctl` answers without an error. With `expect` it is repeated until the answer matches, so use that for questions only and not for actions. `click-slot` also takes an item id: the runner waits until the open window shows that item and clicks its slot. The client shows the clicked picture as carried until the server corrects it, so ask `inventory` for `"carried":null` too |
 
 `timeout` is in seconds: 30 by default, 180 for `join` and for the start in `restart`. `name` appears in the report. A client's `screen` command hangs
 without a window; the time limit then fails the step. `click-slot` is refused there. A player may still be loading after
