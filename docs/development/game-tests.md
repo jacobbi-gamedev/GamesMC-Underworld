@@ -82,11 +82,14 @@ A scenario is a JSON file:
 | `send` | The console command was sent. With `expect`, a line printed after it must match |
 | `join` | The server says that the player joined. The player is a headless client. With `"draw": true` it draws to a hidden window instead, which `click-slot`, `screen` and `screenshot` need; this takes a graphics card |
 | `leave` | The server says that the player left. The client is stopped by force, as in a lost connection |
-| `control` | `horizon-ctl` answers without an error. With `expect` it is repeated until the answer matches, so use that for questions only and not for actions |
+| `restart` | Always `true`. The server stops as at the end of a run and starts again with the same world. Players are gone and must join again; `expect` and `absent` then see only the new output |
+| `control` | `horizon-ctl` answers without an error. With `expect` it is repeated until the answer matches, so use that for questions only and not for actions. `click-slot` also takes an item id: the runner waits until the open window shows that item and clicks its slot. The client shows the clicked picture as carried until the server corrects it, so ask `inventory` for `"carried":null` too |
 
-`timeout` is in seconds: 30 by default, 180 for `join`. `name` appears in the report. A client's `screen` command hangs
+`timeout` is in seconds: 30 by default, 180 for `join` and for the start in `restart`. `name` appears in the report. A client's `screen` command hangs
 without a window; the time limit then fails the step. `click-slot` is refused there. A player may still be loading after
-`join`, so ask `state` for `"on_ground":true` before the first action.
+`join`, so ask `state` for `"on_ground":true` before the first action. After a `tp` the server ignores clicks and turns the player
+back until the client has accepted it, which takes longer on a busy computer. Pause, `look`, and let the server confirm
+the direction before you click; `chain-loses-nothing.json` shows how.
 
 ## Committed scenarios
 
@@ -96,6 +99,7 @@ without a window; the time limit then fails the step. `click-slot` is refused th
 | [`chain-loses-nothing.json`](../../tests/game/scenarios/chain-loses-nothing.json) | Passes: a full pack, a broken screen, a screen of a newer version, a closed window and a shared site |
 | [`underforge-starts.json`](../../tests/game/scenarios/underforge-starts.json) | Passes: the mod registers, sees the server start, and a player joins and leaves |
 | [`underground-start.json`](../../tests/game/scenarios/underground-start.json) | Passes: arrivals and respawns in the [start area](../design/underground-start.md#in-the-game). Needs `--ctl` |
+| [`power-line.json`](../../tests/game/scenarios/power-line.json) | Passes: a [power line](../design/power.md) makes, shares, unloads and survives a restart, and a player makes the parts, reads a line and moves a coil. Takes about four minutes. Needs `--ctl` |
 | [`bay-by-hand.json`](../../tests/game/scenarios/bay-by-hand.json) | Passes: warning, jam, clearing, two braces for their price, nine cuts |
 | [`bay-by-treadle.json`](../../tests/game/scenarios/bay-by-treadle.json) | Passes: three rows, and a wait for a player's block |
 | [`bay-by-cord.json`](../../tests/game/scenarios/bay-by-cord.json) | Passes: beats from rock, three strips, and a wait for something that hangs |

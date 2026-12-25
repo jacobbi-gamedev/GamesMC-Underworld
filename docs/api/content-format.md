@@ -23,7 +23,7 @@ Paths are relative to `mods/underforge/`. The file name is the id: `item/nap.jso
 | `data/underforge/horizon/block/`, `item/`, `menu/` | [Blocks](#block), [items](#item), slot layouts | Horizon | Yes, unchanged |
 | `data/underforge/recipe/` | [Recipes](#recipe) | Horizon's folder, our recipe type | Yes, unchanged |
 | `data/underforge/loot_table/blocks/`, `data/*/tags/`, `assets/underforge/` | Drops, tags, models, textures, names | Horizon | Yes, unchanged |
-| `definitions/machine/`, `source/`, `tool/` | [Machines](#machine), [sources](#source), [tools](#tool) | Ours | As generated Rust |
+| `definitions/machine/`, `source/`, `tool/`, `power/` | [Machines](#machine), [sources](#source), [tools](#tool), [power blocks](#power) | Ours | As generated Rust |
 | `definitions/rules.json` | [World rules](#world-rules) | Ours | As generated Rust |
 | `definitions/quest/` | [Quest conditions, prerequisites and rewards](../../crates/quests/README.md) | Ours | As generated Rust |
 
@@ -307,6 +307,35 @@ it.
 | `charge.gain` | integer | 1–`holds` | with `charge` | Beats gained |
 | `charge.holds` | integer | 1–64 | with `charge` | Most beats that the tool keeps |
 
+## Power
+
+Ours, for #28. A block in a [power network](../design/power.md); its id is the block's id.
+
+`definitions/power/catch.json`:
+
+```json
+{ "format": 1, "work": "make", "per_tick": 2 }
+```
+
+`definitions/power/tie.json`:
+
+```json
+{ "format": 1, "work": "carry" }
+```
+
+`definitions/power/coil.json`:
+
+```json
+{ "format": 1, "work": "hold", "capacity": 24000 }
+```
+
+| Field | Type | Limits | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `format` | integer | 1 | required | |
+| `work` | word | `"make"`, `"carry"`, `"hold"` | required | What the block does. All three also join their neighbours |
+| `per_tick` | integer | 1–1000000 | with `make` | Units made in a tick at a site that is not crowded. Not allowed with other work |
+| `capacity` | integer | 1–2147483647 | with `hold` | Units it can hold. Not allowed with other work |
+
 ## World rules
 
 `definitions/rules.json`, a single file:
@@ -394,8 +423,8 @@ still happen at run time, for example through a server's data pack.
 | V2 | `format` is missing or not supported; the message gives both numbers | yes | yes |
 | V3 | A field is unknown, missing, of the wrong type, out of range or not an integer | yes | yes |
 | V4 | An id breaks the id rule or uses a reserved name, or a file name does not make a valid id | yes | yes |
-| V5 | An id is defined twice: two items (a block's own item counts), or a machine and a tool | yes | yes |
-| V6 | A reference does not exist: item, block, menu, station, behaviour. A machine needs its block, a tool its item | yes | yes |
+| V5 | An id is defined twice: two items (a block's own item counts), or a machine and a tool. Or a power block is also a machine or the mount of a source | yes | yes, but not for a power block |
+| V6 | A reference does not exist: item, block, menu, station, behaviour. A machine or power block needs its block, a tool its item | yes | yes |
 | V7 | `type` is not `underforge:work`, or the adapter does not register that serializer and recipe type | yes | Horizon |
 | V8 | A `count` is larger than the item's stack size. A block's item counts as 64 unless its components say otherwise. For an `anchor` result only this applies: `count` is not 1 | yes | yes |
 | V9 | A result is not an item. For `anchor` it must be a block with `"item": false` | yes | yes |

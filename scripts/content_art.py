@@ -266,9 +266,70 @@ CORD = """
 .........kk.....
 """
 
-SPRITES = {"item/shoe": SHOE, "item/cord": CORD, "block/reed": REED, "block/heel": HEEL, "block/rough_screen": ROUGH_SCREEN, "block/screen": SCREEN,
-           "item/fibre": FIBRE, "item/grit": GRIT, "item/wedge": WEDGE, "item/nap": NAP}
+# An iron plate that hugs the rock, and in its middle the square end of the bar that the beat strikes. The top two rows
+# are the bar's long side.
+CATCH = """
+kttlkttlkaaokkkk
+kllmkllmkaaakkkk
+..kkkkkkkkkkkk..
+..kllllllllllk..
+..klcmmmmmmcsk..
+..klmkkkkkkmsk..
+..klmktttlkmsk..
+..klmktoolkmsk..
+..klmktoalkmsk..
+..klmklllskmsk..
+..klmkkkkkkmsk..
+..klcmmmmmmcsk..
+..kssssssssssk..
+..kkkkkkkkkkkk..
+................
+................
+"""
 
+# A square bar in short lengths, each held to the next by a clay band.
+TIE = """
+ttkcckttttkccktt
+llkcrklaalkcrkll
+mmkcrkmaamkcrkmm
+sskrrksssskrrkss
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+ttkcckttttkccktt
+llkcrklaalkcrkll
+mmkcrkmaamkcrkmm
+sskrrksssskrrkss
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+ttkcckttttkccktt
+llkcrklaalkcrkll
+mmkcrkmaamkcrkmm
+sskrrksssskrrkss
+"""
+
+# A flat spring wound in right angles inside a frame. Its inner end is the only lit part.
+COIL = """
+kkkkkkkkkkkkkkkk
+kccccccccccccrrk
+kckkkkkkkkkkkkrk
+kcktttttttttlkrk
+kcktkkkkkkkklkrk
+kcktktttttlklkrk
+kcktktkkkklklkrk
+kcktktkoyklklkrk
+kcktktkooklklkrk
+kcktktklkklklkrk
+kcktktkllllklkrk
+kcktklkkkkkklkrk
+kcktklllllllmkrk
+kckkkkkkkkkkkkrk
+krrrrrrrrrrrrrrk
+kkkkkkkkkkkkkkkk
+"""
+
+SPRITES = {"block/reed": REED, "block/heel": HEEL, "block/rough_screen": ROUGH_SCREEN, "block/screen": SCREEN,
+           "block/catch": CATCH, "block/tie": TIE, "block/coil": COIL,
+           "item/shoe": SHOE, "item/cord": CORD, "item/fibre": FIBRE, "item/grit": GRIT, "item/wedge": WEDGE, "item/nap": NAP}
 
 # Rock: for each column how far its slabs are pushed up, the rows of the gaps between slabs, and the colours of a
 # slab's lit upper edge, body and shaded lower edge. The deeper the layer, the tighter the bend and the darker the rock.

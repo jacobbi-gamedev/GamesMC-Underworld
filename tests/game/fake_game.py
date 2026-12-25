@@ -135,6 +135,14 @@ def control(argv):
     if command == "refuse":
         print('{"error":"no"}')
         sys.exit(1)
+    if command == "menu":
+        slots = [(4, "light"), (300, "wedge"), (301, "light")]
+        stacks = [{"slot": n, "stack": {"count": 1, "enchantments": [], "item": f"underforge:{item}"}} for n, item in slots]
+        print(json.dumps({"slots": stacks}, separators=(",", ":")))
+        return
+    if command == "click-slot":
+        print("clicked", *argv[3:])
+        return
     # The real one also answers with an error until the player's connection is ready.
     calls = socket_file.with_suffix(".calls")
     count = int(calls.read_text()) + 1 if calls.exists() else 1

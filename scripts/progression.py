@@ -123,6 +123,11 @@ class Progression:
             do = ("stroke " if source["work"] == "stroke" else "wait for ") + mount
             needs = place, *(id for _, id in source["needs"])
             yield Way(source["file"], gives.id, do, gives.count, source["period"], needs=needs)
+        for id, maker in content.power.items():
+            # A maker keeps nothing, so it works only for a block that holds power. Touching is enough to join them.
+            for store, held in content.power.items() if maker["work"] == "make" else ():
+                if held["work"] == "hold":
+                    yield Way(maker["file"], POWER, f"join {id} and {store}", needs=(standing(id), standing(store)))
         for recipe in content.recipe.values():
             station, result = recipe["station"], recipe["result"]
             gives, needs, do = result.id, (), f"make at {station}"
@@ -133,7 +138,6 @@ class Progression:
             elif station in content.tool:
                 needs = station,
             else:
-                # No file says yet what makes power. Whoever adds that gives POWER its ways here.
                 needs = (standing(station), POWER) if content.machine[station]["energy"] else (standing(station),)
             uses = tuple((stack.id, stack.count) for stack in recipe["inputs"])
             yield Way(recipe["file"], gives, do, result.count, recipe["time"], uses, needs)
@@ -191,8 +195,8 @@ class Progression:
     def why(self, thing: str) -> str:
         if thing == CUT:
             return f"no block of the tag {ROCK} is in the world list of {FILE}"
-        if thing == POWER:
-            return "nothing makes power"
+        if thing == POWER and thing not in self.ways:
+            return "nothing makes and holds power"
         if thing not in self.ways:
             return f"no recipe or source gives it, and the world list of {FILE} does not have it"
         return "; ".join(f"{way.file} needs {', '.join(p for p in way.parts() if p not in self.reached)}"

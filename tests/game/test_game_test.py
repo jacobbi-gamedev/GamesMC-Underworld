@@ -185,6 +185,14 @@ class Players(RunnerCase):
         self.assertEqual(code, 0, output)
         self.assertEqual(self.started, 4)
 
+    def test_restart(self):
+        code, output = self.play([{"join": "Tester"}, {"send": "say before", "expect": "before"}, {"restart": True},
+                                  {"absent": "before", "timeout": 0.2}, {"expect": "Underforge: server started"},
+                                  {"send": "list", "expect": "There are 0 of"}, {"join": "Tester"}])
+        self.assertEqual(code, 0, output)
+        self.assertEqual(self.started, 4)
+        self.assert_failed(self.play([{"name": "x", "restart": True}], mode="bad-exit"), "x", "exit code 7")
+
     def test_player_that_cannot_join(self):
         self.assert_failed(self.play([{"name": "x", "join": "Loner", "timeout": 4}]), "x",
                            "the player's last output", "cannot find the server")
@@ -197,6 +205,14 @@ class Players(RunnerCase):
         code, output = self.play([{"join": "Tester"}, {"control": ["Tester", "status"]},
                                   {"control": ["Tester", "status"], "expect": '"calls": 3', "timeout": 20}])
         self.assertEqual(code, 0, output)
+
+    def test_click_on_an_item(self):
+        """The slot of a window that shows the item, not the player's own slot with the same item."""
+        def click(what):
+            return {"name": "x", "control": ["Tester", "click-slot", what], "expect": "^clicked 301$", "timeout": 2}
+        code, output = self.play([{"join": "Tester"}, click("underforge:light"), click("301")])
+        self.assertEqual(code, 0, output)
+        self.assert_failed(self.play([{"join": "Tester"}, click("underforge:ligh")]), "x", "horizon-ctl menu", "wedge")
 
     def test_control_that_hangs_or_refuses(self):
         self.assert_failed(self.play([{"join": "Tester"}, {"name": "x", "control": ["Tester", "hang"],
@@ -303,6 +319,8 @@ class Setup(RunnerCase):
                       [{"send": 1}], [{**good, "timeout": 0}], [{**good, "timeout": "5"}], [{**good, "timeout": True}],
                       [{**good, "name": 1}], [{**good, "draw": True}], [{"join": "Tester", "draw": 1}], [{"join": "a b"}], [{"join": "Tester"}] * 2, [{"leave": "Tester"}],
                       [{"join": "Tester", "expect": "a"}], [{"control": ["Tester", "status"]}],
+                      [{"restart": 1}],
+                      [{"join": "Tester"}, {"restart": True}, {"leave": "Tester"}],
                       [{"join": "Tester"}, {"control": "Tester"}], [{"join": "Tester"}, {"control": ["Tester"]}]):
             with self.subTest(steps):
                 path.write_text(json.dumps({"name": "s", "steps": steps}))

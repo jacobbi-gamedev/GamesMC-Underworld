@@ -4,6 +4,8 @@
 //! resources, checks access and decides when to rebalance. Connections have
 //! no rate limit, and zero-capacity nodes can relay a resource.
 
+pub mod grid;
+
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
 
@@ -156,43 +158,51 @@ impl Graph {
                 continue;
             }
             let ids = self.traverse(start, &mut seen);
-            if ids.len() < 2 {
-                continue;
-            }
-            // At most 2^32 nodes with u64 quantities, so sums fit in 96 bits.
-            let mut stock = 0_u128;
-            let mut capacity = 0_u128;
-            for node in ids.iter().filter_map(|id| self.nodes.get(id)) {
-                stock += u128::from(node.amount);
-                capacity += u128::from(node.capacity);
-            }
-            if stock == 0 || stock == capacity {
-                continue;
-            }
+            moved += self.balance(ids);
+        }
+        moved
+    }
 
-            let mut spare = stock;
-            let mut targets = Vec::with_capacity(ids.len());
-            for id in ids {
-                if let Some(node) = self.nodes.get(&id) {
-                    let (whole, remainder) = share(stock, node.capacity, capacity);
-                    spare -= u128::from(whole);
-                    targets.push((Reverse(remainder), id, whole));
-                }
+    /// Share the stock of `ids` among them as `distribute` does. The caller knows that they are
+    /// connected; nodes without capacity may be left out. Each ID may appear once.
+    fn balance(&mut self, ids: Vec<u32>) -> u128 {
+        if ids.len() < 2 {
+            return 0;
+        }
+        // At most 2^32 nodes with u64 quantities, so sums fit in 96 bits.
+        let mut stock = 0_u128;
+        let mut capacity = 0_u128;
+        for node in ids.iter().filter_map(|id| self.nodes.get(id)) {
+            stock += u128::from(node.amount);
+            capacity += u128::from(node.capacity);
+        }
+        if stock == 0 || stock == capacity {
+            return 0;
+        }
+
+        let mut moved = 0;
+        let mut spare = stock;
+        let mut targets = Vec::with_capacity(ids.len());
+        for id in ids {
+            if let Some(node) = self.nodes.get(&id) {
+                let (whole, remainder) = share(stock, node.capacity, capacity);
+                spare -= u128::from(whole);
+                targets.push((Reverse(remainder), id, whole));
             }
-            if spare > 0 {
-                targets.sort_unstable();
-            }
-            // The spare count is the sum of fractions, hence strictly less
-            // than the number of positive fractions whenever any exist.
-            // Only a node with a positive fraction can receive a round-up.
-            for (_, id, whole) in targets {
-                let extra = u64::from(spare > 0);
-                spare -= u128::from(extra);
-                let target = whole + extra;
-                if let Some(node) = self.nodes.get_mut(&id) {
-                    moved += u128::from(target.saturating_sub(node.amount));
-                    node.amount = target;
-                }
+        }
+        if spare > 0 {
+            targets.sort_unstable();
+        }
+        // The spare count is the sum of fractions, hence strictly less
+        // than the number of positive fractions whenever any exist.
+        // Only a node with a positive fraction can receive a round-up.
+        for (_, id, whole) in targets {
+            let extra = u64::from(spare > 0);
+            spare -= u128::from(extra);
+            let target = whole + extra;
+            if let Some(node) = self.nodes.get_mut(&id) {
+                moved += u128::from(target.saturating_sub(node.amount));
+                node.amount = target;
             }
         }
         moved

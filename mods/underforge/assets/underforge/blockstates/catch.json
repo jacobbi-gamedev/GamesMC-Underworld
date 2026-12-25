@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "underforge:block/catch"
+    },
+    "facing=east": {
+      "model": "underforge:block/catch",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "underforge:block/catch",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "underforge:block/catch",
+      "y": 270
+    }
+  }
+}
