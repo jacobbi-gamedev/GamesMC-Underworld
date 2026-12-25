@@ -64,7 +64,13 @@ under any name.
 ## Players
 
 Each player needs Horizon `ee172b7b26eb`, their own prepared game files and **the same package**, best a copy of your
-`game` folder without anything of yours in it. They start it and join your address.
+`game` folder without anything of yours in it. In that copy, with the address and port of your server:
+
+```powershell
+.\horizon-client.exe --resources RESOURCES --game-dir PLAYER --server ADDRESS:25565 --name NAME
+```
+
+`PLAYER` is a folder of their own for settings. This was tried on a server without accounts only.
 
 | The player has | What happens |
 | --- | --- |
@@ -75,8 +81,8 @@ Each player needs Horizon `ee172b7b26eb`, their own prepared game files and **th
 The game compares version numbers, not files. Until there are releases every build is called 0.1.0, so two different builds
 may be let in together and disagree. That was read in Horizon's source and not tried: give everybody the same copy.
 
-After a lost connection a player joins again and sees what the server
-has. Machines and lines go on without them while the area is loaded.
+After a lost connection a player joins again and sees what the server has. Machines and lines go on while somebody is near
+them. When the last player has been gone for a minute the whole server pauses; `pause-when-empty-seconds` sets that.
 
 ## Back up
 
@@ -109,6 +115,8 @@ is missing. Bring the mod back.
 
 - Players with accounts (`online-mode=true`), the whitelist with them, and a server that others reach over a network.
   All clients were on the same computer. Nothing here opens a firewall or a router
+- Playing in a normal window: the test clients drew to hidden ones
+- An update between versions that save different data
 - Linux and macOS
 - Horizon's own tools around the server: `horizon-server` with its backups while the server runs, and the launcher's server export
 - Many players, or a server that runs for days

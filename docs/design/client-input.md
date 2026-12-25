@@ -24,10 +24,12 @@ All **read**, in Horizon's server code:
 | Input | What we do with it | Too far, forged, repeated, late |
 | --- | --- | --- |
 | Use a reed | Progress counts the server's ticks between clicks; a gap or another reed starts again | Short clicks give nothing (game). The reach is the game's (read) |
-| Use a screen | Gives what the server counted, once | Two players at once: one gets it, the other nothing (game, earlier trial) |
-| Use a heel, or an item with hand recipes | Opens a window with recipes the server chose | From afar the window opens, closes a tick later, and makes nothing (game) |
+| Use a screen or a bed | Gives what the server counted, once | Two players at once: one gets it, the other nothing (game, earlier trial) |
+| Use a heel or a bench, or an item with hand recipes | Opens a window with recipes the server chose | From afar the window opens, closes a tick later, and makes nothing (game) |
 | Click in a work window | The click has only a picture's number. It must be this player's open window, a picture that exists, and a normal or shift click. Ingredients are checked at the click and again when the work ends; distance (8 blocks) and the station every tick | Wrong slots, modes, windows and players (test). Repeated clicks do not speed work up or make more (game). A click after closing (test); closing ends the work (game). Spectators (game) |
 | Click in a beater's window | The game moves the items; each slot takes only what its recipe needs | Players at the same product (game). Nothing goes into the output slot by hand (tried by hand) |
+| Hold at a treadle, with or without a bay | A full stroke also makes the rock loud. A new stroke at the same place starts its time again, and strokes do not add up | The time and the tool are checked at every click, the reach by the game (read) |
+| Eat a nap | The game eats it. A click on a block of ours does not start eating | Tried in `bed-and-nap.json` (game) |
 | Use a line, pump, pipe or tank | Only reads and answers | Changes nothing (read) |
 | Hold at an anchor, a treadle, or rock with a cord; join braces with a cord | Time counts as at the reed. The finished step waits in a queue with one place for each player | When its turn comes, the server checks again that the player is there, within 8 blocks, with the tool and the price. From 12 blocks nothing is built or paid (game). Two players at one bay (game, `bay-race.json`) |
 | Break rock, an anchor or a brace of a bay | Cancelled, and becomes such a step | As above |
