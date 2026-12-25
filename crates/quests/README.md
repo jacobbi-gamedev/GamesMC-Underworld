@@ -45,9 +45,70 @@ Completion unlocks children immediately. Claiming is optional and pays once.
 Credits are a cumulative counter, with no external inventory grant.
 
 Persist the whole `save()` string atomically before acknowledging a change. Use
-`catalog.load(player_id, saved)` to restore. The tab-separated UFQ1 header contains
-the quest fingerprint, player ID, sequence and credits. Sorted rows hold ID, count
-and claim flag. On failure preserve the original save. Catalog changes require
-an explicit migration before loading existing worlds. The fingerprint detects a
-different quest table. The server must protect save integrity and keep worlds
-separate. Disk transactions, UI and game event hooks remain integration work.
+`catalog.load(player_id, saved)` to restore. The server must protect save integrity
+and keep worlds separate. Disk transactions, UI and game event hooks remain
+integration work.
+
+### When a save cannot be loaded
+
+`load` only reads the text. On an error it returns no player and changes nothing.
+The adapter must then keep the stored text exactly as it is, log the error and leave
+quests off for that player. Never call `start` instead and save over the old text:
+that would lose progress and allow rewards to be paid again.
+
+## Changing quests after a release
+
+A save made with another quest table still loads. Progress is matched by quest ID, so
+[never rename or reuse a shipped ID](../../docs/api/content-format.md#common-rules).
+
+| Change | What happens to an older save |
+| --- | --- |
+| Quest added | It starts empty |
+| Quest removed | It is no longer shown and cannot be claimed. Its row stays in the save unchanged and is used again if the quest returns. Credits stay |
+| Count lowered | Progress that reaches the new count completes the quest on load. It can be claimed once |
+| Count raised | An uncompleted quest keeps its count and continues. A completed one stays completed |
+| Prerequisite added or changed | Progress is kept. The quest advances only while all its prerequisites are complete. A completed quest stays completed and can be claimed |
+| Reward changed | A claimed quest keeps the amount that was paid. An unclaimed one pays the new reward |
+| Event changed | The count is kept and the new event continues it. For a different goal, use a new ID |
+
+A completed quest stops counting, so its count can be below a raised requirement.
+Show it by `completed`, not by comparing counts. Completion found on load is permanent
+from the next `save()`.
+
+An older build with the same save version follows the same rules. It keeps rows of
+quests it does not know.
+
+## Save format
+
+Version `UFQ2` is text. Fields are separated by tabs and every line ends with a newline.
+This player has completed the first quest and claimed its 1 credit:
+
+```text
+UFQ2	<fingerprint>	41	1	1	4
+underforge:first_bar	0	0	0	0
+underforge:first_strand	0	0	0	0
+underforge:first_wedge	0	0	0	0
+underforge:reed	3	1	1	1
+```
+
+- Header: version, fingerprint, player ID, sequence, credits, number of rows.
+- Row: quest ID, count, completed, claimed, amount paid. Rows are sorted by ID.
+
+The fingerprint names the table that wrote the save. It is information for people and
+is not checked.
+
+| Refused | Error |
+| --- | --- |
+| Any other version | `UnsupportedVersion` |
+| Another player's save | `WrongPlayer` |
+| Missing final newline or a wrong number of rows, so a save cut off anywhere | `InvalidSave` |
+| Repeated or unsorted rows, invalid IDs, wrong fields, numbers that are too large | `InvalidSave` |
+| Completed with count 0, claimed but not completed, claimed without payment, payment without claim | `InvalidSave` |
+| Progress while the sequence is 0 | `InvalidSave` |
+| Credits that differ from the sum of all amounts paid, including removed quests | `InvalidSave` |
+
+Three older checks are gone because a table change can cause each case: an unknown or
+missing ID, a count above the required one, and progress on a locked quest. There is no
+checksum. A changed ID or count that still looks valid cannot be detected.
+
+`UFQ1` was never released. It is refused with `UnsupportedVersion`, not converted.
