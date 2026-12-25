@@ -82,6 +82,25 @@ See [running a mod in the game](running-in-game.md) for the steps that work toda
 
 ## Planned game integration
 
+### Package CI and compatibility
+
+Install the [pinned Horizon CLI](horizon-toolchain.md) and add the
+`wasm32-unknown-unknown` target for the selected Rust toolchain.
+From the repository root, run `python scripts/check_mods.py check` to check
+every project in `mods/` in separate disposable directories. Run
+`python scripts/check_mods.py fits` to compare each to the current Nightly.
+Both commands need access to the published SDK. They do not launch the game.
+Update the CLI revision in `.github/actions/horizon/action.yml` with the SDK.
+
+The required CI result includes the Linux package job. The
+[invalid benchmark id on draft PR #78](https://github.com/jacobbi-gamedev/GamesMC-Underworld/actions/runs/51706810665)
+failed the package job and therefore `ci-ok`. The daily check at 06:37 UTC
+reports a confirmed incompatibility by creating, updating or reopening one
+bot issue with a link to the run. Only the reporting job can write issues.
+Close the issue after a successful retest. Unknown results and download
+failures fail the workflow without claiming a compatibility regression.
+Run `python -m unittest discover -s tests/mods` for offline tests.
+
 See [staging the native package](native-staging.md) for the source layout and offline checks.
 
 - `cargo horizon-mod new|check|build|fits` for mod packages
