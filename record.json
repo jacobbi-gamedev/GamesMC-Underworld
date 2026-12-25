@@ -4,16 +4,16 @@
   "branch": "agent/claude/issue-27-implement-the-first-resource-and-process",
   "claim_id": "b3579cc4609e402488934e31b4944f9f",
   "claimed_at": "2026-12-25T02:28:42Z",
-  "expires_at": "2026-12-25T06:28:42Z",
+  "expires_at": "2026-12-25T07:19:44Z",
   "generation": 1,
   "issue": 27,
-  "next_action": "",
-  "nonce": "7716dad2497a4115aeabee23e2ef4b83",
+  "next_action": "merge main, put reed and heel into the start room, verify in the game",
+  "nonce": "5ca7b242c83449bba1868d67b153a5f8",
   "pr": null,
   "previous_branch": null,
-  "progress": "",
-  "renewed_at": "2026-12-25T02:28:42Z",
+  "progress": "Subagent is building the first chain; #26 has merged",
+  "renewed_at": "2026-12-25T03:19:44Z",
   "schema": 1,
   "state": "active",
-  "tests": ""
+  "tests": "not finished"
 }
