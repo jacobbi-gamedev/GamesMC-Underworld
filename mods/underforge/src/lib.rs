@@ -1,7 +1,9 @@
 //! Underforge's native entry point. Staging supplies the ModCore and content sources.
 #![deny(unsafe_code)]
 
+pub mod bays;
 pub mod content;
+pub mod expansion;
 pub mod gather;
 pub mod modcore;
 pub mod networks;
@@ -10,6 +12,7 @@ mod start;
 pub mod terrain;
 pub mod work;
 
+use bays::Bays;
 use content::{
     generated::{FINGERPRINT, RULES},
     loader::{Kind, Tables},
@@ -17,11 +20,11 @@ use content::{
 use gather::Gather;
 use mod_api::{
     BreakBlockEvent, ChunkLoadEvent, ChunkUnloadEvent, CreateSpawnPositionEvent, EntityPlaceEvent,
-    ExplosionDetonateEvent, Flow, Hooks, HostSide, LevelUnloadEvent, MenuClickedEvent,
-    MenuClosedEvent, PlayerBreakSpeedEvent, PlayerLoggedOutEvent, PlayerRespawnPositionEvent,
-    PlayerSpawnLocationEvent, RegisterCommandsEvent, Registrar, RegistrationContext,
-    RightClickItemEvent, RunModCommandEvent, ServerHost, ServerStartedEvent, ServerStoppedEvent,
-    ServerTickEvent, ServerTickPhase,
+    ExplosionDetonateEvent, Flow, Hooks, HostSide, LevelTickPreEvent, LevelUnloadEvent,
+    MenuClickedEvent, MenuClosedEvent, PlayerBreakSpeedEvent, PlayerLoggedOutEvent,
+    PlayerRespawnPositionEvent, PlayerSpawnLocationEvent, RegisterCommandsEvent, Registrar,
+    RegistrationContext, RightClickBlockEvent, RightClickItemEvent, RunModCommandEvent, ServerHost,
+    ServerStartedEvent, ServerStoppedEvent, ServerTickEvent, ServerTickPhase,
 };
 use modcore::{Catalog, Definition, Id, IdError, Key, Name, Origin, Problem, Registry};
 use power::Lines;
@@ -34,6 +37,7 @@ struct Underforge {
     catalog: OnceLock<Catalog<()>>,
     chain: OnceLock<(Arc<Gather>, Arc<Work>)>,
     lines: OnceLock<Arc<Lines>>,
+    bays: OnceLock<Bays>,
 }
 
 // The SDK gives native mods no `log` crate; standard error reaches the game's output.
@@ -54,7 +58,9 @@ impl Hooks for Underforge {
                 );
                 if let Some(rules) = RULES {
                     let tables = Tables::GENERATED;
-                    let clicks = Arc::default();
+                    let clicks: Arc<gather::Clicks> = Arc::default();
+                    let bays = Bays::register(r, rules, tables, Arc::clone(&clicks));
+                    let _ = self.bays.set(bays);
                     let work = Work::register(r, tables, Arc::clone(&clicks));
                     match Gather::register(r, rules, tables.sources, tables.tools, clicks) {
                         Ok(gather) => {
@@ -82,9 +88,6 @@ impl Hooks for Underforge {
         if let Some((gather, work)) = self.chain.get() {
             gather.tick(host);
             work.tick(host);
-        }
-        if let Some(lines) = self.lines.get() {
-            lines.tick(host);
         }
     }
 
@@ -127,6 +130,25 @@ impl Hooks for Underforge {
         }
     }
 
+    fn level_tick_pre(&self, host: HostSide<'_>, _: &mut LevelTickPreEvent) {
+        let HostSide::Server(host) = host else {
+            return;
+        };
+        if let Some(bays) = self.bays.get() {
+            bays.tick(host);
+        }
+        if let Some(lines) = self.lines.get() {
+            lines.tick(host);
+        }
+    }
+
+    fn right_click_block(&self, host: HostSide<'_>, event: &mut RightClickBlockEvent<'_>) -> Flow {
+        match (self.bays.get(), host) {
+            (Some(bays), HostSide::Server(host)) => bays.use_block(host, event),
+            _ => Flow::Continue,
+        }
+    }
+
     fn right_click_item(&self, host: HostSide<'_>, event: &mut RightClickItemEvent<'_>) -> Flow {
         match (self.chain.get(), host) {
             (Some((_, work)), HostSide::Server(host)) => work.use_item(host, event),
@@ -150,6 +172,9 @@ impl Hooks for Underforge {
         if let Some((gather, work)) = self.chain.get() {
             gather.forget(event.player);
             work.forget(event.player);
+        }
+        if let Some(bays) = self.bays.get() {
+            bays.forget(event.player);
         }
     }
 
@@ -209,9 +234,14 @@ impl Hooks for Underforge {
     }
 
     fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
-        match (start::keep_from_breaking(host, event), self.chain.get()) {
-            (Flow::Continue, Some((gather, _))) => gather.break_block(host, event),
-            (flow, _) => flow,
+        if let Flow::Cancel = start::keep_from_breaking(host, event) {
+            return Flow::Cancel;
+        }
+        let bays = self.bays.get().map(|bays| bays.break_block(host, event));
+        match (bays, self.chain.get()) {
+            (Some(Flow::Cancel), _) => Flow::Cancel,
+            (_, Some((gather, _))) => gather.break_block(host, event),
+            _ => Flow::Continue,
         }
     }
 
@@ -225,6 +255,9 @@ impl Hooks for Underforge {
         event: &mut ExplosionDetonateEvent<'_>,
     ) {
         start::keep_from_exploding(host, event);
+        if let Some(bays) = self.bays.get() {
+            bays.keep_from_exploding(host, event);
+        }
     }
 }
 

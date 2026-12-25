@@ -10,7 +10,7 @@ texture exists, or, for V7, what the adapter registers. For a Horizon file it ch
 described here.
 
 At startup the mod puts the ids of all blocks, items, machines, sources and tools into one registry, and names and leaves
-out what it cannot use. [In the game](#in-the-game) says what the files do so far. Five rock blocks without an item make
+out what it cannot use. [In the game](#in-the-game) says what the files do so far. Rock blocks without an item make
 up the [start area](../design/underground-start.md#in-the-game). Other Horizon behaviour below was read
 from source at [the pinned revision](../development/horizon-toolchain.md) and has not been run in the game.
 
@@ -279,12 +279,33 @@ it.
 { "format": 1, "cut_ticks": 80 }
 ```
 
+`definitions/tool/shoe.json`, driven by a block:
+
+```json
+{ "format": 1, "bay": { "line": "row", "block": "underforge:treadle", "ticks": 80 } }
+```
+
+`definitions/tool/cord.json`, which gathers beats and spends them:
+
+```json
+{
+  "format": 1,
+  "bay": { "line": "strip", "beats": 1 },
+  "charge": { "ticks": 80, "gain": 3, "holds": 6 }
+}
+```
+
 | Field | Type | Limits | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `format` | integer | 1 | required | |
-| `cut_ticks` | integer | 1–72000 | none | Time to cut one block. Without it the tool is only a `station`, like the cord |
-
-Braced cuts by row or strip belong to #53, which adds the fields it needs.
+| `cut_ticks` | integer | 1–72000 | none | Time to cut one block. Without it the tool is only a `station`, like a cord without the other fields |
+| `bay.line` | word | `"row"`, `"strip"` | with `bay` | Opens a [braced bay](../design/underground-start.md#one-bay-three-ways-to-open-it) by rows or by strips |
+| `bay.block` | id | a block | none | The block that drives the tool. Without it the player touches both braces with the tool |
+| `bay.ticks` | integer | 1–72000 | with `block` | Work at the block for one line. Not allowed without `block` |
+| `bay.beats` | integer | 0–`charge.holds` | 0 | Beats that one line costs. Needs `charge` |
+| `charge.ticks` | integer | 1–72000 | with `charge` | Time held against rock for one gain |
+| `charge.gain` | integer | 1–`holds` | with `charge` | Beats gained |
+| `charge.holds` | integer | 1–64 | with `charge` | Most beats that the tool keeps |
 
 ## Power
 
@@ -326,7 +347,8 @@ Ours, for #28. A block in a [power network](../design/power.md); its id is the b
   "site_radius": 4,
   "site_full": 2,
   "hum_radius": 8,
-  "hum_time": 2400
+  "hum_time": 2400,
+  "bay_reach": 6
 }
 ```
 
@@ -347,6 +369,10 @@ except the tag below, so a new source, recipe or tool of these kinds needs only 
 | Recipe at `"hand"` | Use any of the ingredients, unless it can be eaten. A window shows all hand recipes |
 | Recipe at a machine without `slots` | Use the machine. The window shows its recipes |
 | Tool with `cut_ticks` | In the main hand, cuts any block in the tag `underforge:rock` in that time, whatever its hardness. Effects such as haste still count |
+| Recipe at the `"anchor"` for `underforge:brace` | Hold "use" on an anchor of a [bay](../design/underground-start.md#bays-in-the-game), with an empty hand or an ingredient |
+| Tool with `bay` and `block` | Hold "use" on the block with the tool. It cuts the nearest bay within `bay_reach` |
+| Tool with `bay` and no `block` | Use it on one brace of a bay and then on the other |
+| Tool with `charge` | Hold "use" on rock with it. The item keeps its beats in `minecraft:custom_data`, with a version |
 
 A click in the window starts the work, and a shift-click repeats it. Ingredients stay in the pack until the time is up;
 then they are taken and the result is given together, or neither. Closing the window or walking away loses only the time.
@@ -354,7 +380,7 @@ then they are taken and the result is given together, or neither. Closing the wi
 A source drops its contents when it is broken. One saved by a newer version is left as it is: it cannot be used, and a
 player cannot break it. Commands and other causes still can, and then its contents are lost, with a line in the log.
 
-**Not done yet.** Machines with `slots`, `energy` or `sides`; the `anchor`; loud rock, so a source with `"hum": "loud"`
+**Not done yet.** Machines with `slots`, `energy` or `sides`; recipes at the `anchor` for anything but the brace; loud rock, so a source with `"hum": "loud"`
 gives nothing and all rock counts as still; `min_distance`; `cut_bare`; a visible sign on a full source, which only says so
 when used. Screens hang on walls only, because their template is a ladder.
 

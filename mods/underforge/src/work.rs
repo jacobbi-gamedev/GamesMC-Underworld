@@ -11,13 +11,13 @@ use super::gather::{Clicks, give, item_name, lock, number, player_in, say, secon
 use mod_api::{
     BlockPart, CraftingRecipeCodec, Flow, HostTransaction, Identifier, InteractionResult, ItemKey,
     ItemPlace, ItemResource, ItemStack, MenuClickedEvent, MenuReplace, PlayerRef, RecipeSerializer,
-    Registrar, RightClickItemEvent, ServerHost, Text, UseItemOnEvent, UseWithoutItemEvent,
+    Registrar, RightClickItemEvent, ServerHost, Text, Transaction, UseItemOnEvent, UseWithoutItemEvent,
     serde_json,
 };
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-const RECIPES: &str = "underforge:work";
+pub const RECIPES: &str = "underforge:work";
 /// How far a player may stand from the middle of a station while working, in blocks.
 const REACH: f64 = 8.0;
 /// The off hand, after the 36 slots of the main inventory.
@@ -108,11 +108,11 @@ impl RecipeSerializer for Serializer {
     }
 }
 
-fn item(host: &dyn mod_api::Host, id: &str) -> Option<ItemKey> {
+pub fn item(host: &dyn mod_api::Host, id: &str) -> Option<ItemKey> {
     host.item_key(&Identifier::parse(id).ok()?)
 }
 
-fn slots(player: u128) -> impl Iterator<Item = ItemPlace> {
+pub fn slots(player: u128) -> impl Iterator<Item = ItemPlace> {
     let slots = (0..36).chain([OFF_HAND]);
     slots.map(move |slot| ItemPlace::PlayerSlot { player, slot })
 }
@@ -138,28 +138,39 @@ pub fn check(host: &mut dyn ServerHost, player: u128, recipe: &Recipe) -> Result
     Ok(())
 }
 
+/// Takes the ingredients. After an error the caller must give up the transaction.
+pub fn take(
+    host: &mut dyn ServerHost,
+    tx: &Transaction,
+    player: u128,
+    recipe: &Recipe,
+) -> Result<(), Refusal> {
+    for Amount { id, count: needs } in &recipe.inputs {
+        let item = item(host, id).ok_or(Refusal::Unknown)?;
+        let mut left = *needs;
+        for place in slots(player) {
+            let stack = place.stack(host).filter(|stack| stack.item() == item);
+            if let Some(stack) = stack.filter(|_| left > 0) {
+                let part = left.min(stack.count());
+                left -= place
+                    .extract(host, tx, &ItemResource::of(&stack), part)
+                    .min(part);
+            }
+        }
+        if left > 0 {
+            let (needs, has) = (*needs, needs - left);
+            return Err(Refusal::Missing { item, needs, has });
+        }
+    }
+    Ok(())
+}
+
 /// Takes the ingredients and gives the result, or changes nothing.
 pub fn make(host: &mut dyn ServerHost, player: u128, recipe: &Recipe) -> Result<ItemKey, Refusal> {
     check(host, player, recipe)?;
     let result = item(host, &recipe.result.id).ok_or(Refusal::Unknown)?;
     host.transaction(|host, tx| {
-        for Amount { id, count: needs } in &recipe.inputs {
-            let item = item(host, id).ok_or(Refusal::Unknown)?;
-            let mut left = *needs;
-            for place in slots(player) {
-                let stack = place.stack(host).filter(|stack| stack.item() == item);
-                if let Some(stack) = stack.filter(|_| left > 0) {
-                    let part = left.min(stack.count());
-                    left -= place
-                        .extract(host, tx, &ItemResource::of(&stack), part)
-                        .min(part);
-                }
-            }
-            if left > 0 {
-                let (needs, has) = (*needs, needs - left);
-                return Err(Refusal::Missing { item, needs, has });
-            }
-        }
+        take(host, tx, player, recipe)?;
         let wanted = recipe.result.count;
         match give(host, tx, player, result, wanted, None) {
             given if given == wanted => Ok(result),
@@ -404,7 +415,7 @@ impl Work {
     }
 }
 
-fn refuse(host: &mut dyn ServerHost, player: PlayerRef, refusal: Refusal) {
+pub fn refuse(host: &mut dyn ServerHost, player: PlayerRef, refusal: Refusal) {
     match refusal {
         Refusal::Missing { item, needs, has } => {
             let arguments = vec![number(needs), item_name(host, item), number(has)];

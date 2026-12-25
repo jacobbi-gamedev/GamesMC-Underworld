@@ -1,6 +1,7 @@
 {
   "format": 1,
   "world": [
+    "underforge:anchor",
     "underforge:bowed_leaf",
     "underforge:folded_band",
     "underforge:folded_leaf",
@@ -8,11 +9,12 @@
     "underforge:heel",
     "underforge:light",
     "underforge:loose_leaf",
-    "underforge:reed"
+    "underforge:reed",
+    "underforge:seam"
   ],
   "exceptions": {
-    "underforge:bar": "Needs the treadle and tang of the resource design, which are not built yet.",
+    "underforge:bar": "Needs the tang of the resource design, which is not built yet.",
     "underforge:nap": "Grows on the bed of the resource design, which is not built yet.",
-    "underforge:strand": "Needs the cord and lull of the resource design, which are not built yet."
+    "underforge:strand": "Needs the lull of the resource design, which is not built yet."
   }
 }

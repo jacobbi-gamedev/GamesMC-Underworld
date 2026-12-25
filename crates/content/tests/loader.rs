@@ -38,6 +38,8 @@ const REED_BLOCK: Block = Block {
 const WEDGE: Tool = Tool {
     id: "underforge:wedge",
     cut_ticks: None,
+    bay: None,
+    charge: None,
 };
 
 fn load(tables: Tables) -> (Catalog<()>, Vec<Problem>) {

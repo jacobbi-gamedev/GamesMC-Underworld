@@ -37,6 +37,15 @@
       "sha256": "e448d738e8c3235319ae2d057d089a23c0373e57d9761521f591c8d31ff47849"
     },
     {
+      "path": "mods/underforge/assets/underforge/textures/block/anchor.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "34d244c1aeecfc295e16f5aa00e868f9292bf5aaf6d7d2a6dfa8cee4ed978ae6"
+    },
+    {
       "path": "mods/underforge/assets/underforge/textures/block/bowed_leaf.png",
       "author": "claude",
       "method": "script",
@@ -44,6 +53,15 @@
       "licence": "pending",
       "date": "2026-12-25",
       "sha256": "baaf3338c84c2445b812edf3d1ecb4c2bb47a2b96755067eac66efff4de9c80b"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/brace.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "c06a3d91790cc20d06be55cb4763491319b186f0de4b1e86750bd4f8e944daf8"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/catch.png",
@@ -145,6 +163,33 @@
       "sha256": "b2f913ea0c89ec463304b357592dc9b433da8a6592dc0869644425ad172cd442"
     },
     {
+      "path": "mods/underforge/assets/underforge/textures/block/seam.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "373f8078473f992bb5659894ea8b735501b6aec5b85095b19da6e505c795e22b"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/seam_jammed.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "4e3d95f45b4673a5f4f2e9ace347888df0fd301f4457e421219737ed7e7f5f50"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/seam_raised.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "fb20c639e438bd5afcf4cb7ca00e89984a9cd779b51e71b65c0b4ac8cbd14c48"
+    },
+    {
       "path": "mods/underforge/assets/underforge/textures/block/tie.png",
       "author": "claude",
       "method": "script",
@@ -152,6 +197,33 @@
       "licence": "pending",
       "date": "2026-12-25",
       "sha256": "088b8658435c2dc2813d61cd4866b01176e3f9ba0282940793dffb4c680f933e"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/treadle_side.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "484a2c1adc1b6b00ff4274a40d6713efeb0376731b55e467728824dbed5e57c5"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/treadle_top.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "17a1b7e51e7a0e85943c5bfd44733a2b31c0dff60bb73d1ce1b9e6a7f49d72c5"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/item/cord.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "1ced997bed9aff5f7e45a73f2a4ddbf42668468be2e94f2293348b08120d6d26"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/item/fibre.png",
@@ -179,6 +251,15 @@
       "licence": "pending",
       "date": "2026-12-25",
       "sha256": "d8c1a18088c763ab44a45ff27d17f7cd9e159f735e305022ec8205f316be06cb"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/item/shoe.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "63681fd17087c8defe864dc8af7ca3cace5da0853ec9a0637abd56b194a36a27"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/item/wedge.png",

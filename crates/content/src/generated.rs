@@ -2,11 +2,19 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "010a4662b27a72e07ed6077568ddd3e671d7e118e448f170a3509bb46ec4135f";
+pub static FINGERPRINT: &str = "c22dc7632328692d98b492e27d2dfe1e952039d856f1e854a581f97161efeb5a";
 
 pub static BLOCKS: &[Block] = &[
     Block {
+        id: "underforge:anchor",
+        item: false,
+    },
+    Block {
         id: "underforge:bowed_leaf",
+        item: false,
+    },
+    Block {
+        id: "underforge:brace",
         item: false,
     },
     Block {
@@ -54,16 +62,26 @@ pub static BLOCKS: &[Block] = &[
         item: true,
     },
     Block {
+        id: "underforge:seam",
+        item: false,
+    },
+    Block {
         id: "underforge:tie",
+        item: true,
+    },
+    Block {
+        id: "underforge:treadle",
         item: true,
     },
 ];
 
 /// Items with a file of their own. A block's item is in `BLOCKS`.
 pub static ITEMS: &[&str] = &[
+    "underforge:cord",
     "underforge:fibre",
     "underforge:grit",
     "underforge:nap",
+    "underforge:shoe",
     "underforge:wedge",
 ];
 
@@ -137,10 +155,40 @@ pub static SOURCES: &[Source] = &[
     },
 ];
 
-pub static TOOLS: &[Tool] = &[Tool {
-    id: "underforge:wedge",
-    cut_ticks: Some(80),
-}];
+pub static TOOLS: &[Tool] = &[
+    Tool {
+        id: "underforge:cord",
+        cut_ticks: None,
+        bay: Some(BayCut {
+            line: BayLine::Strip,
+            block: None,
+            ticks: 0,
+            beats: 1,
+        }),
+        charge: Some(Charge {
+            ticks: 80,
+            gain: 3,
+            holds: 6,
+        }),
+    },
+    Tool {
+        id: "underforge:shoe",
+        cut_ticks: None,
+        bay: Some(BayCut {
+            line: BayLine::Row,
+            block: Some("underforge:treadle"),
+            ticks: 80,
+            beats: 0,
+        }),
+        charge: None,
+    },
+    Tool {
+        id: "underforge:wedge",
+        cut_ticks: Some(80),
+        bay: None,
+        charge: None,
+    },
+];
 
 pub static POWER: &[Power] = &[
     Power {
@@ -164,4 +212,5 @@ pub static RULES: Option<Rules> = Some(Rules {
     site_full: 2,
     hum_radius: 8,
     hum_time: 2400,
+    bay_reach: 6,
 });

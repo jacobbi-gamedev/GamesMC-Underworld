@@ -119,7 +119,7 @@ class V02Format(Case):
 class V03Fields(Case):
     def test_missing_and_unknown(self):
         for file, required in [(SCREEN, "mount gives work period holds site"), (MESH, "type station tier inputs result time"),
-                               (RULES, "cut_bare site_radius site_full hum_radius hum_time"),
+                               (RULES, "cut_bare site_radius site_full hum_radius hum_time bay_reach"),
                                (f"{ITEM}/nap.json", "template max_stack_size"), (f"{BLOCK}/light.json", "template"),
                                (f"{MENU}/bench.json", "slots"), (f"{POWER}/catch.json", "work per_tick"),
                                (f"{POWER}/tie.json", "work"), (f"{POWER}/coil.json", "work capacity")]:
@@ -159,9 +159,25 @@ class V03Fields(Case):
         self.each(SCREEN, "loud_period.num", "V3", [0, 101], [100])
         self.each(f"{TOOL}/wedge.json", "cut_ticks", "V3", [0, 72001], [1, 72000])
         self.each(f"{ITEM}/nap.json", "max_stack_size", "V3", [0, 100, 64.0], [2, 99])
-        for name, high in (("cut_bare", 72000), ("site_radius", 64), ("hum_radius", 64), ("hum_time", 72000)):
+        for name, high in (("cut_bare", 72000), ("site_radius", 64), ("hum_radius", 64), ("hum_time", 72000), ("bay_reach", 64)):
             self.each(RULES, name, "V3", [0, high + 1], [1, high])
         self.each(RULES, "site_full", "V3", [0, 17], [1])
+
+    def test_bay_tools(self):
+        shoe, cord = f"{TOOL}/shoe.json", f"{TOOL}/cord.json"
+        self.each(shoe, "bay.line", "V3", ["column", None, 1], ["strip", "row"])
+        self.each(shoe, "bay.ticks", "V3", [0, 72001, 2.0], [1, 72000])
+        self.each(cord, "bay.beats", "V3", [-1, 7], [0, 6])
+        self.each(cord, "charge.gain", "V3", [0, 7], [1, 6])
+        self.each(cord, "charge.holds", "V3", [0, 65], [3, 64])
+        self.each(cord, "charge.ticks", "V3", [0, 72001], [1, 72000])
+        self.files[shoe]["bay"] = {"line": "row", "block": "underforge:none", "ticks": 1}
+        self.files[cord]["bay"]["ticks"] = 5
+        self.broken(("V3", cord, "bay.ticks", "needs block"), ("V6", shoe, "bay.block", "no block"))
+        self.files[shoe]["bay"] = {"line": "row", "block": "underforge:treadle", "beats": 1, "odd": 1}
+        self.files[cord] = {"format": 1, "bay": {}}
+        self.broken(("V3", cord, "bay.line", "missing"), ("V3", shoe, "bay.ticks", "missing"),
+                    ("V3", shoe, "bay.beats", "not between 0 and 0"), ("V3", shoe, "bay.odd", "unknown"))
 
     def test_message(self):
         self.files[MESH]["inputs"][1]["count"] = 120
@@ -701,7 +717,7 @@ class V17Assets(Case):
 
 class All(Case):
     def test_page_examples_are_used(self):
-        self.assertEqual(len(page_examples()), 14)
+        self.assertEqual(len(page_examples()), 16)
         self.assertLessEqual(set(page_examples()), set(self.files))
 
     def test_every_error_at_once_in_order(self):
@@ -763,7 +779,7 @@ class Generate(Case):
         add_item(self.files, "a_tool")
         self.files[f"{TOOL}/a_tool.json"] = {"format": 1}
         text = self.text()
-        for table, count in (("BLOCKS", 11), ("MACHINES", 2), ("SOURCES", 4), ("TOOLS", 2), ("POWER", 3)):
+        for table, count in (("BLOCKS", 11), ("MACHINES", 2), ("SOURCES", 4), ("TOOLS", 4), ("POWER", 3)):
             rows = re.findall(r'^        id: "(.*)"', text.split(f"static {table}")[1].split("\n];")[0], re.M)
             self.assertEqual(len(rows), count)
             self.assertEqual(rows, sorted(rows))

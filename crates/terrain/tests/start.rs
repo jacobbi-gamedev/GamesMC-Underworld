@@ -177,6 +177,11 @@ fn every_direction_can_be_dug_in_layers() {
     let mut expected = vec![Cell::LooseLeaf; 4];
     expected.extend([Cell::BowedLeaf; 8]);
     expected.extend([Cell::FoldedLeaf; 18]);
+    // A bay lies across each level way out, where a layer begins.
+    let mut level = expected.clone();
+    for distance in BAY_DISTANCES {
+        level[distance as usize - 1] = Cell::Seam;
+    }
     // Straight on from the middle of each wall and the ceiling. Down starts beside the landing.
     for (start, step) in [
         ([5, 32, 0], [1, 0, 0]),
@@ -186,6 +191,45 @@ fn every_direction_can_be_dug_in_layers() {
         ([0, 36, 0], [0, 1, 0]),
         ([3, 31, 0], [0, -1, 0]),
     ] {
-        assert_eq!(layers(start, step), expected, "{start:?} {step:?}");
+        let expected = if step[1] == 0 { &level } else { &expected };
+        assert_eq!(&layers(start, step), expected, "{start:?} {step:?}");
     }
+}
+
+#[test]
+fn a_bay_is_three_by_three_with_two_anchors_on_the_near_side() {
+    let terrain = terrain(42);
+    let mut seen = Vec::new();
+    for bay in Bay::all() {
+        let seams: Vec<Pos> = (0..9).map(|i| bay.pos(Spot::Seam(i))).collect();
+        let anchors = [0, 1].map(|i| bay.pos(Spot::Anchor(i)));
+        let far = distance(seams[4]);
+        assert!(BAY_DISTANCES.contains(&far));
+        for (i, &seam) in seams.iter().enumerate() {
+            assert_eq!(terrain.cell(seam), Cell::Seam);
+            assert_eq!(distance(seam), far);
+            assert_eq!(seam[1], 34 - i as i32 / 3);
+            assert_eq!(Bay::find(seam), Some((bay, Spot::Seam(i))));
+            seen.push(seam);
+        }
+        for (i, &anchor) in anchors.iter().enumerate() {
+            assert_eq!(terrain.cell(anchor), Cell::Anchor);
+            assert_eq!(distance(anchor), far - 1);
+            // Level with the middle row and directly in front of the outer column on its side.
+            let behind = seams[3 + 2 * i];
+            assert_eq!(
+                (0..3).map(|k| behind[k].abs_diff(anchor[k])).sum::<u32>(),
+                1
+            );
+            seen.push(anchor);
+        }
+    }
+    seen.sort();
+    seen.dedup();
+    assert_eq!(seen.len(), 8 * 11);
+    // Nothing else is marked, and the way round a bay is plain rock.
+    let marked = |cell| matches!(cell, Cell::Seam | Cell::Anchor);
+    let count = near(26).filter(|&pos| marked(terrain.cell(pos))).count();
+    assert_eq!(count, seen.len());
+    assert!(seen.iter().all(|&pos| !is_protected(pos)));
 }

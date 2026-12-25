@@ -1,5 +1,10 @@
 {
   "values": [
-    "underforge:loose_leaf", "underforge:bowed_leaf", "underforge:folded_leaf", "underforge:folded_band"
+    "underforge:loose_leaf",
+    "underforge:bowed_leaf",
+    "underforge:folded_leaf",
+    "underforge:folded_band",
+    "underforge:seam",
+    "underforge:anchor"
   ]
 }

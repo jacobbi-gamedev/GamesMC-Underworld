@@ -56,6 +56,8 @@ knows nothing about the game. `mods/underforge/src/power.rs` tells it what chang
   on. When the chunk returns, the line joins and shares again.
 - **Work only on change.** A line shares once when something in it changes. Only a line with a catch and with room is
   visited again, every 20 ticks. A full line, or one without a catch, costs nothing.
+- **Each level by itself.** The game changes block entities only in the level it works on, so the lines of a level are
+  settled at the start of that level's tick.
 - **All or nothing.** The amounts of one line are saved in one transaction. If that fails, the line keeps what it had, the
   log says so once, and the line rests until one of its blocks changes.
 - **Unknown data stays.** A coil whose data has another version is left out of its line and never written. Its item
@@ -67,9 +69,10 @@ done since the server started.
 ## In the game
 
 [`power-line.json`](../../tests/game/scenarios/power-line.json) checks this on a real server: making, sharing, cutting,
-unloading at rest and at work, a restart, moving a full coil, a coil of a newer version, and making the three blocks. By
-hand, a coil kept its contents in an explosion, and three crowded catches made 26 beats each every 20 ticks. A save that
-fails, and random building, breaking, unloading and restarting, are only covered by the tests of the crate.
+unloading at rest and at work, a restart, moving a full coil, a coil of a newer version, a line in the Nether, and making
+the three blocks. By hand, a coil kept its contents in an explosion, and three crowded catches made 26 beats each every
+20 ticks. A save that fails, and random building, breaking, unloading and restarting, are only covered by the tests of
+the crate.
 
 ## Known limits
 

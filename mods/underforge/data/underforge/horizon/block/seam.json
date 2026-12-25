@@ -1,0 +1,22 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "hardness": 4,
+    "requires_tool": true,
+    "push_reaction": "IMMOVEABLE"
+  },
+  "state_properties": {
+    "pressure": {
+      "type": "enum",
+      "values": [
+        "quiet",
+        "raised",
+        "jammed"
+      ]
+    }
+  },
+  "default_state": {
+    "pressure": "quiet"
+  },
+  "item": false
+}

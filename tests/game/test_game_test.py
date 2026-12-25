@@ -206,6 +206,14 @@ class Players(RunnerCase):
                                   {"control": ["Tester", "status"], "expect": '"calls": 3', "timeout": 20}])
         self.assertEqual(code, 0, output)
 
+    def test_click_on_an_item(self):
+        """The slot of a window that shows the item, not the player's own slot with the same item."""
+        def click(what):
+            return {"name": "x", "control": ["Tester", "click-slot", what], "expect": "^clicked 301$", "timeout": 2}
+        code, output = self.play([{"join": "Tester"}, click("underforge:light"), click("301")])
+        self.assertEqual(code, 0, output)
+        self.assert_failed(self.play([{"join": "Tester"}, click("underforge:ligh")]), "x", "horizon-ctl menu", "wedge")
+
     def test_control_that_hangs_or_refuses(self):
         self.assert_failed(self.play([{"join": "Tester"}, {"name": "x", "control": ["Tester", "hang"],
                                                            "timeout": 0.5}]), "x", "no answer within")

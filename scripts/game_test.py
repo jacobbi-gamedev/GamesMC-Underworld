@@ -391,9 +391,13 @@ class Session:
     def control_file(self, name: str) -> Path:
         return self.work / f"{name}.json"  # with .json, Horizon uses the same transport on every system
 
-    def control(self, words: list[str], expect: str | None, timeout: float) -> None:
-        """Run horizon-ctl once, or with `expect` again and again until its reply matches."""
+    def control(self, words: list[str], expect: str | None, timeout: float) -> str:
+        """Run horizon-ctl once, or with `expect` again and again until its reply matches. Return the reply."""
         player, *command = words
+        if command[0] == "click-slot" and ":" in command[-1]:
+            # The slots of an open window start at 300, those below are the player's own.
+            shows = rf'"slot":(3\d\d),"stack":\{{[^}}]*"item":"{re.escape(command[-1])}"'
+            command[-1] = re.search(shows, self.control([player, "menu"], shows, timeout))[1]
         deadline = time.monotonic() + timeout
         while True:
             left = max(deadline - time.monotonic(), 0.1)
@@ -411,7 +415,7 @@ class Session:
             reply = "\n".join(call.lines)
             result = f"exit code {code}" if code is not None else f"no answer within {limit:.0f} s"
             if code == 0 and (expect is None or re.search(expect, reply)):
-                return
+                return reply
             self.check_alive()
             if expect is None or time.monotonic() >= deadline:
                 wanted = f" and no reply matched /{expect}/ within {timeout:g} s" if expect else ""

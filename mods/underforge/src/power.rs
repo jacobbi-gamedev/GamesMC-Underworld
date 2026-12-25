@@ -191,7 +191,8 @@ impl Lines {
         lock(&self.grids).clear();
     }
 
-    /// Start of a server tick. Without a change and without a running network this does nothing.
+    /// Start of the tick of one level. Only then does the game accept changes to its block entities.
+    /// Without a change and without a running network this does nothing.
     pub fn tick(&self, host: &mut dyn ServerHost) {
         let events = std::mem::take(&mut *lock(&self.events));
         let mut grids = lock(&self.grids);
@@ -216,9 +217,10 @@ impl Lines {
                 }
             }
         }
-        for (dimension, grid) in grids.iter_mut().filter(|(_, grid)| !grid.is_idle()) {
+        let dimension = host.dimension();
+        if let Some(grid) = grids.get_mut(dimension).filter(|grid| !grid.is_idle()) {
             let Some(level) = host.level(dimension) else {
-                continue;
+                return;
             };
             grid.update(LOOKS_PER_TICK, |pos| match level.block(host, pos) {
                 None => Seen::Unloaded,

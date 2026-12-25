@@ -36,7 +36,8 @@ class Case(unittest.TestCase):
     def setUp(self):
         """A reed in the room gives fibre, and the world has rock. Nothing else."""
         self.files = {LANG: {f"tier.underforge.{n}": f"Name {n}" for n in range(4)}}
-        self.files[RULES] = {"format": 1, "cut_bare": 400, "site_radius": 4, "site_full": 2, "hum_radius": 8, "hum_time": 9}
+        self.files[RULES] = {"format": 1, "cut_bare": 400, "site_radius": 4, "site_full": 2, "hum_radius": 8, "hum_time": 9,
+                             "bay_reach": 6}
         self.files[ROCK_TAG] = {"values": [ours("rock")]}
         for name in ("reed", "rock"):
             add_block(self.files, name, item=False)
