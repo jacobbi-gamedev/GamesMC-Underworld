@@ -7,8 +7,11 @@ pub mod questbook_server;
 pub mod questbook_ui;
 pub mod quests;
 
+use mod_api::{
+    ClientHost, ClientTickPreEvent, Flow, ScreenKeyPressedPreEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent,
+};
 use mod_api::{Hooks, Registrar, RegistrationContext, ServerHost, ServerStartedEvent};
-use mod_api::{ClientHost, ClientTickPreEvent, Flow, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent};
 use modcore::{Catalog, Definition, Id, Key, Name, Origin, Registry};
 
 #[derive(Default)]
@@ -19,7 +22,11 @@ impl Hooks for Underforge {
     fn register(&self, registrar: &mut dyn Registrar, context: &RegistrationContext) {
         questbook_server::register(registrar);
         questbook_ui::register(registrar);
-        match smoke_catalog() {
+        match smoke_catalog(&[Feature {
+            id: "modcore",
+            module: "modcore",
+            source: "src/lib.rs",
+        }]) {
             // The SDK gives native mods no `log` crate; standard error reaches the game's output.
             Ok(catalog) => eprintln!(
                 "Underforge: ModCore registered {} definition(s)",
@@ -41,30 +48,96 @@ impl Hooks for Underforge {
         questbook_ui::screen_render_post(host, event);
     }
 
-    fn screen_mouse_button_pressed_pre(&self, host: &dyn ClientHost, event: &mut ScreenMouseButtonPressedPreEvent<'_>) -> Flow {
+    fn screen_mouse_button_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseButtonPressedPreEvent<'_>,
+    ) -> Flow {
         questbook_ui::screen_mouse_button_pressed_pre(host, event)
     }
 
-    fn screen_key_pressed_pre(&self, host: &dyn ClientHost, event: &mut ScreenKeyPressedPreEvent<'_>) -> Flow {
+    fn screen_key_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenKeyPressedPreEvent<'_>,
+    ) -> Flow {
         questbook_ui::screen_key_pressed_pre(host, event)
     }
 }
 
+#[derive(Clone, Copy)]
+struct Feature {
+    id: &'static str,
+    module: &'static str,
+    source: &'static str,
+}
+
 // Exercise the shared registry without installing placeholder items in a world.
-fn smoke_catalog() -> Result<Catalog<()>, Box<dyn std::error::Error>> {
+fn smoke_catalog(features: &[Feature]) -> Result<Catalog<()>, Box<dyn std::error::Error>> {
     let namespace = Name::new("underforge")?;
     let mut registry = Registry::new(namespace.clone());
-    registry.declare(Definition {
-        key: Key {
-            kind: Name::new("feature")?,
-            id: Id::new(namespace.as_str(), "modcore")?,
-        },
-        origin: Origin {
-            feature: Name::new("modcore")?,
-            source: "src/lib.rs".into(),
-        },
-        references: Vec::new(),
-        value: (),
-    });
+    for feature in features {
+        registry.declare(Definition {
+            key: Key {
+                kind: Name::new("feature")?,
+                id: Id::new(namespace.as_str(), feature.id)?,
+            },
+            origin: Origin {
+                feature: Name::new(feature.module)?,
+                source: feature.source.into(),
+            },
+            references: Vec::new(),
+            value: (),
+        });
+    }
     Ok(registry.freeze()?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const INDUSTRY: Feature = Feature {
+        id: "press",
+        module: "industry",
+        source: "industry.rs",
+    };
+    const MAGIC: Feature = Feature {
+        id: "focus",
+        module: "magic",
+        source: "magic.rs",
+    };
+
+    #[test]
+    fn modules_share_one_catalog_in_key_order() {
+        let forward = smoke_catalog(&[INDUSTRY, MAGIC]).unwrap();
+        let reverse = smoke_catalog(&[MAGIC, INDUSTRY]).unwrap();
+        assert!(forward.iter().eq(reverse.iter()));
+        let entries: Vec<_> = forward
+            .iter()
+            .map(|entry| (entry.key.id.to_string(), entry.origin.feature.as_str()))
+            .collect();
+        assert_eq!(
+            entries,
+            [
+                ("underforge:focus".to_string(), "magic"),
+                ("underforge:press".to_string(), "industry"),
+            ]
+        );
+    }
+
+    #[test]
+    fn duplicate_across_modules_reports_both_origins_in_either_order() {
+        let conflict = Feature {
+            id: INDUSTRY.id,
+            ..MAGIC
+        };
+        for features in [[INDUSTRY, conflict], [conflict, INDUSTRY]] {
+            let error = smoke_catalog(&features).unwrap_err();
+            assert_eq!(
+                error.to_string(),
+                "feature underforge:press is defined by both industry (industry.rs) and magic (magic.rs)"
+            );
+        }
+    }
 }
