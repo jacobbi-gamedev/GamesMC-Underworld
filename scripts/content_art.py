@@ -197,7 +197,76 @@ WEDGE = """
 ................
 """
 
-SPRITES = {"block/reed": REED, "block/heel": HEEL, "block/rough_screen": ROUGH_SCREEN, "block/screen": SCREEN,
+# A plate on a hinge, with three square lamps that count rows.
+TREADLE_TOP = """
+kkkkkkkkkkkkkkkk
+kcccccccccccccrk
+kcttttttttttttrk
+kckkkkkkkkkkkkrk
+kctcctcctcctccrk
+kctcctcctcctccrk
+kctcctcctcctccrk
+kctcctcctcctccrk
+kckkkkkkkkkkkkrk
+kcssssssssssssrk
+kcskkkskkkskkksk
+kcskokskokskoksk
+kcskkkskkkskkksk
+kcssssssssssssrk
+krrrrrrrrrrrrrrk
+kkkkkkkkkkkkkkkk
+"""
+
+TREADLE_SIDE = """
+kkkkkkkkkkkkkkkk
+kcccccccccccccrk
+kkkkkkkkkkkkkkkk
+kmmkssssssssksmk
+kmskssssssssksmk
+kkkkkkkkkkkkkkkk
+"""
+
+# A square iron-hard edge on a short bound handle.
+SHOE = """
+................
+..kkkkkkkk......
+..kllllllmk.....
+..kltttttmk.....
+..kltkkktmk.....
+..kltkoktmk.....
+..kltkkktmk.....
+..kltttttmkk....
+..kmmmmmmskck...
+..kkkkkkkkcccrk.
+.........kccrrk.
+..........krrkck
+...........kkccr
+............kcrk
+.............kk.
+................
+"""
+
+# A knotted loop with round beads that hold the beat.
+CORD = """
+................
+.....kkkkk......
+...kkttbttkk....
+..kttkkkkkttk...
+..ktk.....ktkk..
+.ktk......kwwuk.
+.ktk......kwuuk.
+.kttk.....kuiik.
+..ktk....kkkkk..
+..kttk..kttk....
+...kttkkttk.....
+....kbtttk......
+....kttktbkk....
+...ktbk.kwuk....
+...kkk..kuik....
+.........kk.....
+"""
+
+SPRITES = {"item/shoe": SHOE, "item/cord": CORD, "block/reed": REED, "block/heel": HEEL, "block/rough_screen": ROUGH_SCREEN, "block/screen": SCREEN,
            "item/fibre": FIBRE, "item/grit": GRIT, "item/wedge": WEDGE, "item/nap": NAP}
 
 
@@ -233,6 +302,53 @@ def rock(name: str) -> Canvas:
     return canvas
 
 
+def seam(look: str) -> Canvas:
+    """Rock under pressure: bowed leaf with a pair of grooves. The lip across it rises, then slips."""
+    canvas = rock("bowed_leaf")
+    for x in (4, 11):
+        canvas.rect(x - 1, 0, 1, 16, "s")
+        canvas.rect(x, 0, 1, 16, "k")
+        canvas.rect(x + 1, 0, 1, 16, "l")
+    for x in range(0, 16, 4):
+        if look == "raised":
+            y = 6
+        elif look == "jammed":  # broken into four, each piece at another height
+            y = (4, 7, 5, 8)[x // 4]
+        else:
+            break
+        canvas.rect(x, y, 4, 1, "b")
+        canvas.rect(x, y + 1, 4, 2, "t")
+        canvas.rect(x, y + 3, 4, 1, "s")
+        canvas.rect(x, y + 4, 4, 1, "k")
+        if look == "jammed":
+            canvas.rect(x, y, 1, 5, "k")
+    return canvas
+
+
+def anchor() -> Canvas:
+    """Loose rock with a square socket between four corner marks."""
+    canvas = rock("loose_leaf")
+    canvas.rect(5, 5, 6, 6, "k")
+    canvas.rect(6, 6, 4, 4, "d")
+    for x, y, dx, dy in ((2, 2, 0, 0), (11, 2, 2, 0), (2, 13, 0, -2), (11, 13, 2, -2)):
+        canvas.rect(x, y, 3, 1, "t")
+        canvas.rect(x + dx, y + dy, 1, 3, "t")
+    return canvas
+
+
+def brace() -> Canvas:
+    """The same rock with a bound prop wedged into the socket."""
+    canvas = rock("loose_leaf")
+    canvas.rect(4, 0, 8, 16, "k")
+    canvas.rect(5, 0, 4, 16, "c")
+    canvas.rect(9, 0, 2, 16, "r")
+    for y in (2, 11):
+        canvas.rect(3, y, 10, 4, "k")
+        canvas.rect(4, y + 1, 8, 1, "b")
+        canvas.rect(4, y + 2, 8, 1, "t")
+    return canvas
+
+
 def render() -> dict[str, bytes]:
     light = Canvas(16, 16)
     # Repeated across, so that the dust of a broken light has no holes.
@@ -246,6 +362,13 @@ def render() -> dict[str, bytes]:
         canvas.sprite(0, 0, sprite)
         drawn[f"{name}.png"] = canvas.png()
     drawn.update({f"block/{name}.png": rock(name).png() for name in ROCK})
+    top, side = Canvas(16, 16), Canvas(16, 16, "s")
+    top.sprite(0, 0, TREADLE_TOP)
+    side.sprite(0, 10, TREADLE_SIDE)
+    drawn |= {"block/treadle_top.png": top.png(), "block/treadle_side.png": side.png(),
+              "block/seam.png": seam("quiet").png(), "block/seam_raised.png": seam("raised").png(),
+              "block/seam_jammed.png": seam("jammed").png(), "block/anchor.png": anchor().png(),
+              "block/brace.png": brace().png()}
     return drawn
 
 

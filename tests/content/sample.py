@@ -64,7 +64,8 @@ def sample() -> dict:
     add_look(files, "item", "nap")
     for name in ("fibre", "grit", "tang", "lull"):
         add_item(files, name)
-    add_item(files, "wedge", max_stack_size=1)
+    for name in ("wedge", "shoe", "cord"):
+        add_item(files, name, max_stack_size=1)
     for name in ("screen", "close_mesh", "treadle"):
         add_block(files, name)
     for name in ("reed", "heel", "brace"):

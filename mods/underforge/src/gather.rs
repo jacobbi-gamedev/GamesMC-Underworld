@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 const VERSION: i32 = 1;
 /// Blocks that tools with `cut_ticks` cut.
-const ROCK: &str = "underforge:rock";
+pub const ROCK: &str = "underforge:rock";
 /// Changed sites counted in one tick. Each reads a few thousand blocks.
 const SITES_PER_TICK: usize = 4;
 

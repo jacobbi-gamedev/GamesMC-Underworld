@@ -4,5 +4,6 @@
   "site_radius": 4,
   "site_full": 2,
   "hum_radius": 8,
-  "hum_time": 2400
+  "hum_time": 2400,
+  "bay_reach": 6
 }

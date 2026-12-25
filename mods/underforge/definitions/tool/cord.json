@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "bay": {
+    "line": "strip",
+    "beats": 1
+  },
+  "charge": {
+    "ticks": 80,
+    "gain": 3,
+    "holds": 6
+  }
+}

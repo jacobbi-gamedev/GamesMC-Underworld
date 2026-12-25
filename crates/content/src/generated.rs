@@ -2,11 +2,19 @@
 use super::definitions::*;
 
 /// SHA-256 of all parsed JSON under `data/` and `definitions/`, with paths, except quests.
-pub static FINGERPRINT: &str = "a623aeedaf3eecc1084a5474b0e797d08fe1b60422ba0aa78b6fc6d67ae00e47";
+pub static FINGERPRINT: &str = "b2426d5eb788bd158baa26230a0c2b7f6124f645daf94be863e9e143072dd392";
 
 pub static BLOCKS: &[Block] = &[
     Block {
+        id: "underforge:anchor",
+        item: false,
+    },
+    Block {
         id: "underforge:bowed_leaf",
+        item: false,
+    },
+    Block {
+        id: "underforge:brace",
         item: false,
     },
     Block {
@@ -45,13 +53,23 @@ pub static BLOCKS: &[Block] = &[
         id: "underforge:screen",
         item: true,
     },
+    Block {
+        id: "underforge:seam",
+        item: false,
+    },
+    Block {
+        id: "underforge:treadle",
+        item: true,
+    },
 ];
 
 /// Items with a file of their own. A block's item is in `BLOCKS`.
 pub static ITEMS: &[&str] = &[
+    "underforge:cord",
     "underforge:fibre",
     "underforge:grit",
     "underforge:nap",
+    "underforge:shoe",
     "underforge:wedge",
 ];
 
@@ -125,10 +143,40 @@ pub static SOURCES: &[Source] = &[
     },
 ];
 
-pub static TOOLS: &[Tool] = &[Tool {
-    id: "underforge:wedge",
-    cut_ticks: Some(80),
-}];
+pub static TOOLS: &[Tool] = &[
+    Tool {
+        id: "underforge:cord",
+        cut_ticks: None,
+        bay: Some(BayCut {
+            line: BayLine::Strip,
+            block: None,
+            ticks: 0,
+            beats: 1,
+        }),
+        charge: Some(Charge {
+            ticks: 80,
+            gain: 3,
+            holds: 6,
+        }),
+    },
+    Tool {
+        id: "underforge:shoe",
+        cut_ticks: None,
+        bay: Some(BayCut {
+            line: BayLine::Row,
+            block: Some("underforge:treadle"),
+            ticks: 80,
+            beats: 0,
+        }),
+        charge: None,
+    },
+    Tool {
+        id: "underforge:wedge",
+        cut_ticks: Some(80),
+        bay: None,
+        charge: None,
+    },
+];
 
 /// `None` only while there are no definitions.
 pub static RULES: Option<Rules> = Some(Rules {
@@ -137,4 +185,5 @@ pub static RULES: Option<Rules> = Some(Rules {
     site_full: 2,
     hum_radius: 8,
     hum_time: 2400,
+    bay_reach: 6,
 });
