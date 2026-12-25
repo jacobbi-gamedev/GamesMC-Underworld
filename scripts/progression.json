@@ -14,7 +14,6 @@
   ],
   "exceptions": {
     "underforge:bar": "Needs the tang of the resource design, which is not built yet.",
-    "underforge:nap": "Grows on the bed of the resource design, which is not built yet.",
     "underforge:strand": "Needs the lull of the resource design, which is not built yet."
   }
 }

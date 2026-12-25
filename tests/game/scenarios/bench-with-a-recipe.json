@@ -1,0 +1,22 @@
+{
+  "name": "A bench is a work place for recipes that name it",
+  "description": "A data pack adds a recipe at the bench. It is test data and never ships.",
+  "properties": {"level-type": "underforge:underground"},
+  "data_pack": "../packs/bench",
+  "steps": [
+    {"name": "a player joins", "join": "Tester", "draw": true},
+    {"name": "the player is in the world", "control": ["Tester", "state"], "expect": "\"on_ground\":true", "timeout": 60},
+    {"name": "a bench", "send": "setblock 1 32 -2 underforge:bench", "expect": "Changed the block"},
+    {"name": "the player gets nap", "send": "give Tester underforge:nap 5", "expect": "Gave 5"},
+    {"name": "takes it in hand", "control": ["Tester", "select", "underforge:nap"]},
+    {"name": "the player uses it", "control": ["Tester", "interact", "1", "32", "-2"]},
+    {"name": "the window offers a light", "control": ["Tester", "menu"], "expect": "\"slot\":3\\d\\d,\"stack\":\\{\"count\":1,[^}]*\"item\":\"underforge:light\""},
+    {"name": "the player starts it", "control": ["Tester", "click-slot", "underforge:light"]},
+    {"name": "the work runs", "control": ["Tester", "messages"], "expect": "\"actionbar\":\"Making Light"},
+    {"name": "the light is made from two naps", "control": ["Tester", "inventory"], "expect": "\"carried\":null.*\"counts\":\\{\"underforge:light\":1,\"underforge:nap\":3\\}", "timeout": 20},
+    {"name": "the player starts another", "control": ["Tester", "click-slot", "underforge:light"]},
+    {"name": "the bench goes", "send": "setblock 1 32 -2 minecraft:air", "expect": "Changed the block"},
+    {"name": "the time of the work passes", "absent": "could not save the source", "timeout": 4},
+    {"name": "the window is closed and nothing was used", "control": ["Tester", "inventory"], "expect": "\"counts\":\\{\"underforge:light\":1,\"underforge:nap\":3\\}"}
+  ]
+}

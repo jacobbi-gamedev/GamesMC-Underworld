@@ -137,6 +137,66 @@ krrrrrrrrrrrrrrk
 kkkkkkkkkkkkkkkk
 """
 
+# A mat of bound stalks. Pale nap stands on it in rows, and a rolled lip below keeps it from falling.
+BED = """
+kkkkkkkkkkkkkkkk
+krcrrrcrrcrrrcrk
+kkkkkkkkkkkkkkkk
+kbbkkbbbkkbbkkbk
+kbtbkbttbkbtbkbk
+kttckttckkttckck
+krckkrckrrkckrrk
+kkbbkkkbbbkkbbkk
+kbttbkbbttbkbttk
+kttcckttcckkttck
+krrckkrrckrrkrrk
+kkkkkkkkkkkkkkkk
+kbtbtkbtbtkbtbtk
+kttcckttcckttcck
+kccrrkccrrkccrrk
+kkkkkkkkkkkkkkkk
+"""
+
+# A clay table with a woven pad to work on. Four pegs hold the pad, and a comb lies in its rail.
+BENCH_TOP = """
+kkkkkkkkkkkkkkkk
+kcccccccccccccrk
+kckkkkkkkkkkkkrk
+kckbtbtbtbtbbkrk
+kckttkttkttktkrk
+kckbtbtbtbtbtkrk
+kcktkttkttkttkrk
+kckbtbtbtbtbtkrk
+kckttkttkttktkrk
+kckbtbtbtbtbtkrk
+kckkkkkkkkkkkkrk
+kclllllllllllcrk
+kclmkmkmkmkmlcrk
+kcckckckckckccrk
+krrrrrrrrrrrrrrk
+kkkkkkkkkkkkkkkk
+"""
+
+# The upper five rows are the edge of the table, the rest are its legs.
+BENCH_SIDE = """
+kkkkkkkkkkkkkkkk
+kcccccccccccccck
+kcckbbkcckbbkcck
+krrkttkrrkttkrrk
+kkkkkkkkkkkkkkkk
+kcrkcccccccckcrk
+kcrkrrrrrrrrkcrk
+kcrkkkkkkkkkkcrk
+kbtkkkkkkkkkkbtk
+kttkkkkkkkkkkttk
+kcrkkkkkkkkkkcrk
+kcrkkkkkkkkkkcrk
+kcrkcccccccckcrk
+kcrkrrrrrrrrkcrk
+kcrkkkkkkkkkkcrk
+kkkkkkkkkkkkkkkk
+"""
+
 # One long curl, pulled loose.
 FIBRE = """
 ................
@@ -329,6 +389,7 @@ kkkkkkkkkkkkkkkk
 
 SPRITES = {"block/reed": REED, "block/heel": HEEL, "block/rough_screen": ROUGH_SCREEN, "block/screen": SCREEN,
            "block/catch": CATCH, "block/tie": TIE, "block/coil": COIL,
+           "block/bed": BED, "block/bench_top": BENCH_TOP, "block/bench_side": BENCH_SIDE,
            "item/shoe": SHOE, "item/cord": CORD, "item/fibre": FIBRE, "item/grit": GRIT, "item/wedge": WEDGE, "item/nap": NAP}
 
 # Rock: for each column how far its slabs are pushed up, the rows of the gaps between slabs, and the colours of a

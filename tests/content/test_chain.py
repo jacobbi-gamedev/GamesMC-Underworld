@@ -21,13 +21,13 @@ class Chain(unittest.TestCase):
         quests = generate_quests.load(generate_quests.SOURCE)
         made = progression.Progression(self.content, progression.DATA.read_bytes(), quests)
         self.assertEqual([str(p) for p in made.problems], [])
-        for id in ("fibre", "wedge", "rough_screen", "grit", "light", "screen", "brace in place", "treadle", "shoe", "cord"):
+        for id in ("fibre", "wedge", "rough_screen", "grit", "light", "screen", "brace in place", "treadle", "shoe", "cord", "bed", "nap", "bench"):
             self.assertIn(f"underforge:{id}", made.reached)
 
     def test_nothing_but_fibre_is_needed_to_start_again(self):
-        """Losing everything must not end the game, so the first tool and screen need only what the reed gives."""
+        """Losing everything must not end the game, so the first tool, screen and bed need only what the reed gives."""
         reed = self.content.source["underforge:reed"]["gives"].id
-        for id in ("wedge", "rough_screen"):
+        for id in ("wedge", "rough_screen", "bed"):
             self.assertEqual([s.id for s in self.content.recipe[f"underforge:{id}"]["inputs"]], [reed], id)
 
 

@@ -75,7 +75,9 @@ impl Hooks for Underforge {
                 if let Some(rules) = RULES {
                     let tables = Tables::GENERATED;
                     let clicks: Arc<gather::Clicks> = Arc::default();
-                    let bays = Bays::register(r, rules, tables, Arc::clone(&clicks));
+                    let hums: Arc<gather::Hums> = Arc::default();
+                    let bays =
+                        Bays::register(r, rules, tables, Arc::clone(&clicks), Arc::clone(&hums));
                     let _ = self.bays.set(bays);
                     let work = Work::register(r, tables, Arc::clone(&clicks));
                     match Gather::register(
@@ -84,6 +86,7 @@ impl Hooks for Underforge {
                         tables.sources,
                         tables.tools,
                         Arc::clone(&clicks),
+                        hums,
                     ) {
                         Ok(gather) => {
                             let _ = self.chain.set((gather, work));
@@ -155,6 +158,9 @@ impl Hooks for Underforge {
     }
 
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+        if let Some((gather, _)) = self.chain.get() {
+            gather.server_stopped();
+        }
         for lines in self.lines.get().into_iter().flatten() {
             lines.server_stopped();
         }

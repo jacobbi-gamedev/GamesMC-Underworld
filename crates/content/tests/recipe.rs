@@ -64,8 +64,8 @@ fn bad_fields_are_named() {
         ("time", Value::Other, "time: not an integer"),
         (
             "station",
-            text("underforge:bench"),
-            "station: no machine or tool underforge:bench",
+            text("underforge:press"),
+            "station: no machine or tool underforge:press",
         ),
         ("inputs", fibre(), "inputs: not a list"),
         (

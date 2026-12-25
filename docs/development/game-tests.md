@@ -73,7 +73,8 @@ A scenario is a JSON file:
 }
 ```
 
-`properties` adds to `server.properties`. The address, port and offline mode are fixed. Each step has one action:
+`properties` adds to `server.properties`. The address, port and offline mode are fixed. `data_pack` names a folder,
+relative to the scenario, that is copied into the new world as a data pack; use it for test data that must not ship. Each step has one action:
 
 | Action | Passes when |
 | --- | --- |
@@ -92,12 +93,22 @@ without a window; the time limit then fails the step. `click-slot` is refused th
 back until the client has accepted it, which takes longer on a busy computer. Pause, `look`, and let the server confirm
 the direction before you click; `chain-loses-nothing.json` shows how.
 
+For long periods use `tick sprint TICKS`. The console does not print when it ends: wait, then ask `tick query` for
+`running normally`, as `bed-and-nap.json` does. The wait itself adds ticks at normal speed, so leave slack in both directions.
+
+`wait` counts the client's ticks. A busy server skips ticks (`Can't keep up!` in its log): 250 of them once passed unseen in
+a wait of 66 s. So wait for the middle between too early and too late, as `first-chain.json` does.
+
 ## Committed scenarios
 
 | Scenario | Expected result |
 | --- | --- |
 | [`first-chain.json`](../../tests/game/scenarios/first-chain.json) | Passes in about 4 minutes: a player with an empty inventory makes everything from fibre to a placed light, in a new underground world. The console places and gives nothing |
 | [`chain-loses-nothing.json`](../../tests/game/scenarios/chain-loses-nothing.json) | Passes: a full pack, a broken screen, a screen of a newer version, a closed window and a shared site |
+| [`bed-and-nap.json`](../../tests/game/scenarios/bed-and-nap.json) | Passes in about 4 minutes: a player with an empty inventory makes a bed, hangs it on a cut face, takes two naps, eats one and teases the other into fibre. The console only hurries time and hunger |
+| [`beds-lose-nothing.json`](../../tests/game/scenarios/beds-lose-nothing.json) | Passes: beds share a site without the screens, stop at eight, are late in rock that a treadle made loud, and keep their naps when they break, unload or see a restart |
+| [`bench.json`](../../tests/game/scenarios/bench.json) | Passes: a bench is made by hand, placed, says that it has no recipes, and comes back when it is broken |
+| [`bench-with-a-recipe.json`](../../tests/game/scenarios/bench-with-a-recipe.json) | Passes: a recipe from the data pack in [`packs/bench`](../../tests/game/packs/bench) is worked at the bench |
 | [`underforge-starts.json`](../../tests/game/scenarios/underforge-starts.json) | Passes: the mod registers, sees the server start, and a player joins and leaves |
 | [`underground-start.json`](../../tests/game/scenarios/underground-start.json) | Passes: arrivals and respawns in the [start area](../design/underground-start.md#in-the-game). Needs `--ctl` |
 | [`underground-join.json`](../../tests/game/scenarios/underground-join.json) | Passes: a player joins a new underground world. The mod's part of the wait is a few seconds. See [Slow joins](#slow-joins) |

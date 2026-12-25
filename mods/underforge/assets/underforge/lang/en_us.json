@@ -1,6 +1,8 @@
 {
   "block.underforge.anchor": "Anchor Mark",
   "block.underforge.beater": "Beater",
+  "block.underforge.bed": "Bed",
+  "block.underforge.bench": "Bench",
   "block.underforge.bowed_leaf": "Bowed Leaf",
   "block.underforge.brace": "Brace",
   "block.underforge.brine_pipe": "Brine Pipe",
@@ -48,7 +50,6 @@
   "underforge.bay.newer": "Marked by a newer version of Underforge. Left as it is",
   "underforge.bay.no_beats": "Too few beats: %s, this costs %s. Hold it against plain rock",
   "underforge.bay.no_tool": "Work it with a %s in hand",
-  "underforge.bay.none_near": "No bay within %s blocks",
   "underforge.bay.pressure": "Pressure \u2014 fit both braces",
   "underforge.bay.refund": "The world lost work that you paid for. The cost is back in your pack",
   "underforge.bay.rows": "Rows open: %s of 3",
@@ -65,6 +66,7 @@
   "underforge.fluid.no_store": "At rest: no matching tank on this line",
   "underforge.fluid.runs": "Pumping %s drops a second",
   "underforge.fluid.store": "Holds %s of %s drops",
+  "underforge.hum.loud": "The rock is loud for %s s",
   "underforge.machine.beats": "%s of %s beats",
   "underforge.machine.costs": "%s beats",
   "underforge.machine.empty": "Empty",
@@ -91,6 +93,7 @@
   "underforge.power.runs": "Catching %s beats a second",
   "underforge.power.store": "Holds %s of %s beats",
   "underforge.source.empty": "Nothing yet. Next in %s s",
+  "underforge.source.empty_loud": "The rock is loud. Next in %s s",
   "underforge.source.full": "Full: took %s \u00d7 %s",
   "underforge.source.newer": "Made by a newer version of Underforge. Left as it is",
   "underforge.source.no_room": "No room in your pack",
@@ -102,6 +105,7 @@
   "underforge.work.hand": "Make by hand",
   "underforge.work.input": "%s \u00d7 %s",
   "underforge.work.missing": "You need %s \u00d7 %s and have %s",
+  "underforge.work.nothing": "Nothing can be made here yet",
   "underforge.work.progress": "Making %s: %s of %s s",
   "underforge.work.time": "%s s"
 }

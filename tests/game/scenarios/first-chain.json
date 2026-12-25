@@ -35,7 +35,7 @@
     {"name": "it hangs there", "send": "execute if block -5 33 -3 underforge:rough_screen", "expect": "Test passed"},
     {"name": "the player looks at it", "control": ["Tester", "interact", "-5", "33", "-3"]},
     {"name": "the player reads 'Nothing yet'", "control": ["Tester", "messages"], "expect": "\"actionbar\":\"Nothing yet"},
-    {"name": "the screen catches its first grit", "control": ["Tester", "wait", "1320"], "timeout": 90},
+    {"name": "the screen catches its first grit", "control": ["Tester", "wait", "1800"], "timeout": 150},
     {"name": "the player empties the screen", "control": ["Tester", "interact", "-5", "33", "-3"]},
     {"name": "the grit is in the pack", "control": ["Tester", "inventory"], "expect": "\"underforge:grit\":1"},
     {"name": "the player looks up again", "control": ["Tester", "look", "0", "-60"]},

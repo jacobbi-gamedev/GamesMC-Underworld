@@ -269,6 +269,7 @@ impl Work {
     fn open(&self, host: &mut dyn ServerHost, player: PlayerRef, at: At) {
         let recipes = self.recipes(host, at);
         if recipes.is_empty() {
+            say(host, player, "underforge.work.nothing", vec![]);
             return;
         }
         let title = match at {
@@ -304,22 +305,24 @@ impl Work {
         if !self.tables.has_item(&id) {
             return Flow::Continue;
         }
-        if host
+        let food = host
             .item_default_component(held, "minecraft:consumable")
-            .is_some()
-        {
-            return Flow::Continue;
-        }
-        let recipes = self.recipes(host, At::Hand);
-        let mut inputs = recipes.iter().flat_map(|recipe| &recipe.inputs);
-        if !inputs.any(|input| input.id == id) {
-            return Flow::Continue;
+            .is_some();
+        if !food {
+            let recipes = self.recipes(host, At::Hand);
+            let mut inputs = recipes.iter().flat_map(|recipe| &recipe.inputs);
+            if !inputs.any(|input| input.id == id) {
+                return Flow::Continue;
+            }
         }
         let Some((player, level)) = player_in(host, click.player) else {
             return Flow::Continue;
         };
         let now = level.game_time(host).unwrap_or(0);
         let clicked = self.clicks.take(click.player, now);
+        if food && !clicked {
+            return Flow::Continue;
+        }
         // Nobody can use an item while a window is open, so then it is late as well.
         if !clicked && !lock(&self.sessions).contains_key(&click.player) {
             self.open(host, player, At::Hand);

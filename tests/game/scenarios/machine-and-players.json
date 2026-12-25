@@ -60,7 +60,7 @@
     {"name": "it is in the middle of a piece", "send": "data get block 4 -60 3", "expect": "block data: (?=.*recipe: \"underforge:light_at_beater\")"},
     {"name": "Tester has nothing", "send": "clear Tester"},
     {"name": "Tester breaks the working machine", "control": ["Tester", "break", "4", "-60", "3"]},
-    {"name": "everything falls", "absent": "could not save the (power|machine)", "timeout": 3},
+    {"name": "everything falls", "control": ["Tester", "entities"], "expect": "underforge:beater", "timeout": 30},
     {"name": "Tester picks it up", "control": ["Tester", "collect", "6"]},
     {"name": "every ingredient is there or became a light", "control": ["Tester", "inventory"], "expect": "\"counts\":\\{\"underforge:beater\":1,\"underforge:fibre\":(8,\"underforge:grit\":8|7,\"underforge:grit\":7,\"underforge:light\":1|6,\"underforge:grit\":6,\"underforge:light\":2)\\}", "timeout": 30},
     {"name": "the machine kept its beats but no items", "send": "data get entity Tester Inventory", "expect": "block_entity_data(?!.*Items).*energy: [1-9]"},

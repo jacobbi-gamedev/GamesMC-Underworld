@@ -11,10 +11,12 @@ pub struct Store {
     pub amount: u32,
     /// The game time up to which `amount` and `elapsed` are counted.
     pub since: u64,
-    /// Ticks spent on the unfinished product at `since`.
+    /// Ticks spent on the unfinished product at `since`, at the speed of that moment.
     pub elapsed: u64,
     /// Mounts at its site, itself included.
     pub mounts: u32,
+    /// The game time at which the rock around it is still again.
+    pub loud_until: u64,
 }
 
 impl Store {
@@ -24,7 +26,16 @@ impl Store {
             since: now,
             elapsed: 0,
             mounts: 1,
+            loud_until: 0,
         }
+    }
+
+    pub fn is_loud(&self) -> bool {
+        self.since < self.loud_until
+    }
+
+    fn period(&self, source: &Source, rules: &Rules) -> Option<u64> {
+        source.period_at(self.mounts, self.is_loud(), rules.site_full)
     }
 
     /// Counts everything made until `now`. A full source stops, and starts its next product only
@@ -32,10 +43,24 @@ impl Store {
     /// `None` if the source is not timed or its period does not fit; the store is then unchanged.
     #[must_use]
     pub fn settle(self, source: &Source, rules: &Rules, now: u64) -> Option<Self> {
+        if self.is_loud() && self.loud_until <= now {
+            let still = Self {
+                since: self.loud_until,
+                ..self
+            };
+            let loud = self.count(source, self.period(source, rules)?, self.loud_until)?;
+            let new = still.period(source, rules)?;
+            let elapsed = carry_progress(loud.elapsed, self.period(source, rules)?, new)?;
+            return Self { elapsed, ..loud }.count(source, new, now);
+        }
+        self.count(source, self.period(source, rules)?, now)
+    }
+
+    /// Counts until `now` at one speed.
+    fn count(self, source: &Source, period: u64, now: u64) -> Option<Self> {
         let Work::Timed { holds, .. } = source.work else {
             return None;
         };
-        let period = source.period_at(self.mounts, false, rules.site_full)?;
         let total = self.elapsed.checked_add(now.saturating_sub(self.since))?;
         let made = total.checked_div(period)?;
         let each = u32::from(source.gives.count);
@@ -47,27 +72,47 @@ impl Store {
             since: now,
             elapsed: if full { 0 } else { total % period },
             mounts: self.mounts,
+            // A clock that went back takes the hum along, or it would last longer.
+            loud_until: self
+                .loud_until
+                .saturating_sub(self.since.saturating_sub(now)),
         })
     }
 
-    /// The same source at a site of another size, from `now` on. What was made until then counts
-    /// at the old speed.
+    /// The same source from `now` on, at a site of `mounts` and in rock that is loud until
+    /// `loud_until` at least. What was made until then counts at the old speed.
     #[must_use]
-    pub fn resite(self, source: &Source, rules: &Rules, now: u64, mounts: u32) -> Option<Self> {
-        let settled = self.settle(source, rules, now)?;
-        let old = source.period_at(self.mounts, false, rules.site_full)?;
-        let new = source.period_at(mounts, false, rules.site_full)?;
-        Some(Self {
-            elapsed: carry_progress(settled.elapsed, old, new)?,
+    pub fn resite(
+        self,
+        source: &Source,
+        rules: &Rules,
+        now: u64,
+        mounts: u32,
+        loud_until: u64,
+    ) -> Option<Self> {
+        let old = self.settle(source, rules, now)?;
+        let new = Self {
             mounts,
-            ..settled
+            loud_until: old.loud_until.max(loud_until),
+            ..old
+        };
+        let (from, to) = (old.period(source, rules)?, new.period(source, rules)?);
+        Some(Self {
+            elapsed: carry_progress(old.elapsed, from, to)?,
+            ..new
         })
     }
 
     /// Ticks until the next product, for a settled store that is not full.
     pub fn wait(&self, source: &Source, rules: &Rules) -> Option<u64> {
-        let period = source.period_at(self.mounts, false, rules.site_full)?;
-        Some(period.saturating_sub(self.elapsed))
+        let left = self.period(source, rules)?.saturating_sub(self.elapsed);
+        let loud = self.loud_until.saturating_sub(self.since);
+        if loud == 0 || left <= loud {
+            return Some(left);
+        }
+        // The hum ends first, and the rest goes at the other speed.
+        let end = self.settle(source, rules, self.loud_until)?;
+        Some(loud + end.wait(source, rules)?)
     }
 }
 

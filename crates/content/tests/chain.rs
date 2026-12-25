@@ -73,9 +73,12 @@ fn a_clock_that_goes_back_gains_and_loses_nothing() {
         since: 5000,
         elapsed: 12,
         mounts: 1,
+        loud_until: 5100,
     };
-    let back = store.settle(&source, &rules, 10).unwrap();
-    assert_eq!((back.amount, back.elapsed, back.since), (3, 12, 10));
+    let back = store.settle(&source, &rules, 1000).unwrap();
+    assert_eq!((back.amount, back.elapsed, back.since), (3, 12, 1000));
+    // The hum has as long to go as before.
+    assert_eq!(back.loud_until, 1100);
 }
 
 #[test]
@@ -97,10 +100,62 @@ fn a_crowded_site_shares_what_two_would_make() {
         mounts: 2,
         ..Store::new(0)
     }
-    .resite(&source, &rules, period / 2, 4)
+    .resite(&source, &rules, period / 2, 4, 0)
     .unwrap();
     assert_eq!((half.amount, half.elapsed, half.mounts), (0, period, 4));
     assert_eq!(half.wait(&source, &rules), Some(period));
+}
+
+#[test]
+fn loud_rock_slows_a_bed_and_speeds_up_a_screen_until_the_hum_ends() {
+    let (bed, rules) = shipped("underforge:bed");
+    let (screen, _) = shipped("underforge:screen");
+    let hum = u64::from(rules.hum_time);
+    let loud = Store::new(0).resite(&bed, &rules, 0, 1, hum).unwrap();
+    let period = u64::from(bed.period);
+    // The design doubles the period: this hum is worth half its time.
+    assert_eq!(loud.wait(&bed, &rules), Some(period + hum / 2));
+    let at = |now| loud.settle(&bed, &rules, now).unwrap();
+    assert_eq!(at(period + hum / 2 - 1).amount, 0);
+    assert_eq!(at(period + hum / 2).amount, 1);
+    assert!(at(hum - 1).is_loud() && !at(hum).is_loud());
+    // Two strokes: the second one starts the time again and adds nothing to the first.
+    let twice = loud.resite(&bed, &rules, hum / 2, 1, hum / 2 + hum);
+    let twice = twice.unwrap().settle(&bed, &rules, period).unwrap();
+    assert_eq!(twice.elapsed, period - hum * 3 / 4);
+    let loud = Store::new(0).resite(&screen, &rules, 0, 1, hum).unwrap();
+    let made = hum / u64::from(screen.period) * 2;
+    let end = loud.settle(&screen, &rules, hum).unwrap();
+    assert_eq!((u64::from(end.amount), end.elapsed), (made, 0));
+}
+
+#[test]
+fn looking_often_changes_nothing_when_the_rock_is_loud_for_a_while() {
+    for source in timed() {
+        let rules = RULES.unwrap();
+        let start = |mounts| {
+            let store = Store::new(0).resite(&source, &rules, 0, mounts, 0);
+            store.unwrap().resite(&source, &rules, 1000, mounts, 3400)
+        };
+        for mounts in [1, 4] {
+            let start = start(mounts).unwrap();
+            let mut often = start;
+            for now in (1020..=12_000).step_by(20) {
+                often = often.settle(&source, &rules, now).unwrap();
+                assert_eq!(Some(often), start.settle(&source, &rules, now));
+            }
+        }
+    }
+}
+
+#[test]
+fn beds_do_not_share_a_site_with_screens() {
+    let site = |id| match shipped(id).0.work {
+        Work::Timed { site, .. } => site,
+        Work::Stroke => panic!("not timed"),
+    };
+    assert_eq!(site("underforge:screen"), site("underforge:rough_screen"));
+    assert_ne!(site("underforge:bed"), site("underforge:screen"));
 }
 
 #[test]
