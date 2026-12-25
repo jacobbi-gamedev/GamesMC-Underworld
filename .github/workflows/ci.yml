@@ -130,6 +130,7 @@ jobs:
       - run: python3 -m unittest discover -s tests/mods
       - uses: ./.github/actions/horizon
       - run: python3 scripts/check_mods.py check
+      - run: python3 scripts/package_release.py
 
   ci-ok:
     if: always()
