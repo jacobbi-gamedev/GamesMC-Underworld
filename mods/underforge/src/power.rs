@@ -1,7 +1,7 @@
-//! Power networks in the world. The generated table says which blocks they are, and
+//! Power and fluid networks. Each medium has its own block lookup, grids and storage type.
 //! `networks::grid` works out what is joined and when there is work. This file only listens to the
 //! game, reads and writes the data of stores, and answers players.
-use super::content::definitions::{Power, PowerWork, Rules};
+use super::content::definitions::{Medium, Power, PowerWork, Rules};
 use super::gather::{lock, number, say};
 use super::networks::grid::{Bank, Chunk, Grid, Part, Pos, Seen, Site};
 use mod_api::{
@@ -16,7 +16,13 @@ use std::sync::{Arc, Mutex};
 
 const VERSION: i32 = 1;
 /// Saved with every store, so it never changes.
-const STORE: &str = "underforge:store";
+fn store(medium: Medium) -> &'static str {
+    match medium {
+        Medium::Power => "underforge:store",
+        Medium::Dew => "underforge:dew_tank",
+        Medium::Brine => "underforge:brine_tank",
+    }
+}
 /// Ticks between two rounds of making.
 const BEAT: i64 = 20;
 /// Blocks looked at in one tick and level while networks are worked out.
@@ -39,6 +45,17 @@ pub enum Saved {
 }
 
 pub fn read(data: &Compound) -> Saved {
+    read_for(Medium::Power, data)
+}
+
+pub fn read_for(medium: Medium, data: &Compound) -> Saved {
+    // A brand new block has no fields. Only pre-existing power saves may
+    // carry stock without a fluid identity.
+    match data.get(&"fluid".into()) {
+        None if medium == Medium::Power || !data.contains_key(&"amount".into()) => {}
+        Some(Tag::String(id)) if medium != Medium::Power && *id == store(medium).into() => {}
+        _ => return Saved::Unknown,
+    }
     match (data.get(&"version".into()), data.get(&"amount".into())) {
         (None, None) => Saved::Amount(0),
         (Some(Tag::Int(VERSION)), Some(Tag::Long(amount))) => {
@@ -49,7 +66,14 @@ pub fn read(data: &Compound) -> Saved {
 }
 
 /// Keeps what others stored in the same data.
-pub fn write(mut data: Compound, amount: u64) -> Compound {
+pub fn write(data: Compound, amount: u64) -> Compound {
+    write_for(Medium::Power, data, amount)
+}
+
+pub fn write_for(medium: Medium, mut data: Compound, amount: u64) -> Compound {
+    if medium != Medium::Power {
+        data.insert("fluid".into(), Tag::String(store(medium).into()));
+    }
     // A limit fits in an `i32`, so the sum of an amount and what it takes in fits as well.
     let amount = Tag::Long(amount.try_into().unwrap_or(i64::MAX));
     data.insert("version".into(), Tag::Int(VERSION));
@@ -60,17 +84,22 @@ pub fn write(mut data: Compound, amount: u64) -> Compound {
 /// The components that a store's item carries, so that placing it brings the contents back. An
 /// empty store gives a plain item. Data that this version cannot read goes along as it is.
 pub fn carried(data: &Compound) -> Option<Compound> {
-    if read(data) == Saved::Amount(0) {
+    carried_for(Medium::Power, data)
+}
+
+pub fn carried_for(medium: Medium, data: &Compound) -> Option<Compound> {
+    if read_for(medium, data) == Saved::Amount(0) {
         return None;
     }
     let mut data = data.clone();
-    data.insert("id".into(), Tag::String(STORE.into()));
+    data.insert("id".into(), Tag::String(store(medium).into()));
     let mut components = Compound::default();
     components.insert("minecraft:block_entity_data".into(), Tag::Compound(data));
     Some(components)
 }
 
 pub struct Lines {
+    medium: Medium,
     site: Site,
     parts: HashMap<BlockKey, Part>,
     /// By the name of the level.
@@ -82,6 +111,7 @@ pub struct Lines {
 
 /// The stores of one level.
 struct Stores<'a> {
+    medium: Medium,
     host: &'a mut dyn ServerHost,
     level: LevelRef,
     parts: &'a HashMap<BlockKey, Part>,
@@ -93,7 +123,7 @@ impl Bank for Stores<'_> {
         let block = self.level.block(self.host, pos)?;
         self.parts.get(&block).filter(|part| part.holds > 0)?;
         let entity = self.host.block_entity(self.level, pos)?;
-        match read(&entity.data(self.host)?) {
+        match read_for(self.medium, &entity.data(self.host)?) {
             Saved::Amount(amount) => Some(amount),
             Saved::Unknown => None,
         }
@@ -101,10 +131,11 @@ impl Bank for Stores<'_> {
 
     fn write(&mut self, changes: &[(Pos, u64)]) -> bool {
         let level = self.level;
+        let medium = self.medium;
         let written = self.host.transaction(|host, _| {
             for (pos, amount) in changes {
                 let entity = host.block_entity(level, *pos).ok_or(())?;
-                let data = write(entity.data(host).ok_or(())?, *amount);
+                let data = write_for(medium, entity.data(host).ok_or(())?, *amount);
                 if !matches!(entity.replace_data_quiet(host, data), Ok(true)) {
                     return Err(());
                 }
@@ -115,52 +146,63 @@ impl Bank for Stores<'_> {
     }
 }
 
+pub fn parts_for(medium: Medium, power: &[Power]) -> Vec<(&'static str, Part)> {
+    let part = |(kind, power): (usize, &Power)| match power.work {
+        PowerWork::Make { per_tick } => Part {
+            kind,
+            makes: per_tick * BEAT as u32,
+            holds: 0,
+        },
+        PowerWork::Carry => Part {
+            kind,
+            makes: 0,
+            holds: 0,
+        },
+        PowerWork::Hold { capacity } => Part {
+            kind,
+            makes: 0,
+            holds: capacity.into(),
+        },
+    };
+    power
+        .iter()
+        .enumerate()
+        .filter(|(_, row)| row.medium == medium)
+        .map(|pair| (pair.1.id, part(pair)))
+        .collect()
+}
+
 impl Lines {
-    /// Attaches to every block that the table names.
     pub fn register(
         r: &mut dyn Registrar,
         rules: Rules,
         power: &'static [Power],
+        medium: Medium,
     ) -> Result<Arc<Self>, String> {
-        let part = |(kind, power): (usize, &Power)| match power.work {
-            PowerWork::Make { per_tick } => Part {
-                kind,
-                makes: per_tick * BEAT as u32,
-                holds: 0,
-            },
-            PowerWork::Carry => Part {
-                kind,
-                makes: 0,
-                holds: 0,
-            },
-            PowerWork::Hold { capacity } => Part {
-                kind,
-                makes: 0,
-                holds: capacity.into(),
-            },
-        };
-        let blocks = power.iter().map(|power| r.block_key(power.id));
-        let blocks: Vec<BlockKey> = blocks.collect();
-        let parts: Vec<Part> = power.iter().enumerate().map(part).collect();
+        let blocks: Vec<_> = parts_for(medium, power)
+            .into_iter()
+            .map(|(id, part)| (r.block_key(id), id, part))
+            .collect();
         let lines = Arc::new(Self {
+            medium,
             site: Site {
                 radius: rules.site_radius,
                 full: rules.site_full,
             },
-            parts: blocks.iter().copied().zip(parts.iter().copied()).collect(),
+            parts: blocks.iter().map(|&(key, _, part)| (key, part)).collect(),
             grids: Mutex::default(),
             events: Mutex::default(),
         });
         let mut stores = Vec::new();
-        for ((block, part), power) in blocks.into_iter().zip(parts).zip(power) {
+        for (block, id, part) in blocks {
             if part.holds > 0 {
-                stores.push(power.id);
+                stores.push(id);
             } else {
                 r.block_part(block, Joined(lines.clone()));
             }
         }
         if !stores.is_empty() {
-            let name = STORE.split_once(':').map_or(STORE, |(_, name)| name);
+            let name = store(medium).trim_start_matches("underforge:");
             let kind = r.block_entity_type(name).blocks(&stores).build();
             // This also attaches the block part to every store.
             r.block_entity_part(&kind, Joined(lines.clone()))
@@ -231,9 +273,22 @@ impl Lines {
             });
             let beat = level.game_time(host).is_some_and(|now| now % BEAT == 0);
             let parts = &self.parts;
-            for pos in grid.settle(beat, &mut Stores { host, level, parts }) {
+            for pos in grid.settle(
+                beat,
+                &mut Stores {
+                    host,
+                    level,
+                    parts,
+                    medium: self.medium,
+                },
+            ) {
                 eprintln!(
-                    "Underforge: could not save the power at {pos:?} in {dimension}; its line rests until one of its blocks changes"
+                    "Underforge: could not save the {} at {pos:?} in {dimension}; its line rests until one of its blocks changes",
+                    if self.medium == Medium::Power {
+                        "power"
+                    } else {
+                        "fluid"
+                    }
                 );
             }
         }
@@ -254,7 +309,12 @@ impl Lines {
         let pos = click.pos;
         let part = *self.parts.get(&level.block(host, pos)?)?;
         let parts = &self.parts;
-        let mut stores = Stores { host, level, parts };
+        let mut stores = Stores {
+            host,
+            level,
+            parts,
+            medium: self.medium,
+        };
         let (key, arguments) = if part.holds > 0 {
             match stores.read(pos) {
                 Some(amount) => (
@@ -276,6 +336,14 @@ impl Lines {
                 Some((_, line)) if line.held >= line.holds => ("underforge.power.full", vec![]),
                 Some((grid, _)) => ("underforge.power.runs", vec![number(grid.output(pos))]),
             }
+        };
+        let key = match (self.medium, key) {
+            (Medium::Power, _) => key,
+            (_, "underforge.power.store") => "underforge.fluid.store",
+            (_, "underforge.power.line") => "underforge.fluid.line",
+            (_, "underforge.power.runs") => "underforge.fluid.runs",
+            (_, "underforge.power.no_store") => "underforge.fluid.no_store",
+            _ => key,
         };
         say(host, player, key, arguments);
         Some(InteractionResult::SuccessServer)
@@ -351,6 +419,6 @@ impl BlockEntityPart for Joined {
         &self,
         event: &mut BlockEntityCollectComponentsEvent<'_>,
     ) -> Option<Compound> {
-        carried(&event.entity.nbt)
+        carried_for(self.0.medium, &event.entity.nbt)
     }
 }

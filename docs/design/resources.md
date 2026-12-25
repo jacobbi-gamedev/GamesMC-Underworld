@@ -217,7 +217,7 @@ These fix only what other designs can rely on.
 | Industry (#28, #31) | `bar` as its metal; machines may make hum; the [first power line](power.md) | First tier needs no lull. The first bar takes 4 minutes of one mesh in loud rock, kept loud by two strokes |
 | Magic (#19) | `strand` and still rock | First tier needs no tang. The first strand takes 4 minutes of one mesh in still rock |
 | [Creatures](creatures.md) (#18) | Nap as feed; loud and still rock as conditions | May add a source of any resource, with a limit and a period, but never the only one |
-| Fluids (#30) | Nothing yet | A first liquid needs a renewable source hung on rock, from tier 1 or 2 items |
+| Fluids (#30) | [Dew and brine](power.md#fluid-lines) | Wall pumps use fibre and grit. Each fluid has its own pipes and tanks |
 | Powered tier | `bar` and `strand` | Raise speed or reach, never yield from a circle of recipes; keep `Holds` and `site_full` or replace them openly |
 | Data (#14, #22, #27) | The tables under Numbers | #27 needs only tiers 0 and 1: reed, screen, grit, brace |
 | Checks (#32) | The same tables | Tests should read the data, not copy the numbers |

@@ -100,6 +100,7 @@ the direction before you click; `chain-loses-nothing.json` shows how.
 | [`underforge-starts.json`](../../tests/game/scenarios/underforge-starts.json) | Passes: the mod registers, sees the server start, and a player joins and leaves |
 | [`underground-start.json`](../../tests/game/scenarios/underground-start.json) | Passes: arrivals and respawns in the [start area](../design/underground-start.md#in-the-game). Needs `--ctl` |
 | [`power-line.json`](../../tests/game/scenarios/power-line.json) | Passes: a [power line](../design/power.md) makes, shares, unloads and survives a restart, and a player makes the parts, reads a line and moves a coil. Takes about four minutes. Needs `--ctl` |
+| [`fluid-line.json`](../../tests/game/scenarios/fluid-line.json) | Adjacent dew and brine lines keep separate totals through pipe breaks, repairs and a restart. A player breaks and replaces a filled tank. Needs `--ctl` and a graphics card |
 | [`bay-by-hand.json`](../../tests/game/scenarios/bay-by-hand.json) | Passes: warning, jam, clearing, two braces for their price, nine cuts |
 | [`bay-by-treadle.json`](../../tests/game/scenarios/bay-by-treadle.json) | Passes: three rows, and a wait for a player's block |
 | [`bay-by-cord.json`](../../tests/game/scenarios/bay-by-cord.json) | Passes: beats from rock, three strips, and a wait for something that hangs |
@@ -107,9 +108,21 @@ the direction before you click; `chain-loses-nothing.json` shows how.
 | [`bay-safety.json`](../../tests/game/scenarios/bay-safety.json) | Passes: all eight bays are there; anchors stay, TNT opens nothing, a newer cord is refused, a bay without both anchors is plain rock |
 | [`deliberate-failure.json`](../../tests/game/scenarios/deliberate-failure.json) | **Must fail** with exit code 1 at `a line that never comes`. It shows that a broken expectation is reported |
 
-On 2026-12-25 on Windows 11 with Horizon `ee172b7b26eb`, all of them gave these results; `underforge-starts.json` took about 20 s. Two
+The Windows 11 run on 2026-12-25 with Horizon `ee172b7b26eb` predates the fluid scenario. The other scenarios gave
+the results above. `underforge-starts.json` took about 20 s. Two
 players, `control` steps, `--package` and an interrupted run were also tried with the real game. A copy of the mod that
 panicked when the server started was reported as a crash. Linux and macOS were not tried with the real game.
+
+### Fluid conservation
+
+The two lines touch along their length. Initially the tanks share 1,920 dew and 1,640 brine. A brine pipe
+in the dew line must leave the far tank isolated. The dew pump fills only the near tank, adding 40.
+After the repair, the dew tanks hold 980 each. With its own pipe broken, the brine line gains 180 in
+the near tank. Repairing it gives 910 each. Both pumps are removed before the restart so that production
+cannot hide a loss. The scenario reads all four tanks before and after the restart.
+
+Finally the player moves a separate tank holding 317 dew next to a tank holding 99 brine. The scenario
+checks the dropped item's data, both placed amounts and the absence of a spare tank in the inventory.
 
 ## Test the runner
 

@@ -17,6 +17,7 @@ pub mod work;
 
 use bays::Bays;
 use content::{
+    definitions::Medium,
     generated::{FINGERPRINT, RULES},
     loader::{Kind, Tables},
 };
@@ -41,7 +42,7 @@ use work::Work;
 struct Underforge {
     catalog: OnceLock<Catalog<()>>,
     chain: OnceLock<(Arc<Gather>, Arc<Work>)>,
-    lines: OnceLock<Arc<Lines>>,
+    lines: OnceLock<Vec<Arc<Lines>>>,
     bays: OnceLock<Bays>,
 }
 
@@ -75,11 +76,15 @@ impl Hooks for Underforge {
                         }
                         Err(error) => context.refuse(&format!("Underforge sources: {error}")),
                     }
-                    match Lines::register(r, rules, tables.power) {
+                    let networks = [Medium::Power, Medium::Dew, Medium::Brine]
+                        .into_iter()
+                        .map(|medium| Lines::register(r, rules, tables.power, medium))
+                        .collect::<Result<Vec<_>, _>>();
+                    match networks {
                         Ok(lines) => {
                             let _ = self.lines.set(lines);
                         }
-                        Err(error) => context.refuse(&format!("Underforge power: {error}")),
+                        Err(error) => context.refuse(&format!("Underforge networks: {error}")),
                     }
                 }
                 let _ = self.catalog.set(catalog);
@@ -99,25 +104,25 @@ impl Hooks for Underforge {
     }
 
     fn chunk_load(&self, _: &mut dyn ServerHost, event: &mut ChunkLoadEvent<'_>) {
-        if let Some(lines) = self.lines.get() {
+        for lines in self.lines.get().into_iter().flatten() {
             lines.chunk_load(event);
         }
     }
 
     fn chunk_unload(&self, _: &mut dyn ServerHost, event: &mut ChunkUnloadEvent<'_>) {
-        if let Some(lines) = self.lines.get() {
+        for lines in self.lines.get().into_iter().flatten() {
             lines.chunk_unload(event);
         }
     }
 
     fn level_unload(&self, _: &mut dyn ServerHost, event: &mut LevelUnloadEvent<'_>) {
-        if let Some(lines) = self.lines.get() {
+        for lines in self.lines.get().into_iter().flatten() {
             lines.level_unload(event);
         }
     }
 
     fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
-        if let Some(lines) = self.lines.get() {
+        for lines in self.lines.get().into_iter().flatten() {
             lines.server_stopped();
         }
     }
@@ -131,7 +136,7 @@ impl Hooks for Underforge {
         host: &mut dyn ServerHost,
         event: &mut RunModCommandEvent<'_>,
     ) -> Flow {
-        match self.lines.get() {
+        match self.lines.get().and_then(|lines| lines.first()) {
             Some(lines) => lines.run_command(host, event),
             None => Flow::Continue,
         }
@@ -144,7 +149,7 @@ impl Hooks for Underforge {
         if let Some(bays) = self.bays.get() {
             bays.tick(host);
         }
-        if let Some(lines) = self.lines.get() {
+        for lines in self.lines.get().into_iter().flatten() {
             lines.tick(host);
         }
     }

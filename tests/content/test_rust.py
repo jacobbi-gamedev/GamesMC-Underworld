@@ -141,9 +141,9 @@ class Rust(unittest.TestCase):
                 Tool { id: "underforge:wedge", cut_ticks: Some(80), bay: None, charge: None },
             ]);
             assert_eq!(POWER, [
-                Power { id: "underforge:catch", work: PowerWork::Make { per_tick: 2 } },
-                Power { id: "underforge:coil", work: PowerWork::Hold { capacity: 24000 } },
-                Power { id: "underforge:tie", work: PowerWork::Carry },
+                Power { id: "underforge:catch", medium: Medium::Power, work: PowerWork::Make { per_tick: 2 } },
+                Power { id: "underforge:coil", medium: Medium::Power, work: PowerWork::Hold { capacity: 24000 } },
+                Power { id: "underforge:tie", medium: Medium::Power, work: PowerWork::Carry },
             ]);
             assert_eq!(RULES, Some(Rules { cut_bare: 400, site_radius: 4, site_full: 2, hum_radius: 8, hum_time: 2400, bay_reach: 6 }));
             assert_eq!(FINGERPRINT.len(), 64);

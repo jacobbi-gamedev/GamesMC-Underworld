@@ -145,6 +145,7 @@ class V03Fields(Case):
         self.each(catch, "per_tick", "V3", [0, 1000001, 2.0, "2"], [1, 1000000])
         self.each(coil, "capacity", "V3", [0, 2147483648, 2.0], [1, 2147483647])
         self.each(tie, "work", "V3", ["take", 1, []], ["carry"])
+        self.each(tie, "medium", "V3", ["", "water", 1, []], ["power", "dew", "brine"])
         self.files[catch]["capacity"] = 5
         self.files[tie]["per_tick"] = 1
         self.broken(("V3", catch, "capacity", "not allowed with make"), ("V3", tie, "per_tick", "not allowed with carry"))

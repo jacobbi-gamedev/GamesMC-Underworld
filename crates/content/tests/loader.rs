@@ -121,6 +121,7 @@ fn valid_tables_of_every_kind() {
         tools: &[WEDGE],
         power: &[Power {
             id: "underforge:reed",
+            medium: Medium::Power,
             work: PowerWork::Hold { capacity: 1 },
         }],
     });

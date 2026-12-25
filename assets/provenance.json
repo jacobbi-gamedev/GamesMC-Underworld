@@ -64,6 +64,33 @@
       "sha256": "c06a3d91790cc20d06be55cb4763491319b186f0de4b1e86750bd4f8e944daf8"
     },
     {
+      "path": "mods/underforge/assets/underforge/textures/block/brine_pipe.png",
+      "author": "astra",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "a6d4a0e157cab204ac2e4742666eef977068fbe6f3eb3ee15dbb8376e7b92cf2"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/brine_pump.png",
+      "author": "astra",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "e1b80c607a862f55dc01b19c94e6ea348940206cac089186504613ab38178b80"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/brine_tank.png",
+      "author": "astra",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "d9f3d3fa5e42d1739d4db20de642e741a283b6247879c7030f0a830028ae9504"
+    },
+    {
       "path": "mods/underforge/assets/underforge/textures/block/catch.png",
       "author": "claude",
       "method": "script",
@@ -80,6 +107,33 @@
       "licence": "pending",
       "date": "2026-12-25",
       "sha256": "87b327e22ceca909523a7c656080e0d8e36ac995dd973f021d59a035200316aa"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/dew_pipe.png",
+      "author": "astra",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "baba45b277bba19eb407d54b7649c317678aee61024891a510f5da747a3eeff5"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/dew_pump.png",
+      "author": "astra",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "c070d01fd01f837690cf3ed6381129535c741bbcf07561150b7fd5f29e969658"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/dew_tank.png",
+      "author": "astra",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "1aa97b93624b5076ace871b2baedb7b55452210e62df023866b2d7876fc09689"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/folded_band.png",
