@@ -87,7 +87,9 @@ A scenario is a JSON file:
 
 `timeout` is in seconds: 30 by default, 180 for `join` and for the start in `restart`. `name` appears in the report. A client's `screen` command hangs
 without a window; the time limit then fails the step. `click-slot` is refused there. A player may still be loading after
-`join`, so ask `state` for `"on_ground":true` before the first action.
+`join`, so ask `state` for `"on_ground":true` before the first action. After a `tp` the server ignores clicks and turns the player
+back until the client has accepted it, which takes longer on a busy computer. Pause, `look`, and let the server confirm
+the direction before you click; `chain-loses-nothing.json` shows how.
 
 ## Committed scenarios
 
