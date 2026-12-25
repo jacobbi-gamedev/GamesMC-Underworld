@@ -7,13 +7,13 @@
   "expires_at": "2026-12-25T08:17:05Z",
   "generation": 1,
   "issue": 27,
-  "next_action": "complete the task after PR #83 merges",
-  "nonce": "b4dae88e75b14b129b4e38b683755651",
+  "next_action": "",
+  "nonce": "c438729caab145689740c79e30771bf9",
   "pr": 83,
   "previous_branch": null,
   "progress": "Subagent is building the first chain; #26 has merged",
   "renewed_at": "2026-12-25T04:17:05Z",
   "schema": 1,
-  "state": "active",
+  "state": "completed",
   "tests": "Windows, final tree:\n- Real game, dedicated server: `first-chain` (from an empty inventory in a new underground world, by player actions), `chain-loses-nothing`, `underground-start` and `underforge-starts` pass. `chain-loses-nothing` failed once on a busy machine because an action bar message was not seen. Three unchanged reruns passed. The scenario now waits until the client has the full pack, and passed three more runs at the same time. The cause of the one failure is not proven.\n- Screenshot of the room with reed, heel and light.\n- Workspace tests, clippy, fmt, content, quests, staging and mods (1 skipped each), game runner, orchestration, FakeHost adapter tests, `content.py generate --check`, `check-repo`: pass.\n\nDuring development: two players at one screen and at one heel, a restart with a partly filled screen, `horizon-mod check`."
 }
