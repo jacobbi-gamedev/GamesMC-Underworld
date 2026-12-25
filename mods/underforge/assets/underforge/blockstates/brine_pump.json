@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "underforge:block/brine_pump" },
+    "facing=east": { "model": "underforge:block/brine_pump", "y": 90 },
+    "facing=south": { "model": "underforge:block/brine_pump", "y": 180 },
+    "facing=west": { "model": "underforge:block/brine_pump", "y": 270 }
+  }
+}

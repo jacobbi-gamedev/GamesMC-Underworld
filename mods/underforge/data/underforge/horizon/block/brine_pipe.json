@@ -1,0 +1,11 @@
+{
+  "template": "minecraft:stone",
+  "properties": { "hardness": 0.5, "requires_tool": false, "occludes": false },
+  "shapes": {
+    "default": [
+      [0, 0.3125, 0.3125, 1, 0.6875, 0.6875],
+      [0.3125, 0, 0.3125, 0.6875, 1, 0.6875],
+      [0.3125, 0.3125, 0, 0.6875, 0.6875, 1]
+    ]
+  }
+}
