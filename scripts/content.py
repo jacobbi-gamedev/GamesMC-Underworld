@@ -26,7 +26,7 @@ GENERATED = ROOT / "crates" / "content" / "src" / "generated.rs"
 
 FORMAT = 1
 RECIPE_TYPE = "underforge:work"
-# Names of machine behaviours written in Rust. There are none yet; #31 adds the first.
+# The names in BEHAVIOURS in mods/underforge/src/machinery.rs. No shipped machine needs one yet.
 BEHAVIOURS: frozenset[str] = frozenset()
 
 NAME = re.compile(r"[a-z][a-z0-9_]{0,63}")
@@ -64,6 +64,9 @@ PROPERTY_FIELDS = set(
     "redstone_conductor".split())
 ITEM_FIELDS = set("template max_stack_size rarity components crafting_remainder block arm_pose shrink_after_ticks".split())
 MENU_FIELDS = set("slots data_slots results inputs crafting links player_equipment".split())
+
+MACHINE_BEAT = 20  # ticks between two deliveries of power, as in mods/underforge/src/machinery.rs
+MACHINE_DATA = 4  # numbers that a machine shows in its window
 
 MAX_DEPTH = 100  # serde_json, which reads these files in the game, stops at 128.
 HUGE = 10 ** 100
@@ -408,7 +411,7 @@ class Content:
     def read_menu(self, file, value):
         f = Fields(self, file, value, others=MENU_FIELDS)
         slots = f.integer("slots", 1, 256)
-        numbers = {"slots": slots}
+        numbers = {"slots": slots, "data_slots": value.get("data_slots", 0) if isinstance(value, dict) else BAD}
         seen = set()
         for name in ("inputs", "results"):
             entries = f.list(name, 0, 256, [])
@@ -490,8 +493,8 @@ class Content:
             slots = counts
         energy = f.object("energy", None)
         if isinstance(energy, Fields):
-            capacity = energy.integer("capacity", 1, 2147483647)
-            use = energy.integer("per_tick", 1, 2147483647 if capacity is BAD else capacity)
+            capacity = energy.integer("capacity", MACHINE_BEAT, 2147483647)
+            use = energy.integer("per_tick", 1, (2147483647 if capacity is BAD else capacity) // MACHINE_BEAT)
             energy.done()
             energy = capacity, use
         sides = f.object("sides", None)
@@ -503,6 +506,8 @@ class Content:
         for name in ("energy", "sides"):
             if name in value and "slots" not in value:
                 f.bad(name, "needs slots")
+        if energy and sides is not BAD and "energy" not in setup.values():
+            f.bad("sides", "a machine with energy needs a side that takes it")
         behaviour = f.read("behaviour", None, lambda v: None if type(v) is str else f"{show(v)} is not a name")
         f.done()
         return {"place": place, "slots": slots, "energy": energy, "sides": setup, "behaviour": behaviour}
@@ -799,6 +804,10 @@ class Content:
                 continue
             end = slots[0] + slots[1]
             wanted = {"slots": end, "inputs": list(range(slots[0])), "results": list(range(slots[0], end))}
+            if machine["energy"]:
+                wanted["data_slots"] = MACHINE_DATA
+                if menu != id:
+                    self.bad("V15", self.block[id]["file"], "menu", f"{menu} is not {id}, the name of the machine")
             for name, value in wanted.items():
                 got = self.menu[menu][name]
                 if got is not BAD and got != value:

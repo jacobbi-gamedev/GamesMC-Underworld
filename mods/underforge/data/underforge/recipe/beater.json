@@ -1,0 +1,33 @@
+{
+  "type": "underforge:work",
+  "format": 1,
+  "station": "hand",
+  "tier": 3,
+  "inputs": [
+    {
+      "id": "underforge:treadle",
+      "count": 1
+    },
+    {
+      "id": "underforge:shoe",
+      "count": 1
+    },
+    {
+      "id": "underforge:tie",
+      "count": 2
+    },
+    {
+      "id": "underforge:fibre",
+      "count": 8
+    },
+    {
+      "id": "underforge:grit",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "underforge:beater",
+    "count": 1
+  },
+  "time": 320
+}

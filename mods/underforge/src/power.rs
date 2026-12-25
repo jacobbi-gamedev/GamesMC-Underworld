@@ -294,6 +294,41 @@ impl Lines {
         }
     }
 
+    /// Whether `draw` may find something in the line at a position. Cheap.
+    pub fn may_give(&self, dimension: &str, near: Pos) -> bool {
+        let grids = lock(&self.grids);
+        grids.get(dimension).is_some_and(|grid| grid.may_give(near))
+    }
+
+    /// Takes up to `amount` beats out of the line at a position, for a machine next to it, and
+    /// returns what it took. Only in the tick of that level. An outer transaction that is given up
+    /// brings them back.
+    pub fn draw(
+        &self,
+        host: &mut dyn ServerHost,
+        level: LevelRef,
+        dimension: &str,
+        near: Pos,
+        amount: u32,
+    ) -> u32 {
+        if self.medium != Medium::Power {
+            return 0;
+        }
+        let mut grids = lock(&self.grids);
+        let Some(grid) = grids.get_mut(dimension) else {
+            return 0;
+        };
+        let parts = &self.parts;
+        // At most `amount`, so this fits.
+        let mut stores = Stores {
+            host,
+            level,
+            parts,
+            medium: self.medium,
+        };
+        grid.draw(near, amount.into(), &mut stores) as u32
+    }
+
     /// Shows a player what a block of a line does or holds.
     fn tell(
         &self,

@@ -204,7 +204,8 @@ class Reach(Case):
         machine = self.files[f"{MACHINE}/mill.json"] = {"format": 1, "slots": {"input": 1, "output": 1}}
         self.item("flour", {"fibre": 1}, ours("mill"))
         self.valid()
-        machine["energy"] = {"capacity": 10, "per_tick": 1}
+        machine |= {"energy": {"capacity": 20, "per_tick": 1}, "sides": {"back": "energy"}}
+        self.files[f"{MENU}/mill.json"]["data_slots"] = 4
         self.broken((f"{ITEM}/flour.json: underforge:flour cannot", "needs power"),
                     (f"{RECIPE}/flour.json: power cannot", "nothing makes and holds power"))
         self.block("wheel", {"fibre": 1})
@@ -221,6 +222,11 @@ class Reach(Case):
         self.make("spark", {"fibre": 1})
         steps = [step.way.do for step in self.valid().shortest(ours("flour"))[1]]
         self.assertIn("join underforge:wheel and underforge:cell", steps)
+        for source, storage in (("dew", "power"), ("power", "brine"), ("dew", "dew")):
+            self.files[f"{POWER}/wheel.json"]["medium"] = source
+            self.files[f"{POWER}/cell.json"]["medium"] = storage
+            self.broken((f"{ITEM}/flour.json: underforge:flour cannot", "needs power"),
+                        (f"{RECIPE}/flour.json: power cannot", "nothing makes and holds power"))
 
 
 class Quests(Case):

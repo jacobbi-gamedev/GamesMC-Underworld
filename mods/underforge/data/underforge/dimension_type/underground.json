@@ -8,6 +8,7 @@
   "has_ender_dragon_fight": false,
   "coordinate_scale": 1.0,
   "ambient_light": 0.0,
+  "attributes": { "minecraft:visual/ambient_light_color": "#25212d" },
   "infiniburn": "#minecraft:infiniburn_overworld",
   "monster_spawn_light_level": {
     "type": "minecraft:uniform",

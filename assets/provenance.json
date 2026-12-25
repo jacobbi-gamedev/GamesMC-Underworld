@@ -43,7 +43,43 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "34d244c1aeecfc295e16f5aa00e868f9292bf5aaf6d7d2a6dfa8cee4ed978ae6"
+      "sha256": "011a9f95fd4e8050a8ab63fe8558a694d7b8bcd11f7d9b5a2abc7fd74de1f1d6"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/beater_bottom.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "b36aa611461507faa1234f800fca35eece1b063936dac241e3815838c722a59e"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/beater_front.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "c36c4abfa07fbf83ce0e36d5821f9e9788698e288bce0b377438d523bfd0513a"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/beater_side.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "20d39744d34e5797e864f903566a5c2e8262517415aee766ce785f33fe8689aa"
+    },
+    {
+      "path": "mods/underforge/assets/underforge/textures/block/beater_top.png",
+      "author": "claude",
+      "method": "script",
+      "source": "scripts/content_art.py",
+      "licence": "pending",
+      "date": "2026-12-25",
+      "sha256": "ac6ce88daa9c914fd5d38a0625133e3a8d39533e9dc1b38e9d0b532d7dd6a3f3"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/bowed_leaf.png",
@@ -52,7 +88,7 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "baaf3338c84c2445b812edf3d1ecb4c2bb47a2b96755067eac66efff4de9c80b"
+      "sha256": "b9f74ad8614b7e0dbe87709901c505a4ee63836186e042512da1c6421713a641"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/brace.png",
@@ -61,7 +97,7 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "c06a3d91790cc20d06be55cb4763491319b186f0de4b1e86750bd4f8e944daf8"
+      "sha256": "d86ee3d6022674613dc47c872b0598db2183e613f6a20f1cca0176a5ed4568f7"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/brine_pipe.png",
@@ -142,7 +178,7 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "ce62bf1c2d2c123feafb622c58a3dada290902f2de059b0fdcfcb65e36934b99"
+      "sha256": "bc894bfdc6ceabfebfccefe7772ae74a036de6683fff58c9d577e9e561ccbc7c"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/folded_leaf.png",
@@ -151,7 +187,7 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "3f43956a829a3f20fba9338a019a0a4ab642b7e44f65f390e5b72bea18650d63"
+      "sha256": "d463839bc6b71068ad9a45bc5744d3927a2980dcd7e1492ba3a8e4e22e84e8d6"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/footing.png",
@@ -160,7 +196,7 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "596477fae29641c941965d4519b00ddf29f19703dfbb4bac7cd0a16a056f7370"
+      "sha256": "5afb770264f1dd9a1d4b472a8b6581b0c7535c125afa93d520d7cacc752f8304"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/heel.png",
@@ -169,7 +205,7 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "91c5728a3e35c79807aaaa6af5ab0d50757e61bceafeadbddd6e60c24004bf52"
+      "sha256": "9fd335edd5ee93af54cfa4b1a6ef6fa0c04cbbb3ed32d291f05f4a7b99cb1aeb"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/light.png",
@@ -187,7 +223,7 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "c760143fe22b100c8e8cfd4319b39b27435e92d07f0fa267530a25bc05518ea1"
+      "sha256": "d2d8cf29ef818eee873690575d268da91e8f5caa96f506f98ef7bec29748ede7"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/reed.png",
@@ -223,7 +259,7 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "373f8078473f992bb5659894ea8b735501b6aec5b85095b19da6e505c795e22b"
+      "sha256": "d53ef040791bf3b1ffdaa25544e3417c449a21323db41db34b04f75fbb1e03c3"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/seam_jammed.png",
@@ -232,7 +268,7 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "4e3d95f45b4673a5f4f2e9ace347888df0fd301f4457e421219737ed7e7f5f50"
+      "sha256": "cb1b4b52cb3f3a4364708f20ed6f7853c749f87904d7c304c8b6e75224f3556e"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/seam_raised.png",
@@ -241,7 +277,7 @@
       "source": "scripts/content_art.py",
       "licence": "pending",
       "date": "2026-12-25",
-      "sha256": "fb20c639e438bd5afcf4cb7ca00e89984a9cd779b51e71b65c0b4ac8cbd14c48"
+      "sha256": "3e258f370733d7cade28c8460a74db10150879137987030029796095095adc7a"
     },
     {
       "path": "mods/underforge/assets/underforge/textures/block/tie.png",

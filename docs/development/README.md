@@ -18,6 +18,7 @@ See the [pre-release trial](pre-release.md) for a clean install from a draft and
 | `scripts/content_art.py` | Draws the textures of our blocks and items |
 | `crates/terrain/` | The [start area](../design/underground-start.md) as a function from seed and position to a block |
 | `crates/networks/` | [Resource graphs, balancing and conservation](../../crates/networks/README.md) |
+| `crates/machines/` | [Machine core](../../crates/machines/README.md) |
 | `storage/` | [Storage index and crafting previews](../../storage/README.md) |
 | `crates/quests/` | [Quest definitions, validation and player saves](../../crates/quests/README.md) |
 | `mods/bench-block-entities/` | [Benchmark mod for block entities](../api/block-entity-cost.md), development only |

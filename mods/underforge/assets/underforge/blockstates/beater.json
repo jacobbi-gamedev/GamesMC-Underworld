@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "underforge:block/beater"
+    },
+    "facing=east": {
+      "model": "underforge:block/beater",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "underforge:block/beater",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "underforge:block/beater",
+      "y": 270
+    }
+  }
+}
